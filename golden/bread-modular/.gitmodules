@@ -1,0 +1,15 @@
+[submodule "opt/KiCadLibraries"]
+	path = opt/KiCadLibraries
+	url = https://github.com/arunoda/KiCadLibraries.git
+[submodule "opt/AudioJacks"]
+	path = opt/AudioJacks
+	url = https://github.com/clacktronics/AudioJacks.git
+[submodule "opt/Type-C"]
+	path = opt/Type-C.pretty
+	url = https://github.com/arunoda/Type-C.pretty.git
+[submodule "opt/Panelization.pretty"]
+	path = opt/Panelization.pretty
+	url = https://github.com/madworm/Panelization.pretty.git
+[submodule "modules/16bit/code/sampler/lib/lfs"]
+	path = modules/16bit/code/16bit/lib/lfs
+	url = https://github.com/littlefs-project/littlefs.git
