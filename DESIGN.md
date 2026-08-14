@@ -30,10 +30,8 @@ These decisions are encoded and must not be re-litigated:
    - `circuit` — parts, pins, nets (the logical schematic graph)
    - `board` — outline, stackup, placements, copper (the physical realization)
    - `fab` — LCSC part numbers, DNP flags, rotation offsets (manufacturing reality)
-   - `locks` — concurrency control (who owns which regions). Owner strings are labels, not authenticated identities.
-   - `history` — append-only operation log, git-friendly
 
-   There is **no `intent` layer.** The kernel has no brain and does not store purpose, goals, or human/agent notes. A project may have a short `name` for listing; that is a label, not a notebook.
+The kernel has no brain and does not store purpose, goals, or human/agent notes. A project may have a short `name` for listing; that is a label, not a notebook.
 
 2. **Parts are files, not a menu.** A part type is JSON with `symbol` (pins), `footprint` (pads/holes/silk/courtyard), and `fab` (lcsc, rotation_offset, dnp). Agents author parts via `POST /part-types` and `POST /footprints`. The kernel **validates geometry only** — it never invents parts. Shipped parts are **samples, not an allowed set**. Datasheet parsing is **not** a kernel feature.
 
