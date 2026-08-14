@@ -1,0 +1,14 @@
+# Changelog
+
+## 2.0.0
+Introduce a better design with less noise picking from the ground, etc.
+
+## 1.0.0
+Release 1.0.0
+
+## 0.2.0
+Use inverting buffered amps. (reduces noise pickup)
+Rename the module to imix (it was i_mix earlier)
+
+## 0.1.0
+Initial Release
