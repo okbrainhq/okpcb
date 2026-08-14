@@ -1,0 +1,38 @@
+# Changelog
+
+## 1.2.1
+LFO firmware: Update the GATE output accordingly in the LFO firmware
+
+## 1.2.0
+Add a LFO fireware
+
+## 1.1.2
+Update the supersaw firmware
+Limit the maximum midi note to 65. Otherwise it will cause issues.
+Consider the current note when firing the note_off command.
+
+## 1.1.1
+Change the push button 
+
+## 1.1.0
+
+Add the supersaw firmware.
+
+## 1.0.0
+Release 1.0.0
+
+## 0.3.1
+Introduce clean helloworld firmware for 8bit.
+It filled with all the critical usage related code.
+Now it's vert easy for an AI Agent or for a developer 
+to work with it.
+
+## 0.3.0
+Use PB2 as the serial port.
+We used a Software Serial earlier and it uses some memory and flash where we could use somewhere else. Now we go back to the Serial port.
+
+## 0.2.0
+Add MIDI THRU support
+
+## 0.1.0
+Initial Release

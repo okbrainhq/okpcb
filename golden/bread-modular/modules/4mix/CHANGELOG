@@ -1,0 +1,34 @@
+# Changelog
+
+## 1.0.2
+Fix, channel 1 not working issue.
+
+## 1.0.1
+Align the 5pin socket position correctly.
+
+## 1.0.0
+This is just a rename of 0.5.0 as 1.0.0.
+0.5.0 is stable and works without any flows.
+
+## 0.5.0
+Introduce a 4 layer board with better design for reducing the audio leak.
+
+## 0.4.0
+Improving CH4: Send B leakage.
+This is done via routing changes.
+
+## 0.3.0
+
+* Ch1 - SEND A is leaky. This is probably due to routing issues and we improved it.
+* Change mounting holes since mirroring changes positions a bit
+
+## 0.2.0
+Improved 4mix
+
+* Add more space between pots by placing them on the back of the PCB
+* Add proper cascading support including sends
+* Fix an issues with send -> return phase cancellation issues.
+
+
+## 0.1.0
+Initial Release
