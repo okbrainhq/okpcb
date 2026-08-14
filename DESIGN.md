@@ -27,18 +27,19 @@ Everything a human can do in the browser must be expressible as a JSON HTTP requ
 These decisions are encoded and must not be re-litigated:
 
 1. **One document, layers of meaning.** A project is a single typed document with these layers:
-   - `intent` — what the board is for, human/agent notes, design goals
    - `circuit` — parts, pins, nets (the logical schematic graph)
    - `board` — outline, stackup, placements, copper (the physical realization)
    - `fab` — LCSC part numbers, DNP flags, rotation offsets (manufacturing reality)
-   - `locks` — concurrency control (who owns which regions)
+   - `locks` — concurrency control (who owns which regions). Owner strings are labels, not authenticated identities.
    - `history` — append-only operation log, git-friendly
+
+   There is **no `intent` layer.** The kernel has no brain and does not store purpose, goals, or human/agent notes. A project may have a short `name` for listing; that is a label, not a notebook.
 
 2. **Parts are files, not a menu.** A part type is JSON with `symbol` (pins), `footprint` (pads/holes/silk/courtyard), and `fab` (lcsc, rotation_offset, dnp). Agents author parts via `POST /part-types` and `POST /footprints`. The kernel **validates geometry only** — it never invents parts. Shipped parts are **samples, not an allowed set**. Datasheet parsing is **not** a kernel feature.
 
 3. **Views are projections, never stored.** Wiring SVG, board SVG/PNG, occupancy ASCII are all derived on the fly. The p5/canvas browser client sends the **same HTTP ops** as agents. There is no separate "UI state" that diverges from the document.
 
-4. **Checks are the eyes.** `GET /checks` returns structured `erc` / `drc` / `route` / `fab` envelopes. `GET /route/status`, `GET /parts`, `GET /nets` replace vision. Route decisions go **in**, copper comes **out** — `POST /route` is a solver call (Freerouting behind a seam). Net classes (audio/power/usb) carry layer preferences; GND/power planes are **pours, not routed nets**.
+4. **Checks are the eyes.** `GET /checks` returns structured `erc` / `drc` / `route` / `fab` envelopes. `GET /route/status`, `GET /parts`, `GET /nets` replace vision. Route decisions go **in**, copper comes **out** — `POST /route` is a solver call (Freerouting behind a seam; see §3.4). Net classes (audio/power/usb) carry layer preferences; GND/power planes are **pours, not routed nets**.
 
 5. **Validation strategy.** Fast internal kernel checks + **KiCad CLI as trusted oracle** (`kicad-cli sch erc` / `pcb drc --format json`). The first real exporter is `.kicad_pcb` (the "interchange tax"). **IMIX is golden board #1** — no geometry or fab exporter ships until it matches IMIX production files. Later boards (8bit → 4mix → 16bit → 32bit) only extend that harness. **JLCPCB is a rules + file-format test suite** (BOM columns, CPL rotation per-part offset fixtures). Pin the KiCad version in CI; run KiCad in Docker.
 
@@ -117,6 +118,30 @@ Every external dependency lives behind a **seam** — an interface we can swap w
 
 The kernel is deliberately dumb: it stores, mutates, validates, and exports a typed document.
 
+### 3.4 Freerouting (the "FREE router")
+
+**Freerouting** is an external, existing autorouter. We do **not** write one. It is the only thing allowed to invent traces and vias.
+
+What it is: a stand-alone Java tool (also self-hostable) that any EDA can talk to via the Specctra / Electra interchange. Integrations exist for KiCad, EAGLE, EasyEDA, tscircuit, pcb-rnd.
+
+What it does, mechanically:
+
+1. **In:** a Specctra `.dsn` — board outline, stackup, placed footprints/pads, netlist, already-routed copper, design rules (clearance, track width, via size), net-class layer prefs.
+2. **Work:** rip-up-and-retry / push-and-shove autorouting of *unconnected* nets. It does **not** place parts, does **not** pour planes, does **not** invent the netlist. Typical CLI excludes power classes (`-inc GND,VCC`) so those stay as pours.
+3. **Out:** a Specctra `.ses` session — incremental traces + vias to merge back onto the board.
+
+Our seam (`POST /route`):
+
+```
+kernel document
+    → export Specctra DSN (placements + nets + rules + existing copper)
+    → Freerouting (adapter; CLI or self-hosted API)
+    → import SES traces/vias into board.copper
+    → GET /route/status  (airwires, via count, incomplete nets)
+```
+
+What Freerouting is **not** responsible for: placements, pours, ERC, fab files. Power/GND stay pours. Milestone 1 does **not** require Freerouting to beat the IMIX reference copper — matching the reference (or recording a known gap) is enough.
+
 ---
 
 ## 4. Document Schema
@@ -127,12 +152,7 @@ The kernel is deliberately dumb: it stores, mutates, validates, and exports a ty
 {
   "id": "proj_8f3a2c",
   "schema_version": 1,
-  "intent": {
-    "name": "IMIX-compatible mixer clone",
-    "description": "Compact opamp-based audio mixer, Eurorack 3U, 4HP.",
-    "goals": ["match Bread Modular IMIX behavior", "JLCPCB-fab-ready"],
-    "notes": []
-  },
+  "name": "IMIX",
   "circuit": {
     "parts": [
       {
@@ -306,16 +326,18 @@ The kernel is deliberately dumb: it stores, mutates, validates, and exports a ty
 
 ### 5.1 Conventions
 
-- Base: `https://host/api/v1`
+- Base: `http://localhost:<port>/api/v1` (v1 is **local-only**).
 - All bodies JSON; all responses JSON.
 - Mutations append to `history` (op log).
-- `401/403` for auth; `409` for lock conflicts; `422` for validation failure (with structured errors).
+- **No authentication in v1.** The web app and the API are trusted local processes. Do not implement login, API keys, JWT, CORS-as-auth, or `401/403`. `locks.owned_by` / history `author` strings are **labels** (`human:arunoda`, `agent:board-layout-v3`), not verified identities.
+- Status codes we *do* use: `409` for lock conflicts; `422` for validation failure (with structured errors); `404` for unknown ids.
+- When (if) this is ever hosted beyond localhost, auth is a new milestone — not a silent add-on to existing endpoints.
 
 ### 5.2 Endpoints
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| `POST` | `/projects` | create project |
+| `POST` | `/projects` | create project (optional `name`) |
 | `GET` | `/projects/:id` | read full document |
 | `POST` | `/projects/:id/ops` | append operation(s) to op log |
 | `GET` | `/projects/:id/history` | read append-only op log |
@@ -447,7 +469,8 @@ After Milestone 1, the same capability ladder is re-run against 8bit, then 4mix,
 We validate all geometry exporters and fab outputs against the **Bread Modular KiCad projects**.
 
 - **Upstream repo:** https://github.com/bread-modular/bread-modular
-- **In-tree reference copy:** `golden/bread-modular/` (file snapshot only — not a nested git checkout)
+- **In-tree reference copy:** `golden/bread-modular/` (file snapshot of the upstream tree, not a nested git checkout of that repo)
+- **Libraries:** `golden/bread-modular/opt/` — in-repo `.pretty` dirs plus the four git submodules from `golden/bread-modular/.gitmodules` (initialized locally; see §10.1.1)
 - **IMIX path:** `golden/bread-modular/modules/imix/` (module version **2.0.0**)
 
 IMIX is **initial validator / golden board #1**. Nothing in the kernel is "done" until an agent (or `curl`) can author IMIX as a typed document and the exporters match the IMIX production set. Later boards only add complexity; they do not replace IMIX.
@@ -482,7 +505,31 @@ golden/bread-modular/modules/imix/
   production/imix.zip     Gerbers + Excellon
 ```
 
-There are **no standalone `.kicad_mod` files** in the IMIX module. Footprint geometry lives **embedded in `imix.kicad_pcb`**. Custom footprints (`Power_Connector`, `Potentiometer_RV09`) come from Bread Modular libraries (`opt/BreadModular_MISC.pretty`, `opt/` pot libs) — those libraries are **not** fully present in the shallow snapshot (git submodules were not fetched). Milestone 1 authors footprint JSON from the **embedded PCB geometry**, not from a missing `.pretty` checkout.
+There are **no standalone `.kicad_mod` files** in the IMIX module. Footprint geometry lives **embedded in `imix.kicad_pcb`**. After initializing `opt/` (submodules + in-repo libs), the custom libraries resolve as follows.
+
+### 10.1.1 `opt/` libraries after submodule init
+
+`golden/bread-modular/.gitmodules` lists four submodules. They were empty in the shallow snapshot; they are now checked out under `golden/bread-modular/opt/`, and the in-repo (non-submodule) `opt/` trees were copied from upstream `main`.
+
+| Path | Kind | What it actually contains |
+|------|------|---------------------------|
+| `opt/KiCadLibraries` | submodule `arunoda/KiCadLibraries` | `benjiaomodular.pretty` — includes `Potentiometer_RV09.kicad_mod` (and NoBracket / panel-hole variants) |
+| `opt/Type-C.pretty` | submodule `arunoda/Type-C.pretty` | `HRO-TYPE-C-31-M-12.kicad_mod` (boards call this `BreadModular_TypeC`) |
+| `opt/AudioJacks` | submodule `clacktronics/AudioJacks` | 3.5 mm jack footprints (not used by IMIX) |
+| `opt/Panelization.pretty` | submodule `madworm/Panelization.pretty` | mouse-bite slots |
+| `opt/BreadModular_MISC.pretty` | **in-repo** (not a submodule) | `Power_Connector`, `K2-1808SN-A4SW-01`, `SOIC-8 Generic`, … |
+| `opt/BreadModular_DC.pretty` | in-repo | `DC-182-25A` |
+| `opt/Breakouts/RP2350A/RP2350_60QFN_minimal.pretty` | in-repo | RP2350 QFN-60 + `L_pol_2016` (16bit) |
+
+**Still missing as a named library:** `BreadModular_Pots`. Every golden board references `BreadModular_Pots:Potentiometer_RV09` (30 placements across IMIX / 8bit / 4mix / 16bit / 32bit), but **no `BreadModular_Pots.pretty` exists** in upstream `opt/` or in any submodule. The same filename lives at:
+
+```
+opt/KiCadLibraries/benjiaomodular.pretty/Potentiometer_RV09.kicad_mod
+```
+
+Treat that file as the stand-alone source for `fp_rv09`. KiCad nickname `BreadModular_Pots` was a local fp-lib-table alias that was never committed. Milestone 1 still authors footprint JSON from the **embedded PCB geometry** in `imix.kicad_pcb` (authoritative for pad/hole coordinates); the `.kicad_mod` is the human-readable cross-check, not a second source of truth.
+
+Other custom nicknames that *do* resolve after init: `BreadModular_MISC` → `opt/BreadModular_MISC.pretty`, `BreadModular_TypeC` → `opt/Type-C.pretty`.
 
 ### 10.2 IMIX part types and footprints (the document must contain all of these)
 
@@ -496,7 +543,7 @@ Every row is one `POST /part-types` + one `POST /footprints` (shared footprints 
 | `fp_c_0402` | `Capacitor_SMD:C_0402_1005Metric` | 2-pad SMD | C1–C15, C17, C18 | 0402 metric pads + courtyard |
 | `fp_c_1206` | `Capacitor_SMD:C_1206_3216Metric` | 2-pad SMD | C16 | 1206 metric pads + courtyard |
 | `fp_soic8_ep` | `Package_SO:SOIC-8-1EP_3.9x4.9mm_P1.27mm_EP2.29x3mm` | 8 signal + EP | U1, U2, U3 | pads 1–8 + **pad 9** exposed paddle (SMD rect). Pad 9 is not in the schematic symbol; treat as mechanical / DNP-net or same net as thermal pad practice, but the **footprint JSON must include it** or courtyard/Gerber parity fails |
-| `fp_rv09` | `BreadModular_Pots:Potentiometer_RV09` | 3-pin THT + mounting | RV1–RV4 | pads 1/2/3 thru-hole + unnumbered mounting holes; **bottom side** |
+| `fp_rv09` | `BreadModular_Pots:Potentiometer_RV09` (alias; file is `opt/KiCadLibraries/benjiaomodular.pretty/Potentiometer_RV09.kicad_mod`) | 3-pin THT + mounting | RV1–RV4 | pads 1/2/3 thru-hole + unnumbered mounting holes; **bottom side** |
 | `fp_socket_1x05` | `Connector_PinSocket_2.54mm:PinSocket_1x05_P2.54mm_Vertical` | 5-pin THT | INPUT1, OUTPUT1 | 2.54 mm pitch, pin 1 rect / 2–5 oval |
 | `fp_power_conn` | `BreadModular_MISC:Power_Connector` | 5-pin THT | GND1, V_SUPPLY1 | same 1x05 pitch family; all five pads of each connector are commoned (GND or V_SUPPLY) |
 
@@ -674,7 +721,7 @@ Same tile outline (30.48 × 68.58 mm) unless noted. Each board is a new golden f
 |---|-------|----------------|----------------|------------------------------|
 | 1 | **IMIX** | 2.0.0 `modules/imix` | Analog-only, 4-layer, production complete | 58 parts, 7 footprints, 33 nets, dual-side THT pots, inner GND/V_SUPPLY pours. **Milestone 1** |
 | 2 | **8bit** | 1.2.1 `modules/8bit` | Smallest digital step | **Fewer parts (24 / 23 CPL)** but first **MCU**: ATtiny1616-M in **VQFN-20-EP** (0.4 mm pitch). 2-layer only. LED 0603, mode **pushbutton**, 3× RV09, UART/MIDI (`MIDI`, `TX`, `UDPI`), CV + gate (`CV1`/`CV2`/`BUFF_CV*`/`GATE_OUT`/`AUDIO_OUT`). Firmware in-tree (drums / lfo / supersaw / helloworld) is **out of scope** for the PCB tool — only the board document |
-| 3 | **4mix** | 1.0.2 `modules/4mix` | Analog scale-up | **~167 parts**, 115 nets, **91.44 × 68.58 mm** (3 tiles wide). Hierarchical schematic (`channel_1`–`4`, `overdrive`, `sends`). 11× MCP6002, **17 pots**, 4× SMA diodes (SS14/SS210), 1x08 sockets, **dual** power connectors (GND1/2, V_SUPPLY1/2), send/return + overdrive nets. 4-layer, audio-leakage-sensitive routing. First test of document size + hierarchical intent |
+| 3 | **4mix** | 1.0.2 `modules/4mix` | Analog scale-up | **~167 parts**, 115 nets, **91.44 × 68.58 mm** (3 tiles wide). Hierarchical schematic (`channel_1`–`4`, `overdrive`, `sends`). 11× MCP6002, **17 pots**, 4× SMA diodes (SS14/SS210), 1x08 sockets, **dual** power connectors (GND1/2, V_SUPPLY1/2), send/return + overdrive nets. 4-layer, audio-leakage-sensitive routing. First test of document size + hierarchical schematics |
 | 4 | **16bit** | 1.6.0 `modules/16bit` | First modern MCU + USB + memory | **RP2350 QFN-60** with thermal vias (in-module `RP2350_60QFN_minimal.pretty`), **USB-C** (`HRO-TYPE-C-31-M-12`), 12 MHz crystal, inductor `L_pol_2016`, W25Q128 flash, PSRAM, **PT8211 I2S DAC**, MCP6002 analog front-end. 2-layer, 58 parts, 68 nets including `USB_D+`/`USB_D-`, `+1V1`/`+3V3`, QSPI, I2S (`BCK`/`DIN`/`WS`). Fine-pitch + USB netclass + crystal load caps |
 | 5 | **32bit** | 1.0.0 `modules/32bit` | RF module + codec + 4-layer digital | **ESP32-S3-WROOM-1U-N16R8** module, **ES8388** (U4 QFN-28, value blank `~` in BOM), USB-C, ferrite bead, 6× 100 µF, split rails `+3V3` / `+3V3_ESP32` / `+3V3_8388`, I2S (`MCLK`/`SCLK`/`LRCK`/`DSDIN`/`ASDOUT`). 4-layer, 62 parts, 74 nets, many intentional unconnected ESP32 IO. Antenna keepout + module courtyard + codec analog/digital split |
 
@@ -698,7 +745,7 @@ Same tile outline (30.48 × 68.58 mm) unless noted. Each board is a new golden f
 
 ### 11.1 In scope
 
-- Author IMIX `intent` / `circuit` / `board` / `fab` via `POST /projects`, `POST /part-types`, `POST /footprints`, `POST /projects/:id/ops`, `POST /placements`, `POST /board/outline`, `POST /nets/:id/class`.
+- Author IMIX `circuit` / `board` / `fab` via `POST /projects`, `POST /part-types`, `POST /footprints`, `POST /projects/:id/ops`, `POST /placements`, `POST /board/outline`, `POST /nets/:id/class`. Local, **no auth**.
 - All 14 part types, 7 footprints, 58 parts, 33 nets, outline/stackup, and 58 placements from §10.
 - Internal ERC + `GET /checks` + Dockerized KiCad 9.0.3 oracle on the exported `.kicad_pcb`.
 - `GET /export/kicad`, `GET /export/gerber`, `GET /export/bom`, `GET /export/cpl`.
@@ -761,4 +808,5 @@ Anything else that differs from the IMIX production set is a **failed** Mileston
 - ❌ A datasheet parser
 - ❌ A "brain" / in-kernel AI model
 - ❌ Chat or MCP interface
+- ❌ Authentication / multi-tenant hosting (v1 is localhost, no `401/403`)
 - ❌ Closing 8bit / 4mix / 16bit / 32bit before IMIX is green
