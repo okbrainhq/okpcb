@@ -1,327 +1,536 @@
 # DESIGN.md — PCB Design Tool for the AI-Agent Era
 
 > **Status:** Agreed spec. This document is the single source of truth for the product.
-> **Audience:** human contributors, AI agents, and anyone implementing the IMIX-first plan.
-> **Golden board #1:** Bread Modular **IMIX v2.0.0** (`golden/bread-modular/modules/imix`).
+> **Audience:** human contributors, AI agents, and implementers of the agent-first PCB workflow.
+> **First golden integration board:** Bread Modular **IMIX v2.0.0** (`golden/bread-modular/modules/imix`). IMIX is the first system test, not the boundary of the product.
 
 ---
 
 ## 1. Thesis
 
-We are building a **web-hosted PCB design tool** for modular-synth electronics (Eurorack-scale boards, 4 layers, SMD, MCUs like RP2350 / ESP32). Both **AI agents** and **humans** interact with it, and agents primarily work **without vision**.
+We are building a **web-hosted PCB design tool** for modular-synth electronics and progressively more demanding boards: Eurorack-scale designs, 2–4 copper layers, SMD/THT parts, and MCUs such as RP2350 and ESP32. Both **AI agents** and **humans** interact with it, and agents primarily work **without vision**.
 
 The core inversion that defines everything else:
 
 > **The board is a DOCUMENT, not a canvas.**
 
-A "dumb kernel" holds a typed board document, an HTTP JSON mutation API, validators, and exporters. There are **no AI models inside**, no chat, no MCP. The same REST surface is used by humans and agents alike.
+A deterministic “dumb kernel” holds a typed board document, an HTTP mutation API, geometry and electrical validators, spatial queries, projections, and manufacturing exporters. There are **no AI models inside**, no chat, and no MCP. Humans and agents use the same public API.
 
-> **If the UI can do it and `curl` cannot, the design is wrong.**
+> **If the UI can persist it and `curl` cannot, the design is wrong.**
 
-Everything a human can do in the browser must be expressible as a JSON HTTP request. Every view a human "sees" must be expressible as a JSON response an agent can read.
+Every persistent action available in the browser must be expressible as an HTTP operation. Every important property a human sees must be available as structured data. Selection highlights, hover state, viewport position, and drag previews may remain ephemeral client state because they do not change the board.
 
 ---
 
-## 2. Two Views of the Board — Wiring & Routing
+## 2. Two Views of One Board — Wiring and Routing
 
-Like KiCad, one board is understood through **two complementary views**. They are not two documents — they are two faces of the same part-and-net graph.
+Like KiCad, one board is understood through **two complementary views**. They are projections of one part-and-net model, not separate sources of truth.
 
 ### 2.1 Wiring view (schematic)
 
-- **What it shows:** how components are electrically connected — the logical graph.
-- A component is a **symbol** with a **name** (reference designator, e.g. `U1`, `R4`) and a set of **pins** (`1..8` with names `OUTA`, `INA-`, `V+`).
-- A connection is a **net**: a named set of pins (`IN_1 = INPUT1.1, R4.2, R8.1`).
-- It knows nothing about board position, copper layers, or physical pads. Pure connectivity.
-- Projection: `GET /render/wiring.svg`.
+- Shows how component pins are electrically connected: the logical graph.
+- A part has a reference designator such as `U1` or `R4` and pins with stable numbers, names, and electrical types.
+- A multi-unit symbol may expose several visual units while still representing one physical part.
+- A connection is a **net**: a named set of `{part_id, pin_number}` endpoints.
+- Explicit no-connect declarations distinguish intentional open pins from mistakes.
+- It knows nothing about placement, copper layers, or physical pad locations.
+- Projection: `GET /projects/:id/render/wiring.svg`.
 
-### 2.2 Routing view (board / copper)
+### 2.2 Routing view (board and copper)
 
-- **What it shows:** where components physically sit and how their pads are joined in copper.
-- A component is a **footprint**: physical geometry — **through-hole (THT) pads + holes** or **SMD pads** — at a real placement `(x, y, rotation, side)`.
-- A connection is **copper**: traces (polylines on one layer), vias (plated holes joining layers), and pours (zones).
-- It has **multiple copper layers** (`F.Cu / In1.Cu / In2.Cu / B.Cu`); one net from the wiring view becomes a path of traces + vias across layers.
-- Projections: `GET /render/board.svg`, `GET /render/board.png`, `GET /render/occupancy.ascii`.
+- Shows where parts physically sit and how their pads are joined by copper.
+- A footprint contains SMD, plated-through-hole (PTH), and non-plated-through-hole (NPTH) geometry, plus mask, paste, silk, fab, and courtyard primitives.
+- A placement resolves the footprint into board coordinates using `(x, y, rotation, side)`.
+- Copper consists of traces, vias, and explicitly authored conductive regions. Optional zone intent describes desired plane behavior but is not itself conductive.
+- Multiple copper layers are supported, including `F.Cu`, inner layers, and `B.Cu`.
+- Projections: board SVG/PNG and occupancy/debug views.
 
 ### 2.3 The link — one part, two faces
 
-The same part instance has a face in each view, and the **part type** supplies both:
-
 | | Wiring view | Routing view |
 |---|---|---|
-| Component unit | **symbol** (named pins) | **footprint** (pads / holes) |
-| Part instance `U1` | `circuit.parts[U1]` + `circuit.pins[U1.1 … U1.8]` | `board.placements[U1]` + the footprint's pads |
-| Connection `IN_1` | `circuit.nets[IN_1]` = list of pins | `board.copper` traces/vias owned by `IN_1` |
-| Wire endpoint | a **pin** | a **pad** |
+| Component definition | Immutable part type: pins and symbol units | Immutable footprint: pads, drills, and graphics |
+| Part instance `U1` | `circuit.parts[U1]` | `board.placements[U1]` |
+| Connection `IN_1` | Net with part-pin endpoints | Traces, vias, pads, and regions belonging to the net |
+| Endpoint | Pin | One or more mapped pads |
 | Stored in | `circuit` | `board` |
 
-- `POST /part-types` authors the wiring face (`symbol.pins`); `POST /footprints` authors the routing face (`pads` / `holes`); a part instance binds the two together.
-- The kernel keeps them consistent: every pin maps to a pad (by pad number), and every wiring net must be realized in copper — enforced via `route.unrouted_nets` and `GET /ratsnest`.
-- Workflow: author the **wiring view first** (what connects to what), then the **routing view** (where it sits and how copper connects it). The net name is the thread between them.
+A versioned package binding explicitly maps logical pin numbers to footprint pad numbers. The mapping supports one pin to multiple pads, and permits mechanical or thermal pads that map to no logical pin. It never assumes that pin number and pad number are identical.
+
+The workflow is:
+
+1. Author immutable part types, footprints, and package bindings.
+2. Author the logical circuit: part instances, nets, net classes, and no-connects.
+3. Place the parts.
+4. Author traces, vias, zone intents, and final conductive regions.
+5. Use connectivity, spatial, DRC, and fabrication checks until the board is complete.
 
 ---
 
-## 3. Non-Negotiable Decisions (Agreed & Final)
+## 3. Non-Negotiable Decisions
 
-1. **One document, layers of meaning.** A project is a single typed document:
-   - `circuit` — parts, pins, nets (the logical schematic graph)
-   - `board` — outline, stackup, placements, copper (the physical realization)
-   - `fab` — LCSC part numbers, DNP flags, rotation offsets (manufacturing reality)
+1. **One project document, layered by meaning.**
+   - `circuit` — part instances, nets, net classes, and no-connects.
+   - `board` — coordinate contract, outline, stackup, placements, and copper.
+   - `fab` — assembly metadata such as LCSC part number, DNP state, and rotation offset.
 
-   The kernel has no brain and does not store purpose, goals, or notes. A project may have a short `name` for listing; that is a label, not a notebook.
+   Operation history and active edit leases are persistence concerns, not board-domain fields.
 
-2. **Parts are files, not a menu.** A part type is JSON with `symbol` (pins), `footprint` (pads/holes/silk/courtyard), and `fab` (lcsc, rotation_offset, dnp). Agents author parts via `POST /part-types` and `POST /footprints`. The kernel **validates geometry only** — it never invents parts. Shipped parts are **samples, not an allowed set**. Datasheet parsing is **not** a kernel feature.
+2. **Library assets are immutable files, not menu choices.** Part types and footprints are versioned or content-addressed JSON assets. Creating a changed asset creates a new version; it cannot silently alter an existing project. Shipped assets are examples, not an allowed set. The kernel validates their structure and geometry but never invents them.
 
-3. **Views are projections, never stored.** Wiring SVG, board SVG/PNG, occupancy ASCII are all derived on the fly. The p5/canvas browser client sends the **same HTTP ops** as agents. There is no separate "UI state" that diverges from the document.
+3. **Views are projections, never stored.** Wiring SVG, board SVG/PNG, occupancy views, connectivity, and check overlays are derived from the materialized project snapshot. Persistent browser edits use the same operations as agents.
 
-4. **Checks are the eyes.** `GET /checks` returns structured `erc` / `drc` / `route` / `fab` envelopes. `GET /copper`, `GET /ratsnest`, `GET /parts`, `GET /nets` replace vision. Copper goes **in**, validation comes **out** — traces and vias are authored directly by the agent (see §4.4). Net classes (audio/power/usb) carry layer preferences; GND/power planes are **pours, not routed nets**.
+4. **Checks and spatial queries are the eyes.** Structured ERC, DRC, routing, fabrication, connectivity, clearance, and bounding-box queries replace vision. The kernel measures and validates; it does not make routing decisions.
 
-5. **No KiCad dependency.** KiCad files are a **read-only reference** — we peek at them to extract components and wiring (netlist), then do everything else (placement, routing, export) in our own system. The product never invokes KiCad at runtime, exports no `.kicad_pcb`, and has no "KiCad oracle."
+5. **No KiCad dependency and no KiCad import path.** Golden KiCad projects may be manually inspected as reference material. The product and milestone tooling do not parse, import, convert, replay, or mechanically extract their placements, tracks, vias, zones, or filled polygons. The product never invokes KiCad at runtime and does not emit `.kicad_pcb`.
 
-6. **Fab output is JLCPCB-ready.** The only file exports are **Gerber** (RS-274X + Excellon drill), **BOM** (CSV), and **CPL** (placement CSV). Validation is done against the IMIX production files (§11) using **visual inspection**, the **JLCPCB Gerber Viewer**, and (optionally) a standalone KiCad DRC run as an offline cross-check — none of which are a runtime dependency.
+6. **Fabrication output is validated semantically.** The required fabrication outputs are Gerber/Excellon, BOM CSV, and CPL CSV. Generated files are parsed back by an independent test path and checked for manufacturing structure, geometry, electrical connectivity, and consistency with the authored project. Golden files are comparison references, not byte-for-byte or point-for-point targets.
 
-7. **Build order.** See §9. **Milestone 1 is designing IMIX end-to-end** (§12).
+7. **IMIX is the first integration board, not the only test.** Small synthetic conformance fixtures test geometry primitives and transforms. IMIX proves the first full workflow. Later golden boards expand the same product without IMIX-specific behavior.
 
-8. **Never write:** a brain, an autorouter, a pour engine, a datasheet parser.
+8. **Build the API and deterministic kernel before the editor.** The browser client is a client of proven capabilities, not a second implementation of them.
+
+9. **Never write:** an in-kernel brain, an autorouter, an automatic copper-pour/fill engine, or a datasheet parser. Explicit final copper regions are supported and may be authored manually.
 
 ---
 
 ## 4. Architecture
 
-### 4.1 System Overview
+### 4.1 System overview
 
-```
-                          ┌─────────────────────────────────────────────┐
-                          │                 BROWSER CLIENT              │
-                          │        (p5.js / canvas, human-facing)       │
-                          │                                             │
-                          │   renders: wiring SVG · board SVG · PNG     │
-                          │   occupancy ASCII · check overlays          │
-                          │                                             │
-                          │   BUT issues the SAME HTTP JSON ops as      │
-                          │   an agent. No privileged UI path.          │
-                          └──────────────────────┬──────────────────────┘
-                                                 │  HTTP + JSON (REST)
-                                                 ▼
-        ┌─────────────────────────────────────────────────────────────────────┐
-        │                                                                     │
-        │                      DUMB KERNEL (the product)                      │
-        │                                                                     │
-        │   ┌───────────────┐  ┌───────────────┐  ┌────────────────────────┐  │
-        │   │  Board         │  │  Validators    │  │  Exporters             │  │
-        │   │  Document      │  │  (internal     │  │  Gerber · BOM · CPL    │  │
-        │   │  (typed JSON)  │  │   checks)      │  │                        │  │
-        │   └───────────────┘  └───────────────┘  └────────────────────────┘  │
-        │                                                                     │
-        │   Append-only op log (history) · locks · HTTP JSON mutation API     │
-        │                                                                     │
-        └─────────────────────────────────────────────────────────────────────┘
-
-  Routing is NOT a separate component. The AI agent (or a human in the p5
-  client) authors traces and vias directly through copper ops. There is no
-  autorouter and no external tool in the loop.
+```text
+                 ┌───────────────────────────────────────────┐
+                 │              BROWSER CLIENT               │
+                 │   human editor; ephemeral viewport state  │
+                 │   all persistent edits use public ops     │
+                 └─────────────────────┬─────────────────────┘
+                                       │ HTTP
+                 ┌─────────────────────┴─────────────────────┐
+                 │              AGENT / CURL CLIENT          │
+                 │   reads structured state and authors ops  │
+                 └─────────────────────┬─────────────────────┘
+                                       │ JSON operations/queries
+                                       ▼
+┌────────────────────────────────────────────────────────────────────────┐
+│                         DUMB KERNEL                                    │
+│                                                                        │
+│  deterministic reducer      validators + spatial index                 │
+│  materialized snapshot      projections (SVG/PNG/text)                 │
+│  immutable asset store      exporters (Gerber/drill/BOM/CPL)           │
+│                                                                        │
+│  separate append-only operation log + snapshots + project revision    │
+│  transient project lease state                                         │
+└────────────────────────────────────────────────────────────────────────┘
 ```
 
-The kernel is **self-contained**: it stores, mutates, validates, and exports. The only things it reads from the outside are the reference KiCad files (`golden/...`), which a human/agent uses to author the document by hand — that read is a one-time input, not a runtime integration.
+Routing is not a separate service. An agent or human authors copper through ordinary operations. The kernel stores the result, exposes exact measurements, and validates it.
 
-### 4.2 Seams (dependencies are adapters)
+Golden repositories and production archives sit outside this architecture. They may be viewed by humans or agents while learning a board’s intent, but are not consumed by a runtime importer, extractor, or replay pipeline.
 
-Every external dependency lives behind a **seam** — an interface we can swap without touching the kernel.
+### 4.2 Seams
+
+External concerns live behind explicit interfaces.
 
 | Adapter | Seam | Direction | Notes |
-|---------|------|-----------|-------|
-| p5/SVG view | `GET /render/*` → SVG/PNG/ASCII | out | projections, never stored |
-| Gerber/drill exporter | `GET /export/gerber` | out | RS-274X + Excellon |
-| BOM exporter | `GET /export/bom` | out | JLCPCB columns |
-| CPL exporter | `GET /export/cpl` | out | JLCPCB rotation offsets |
-| JLCPCB Gerber Viewer | upload for visual check | external | validation tool only, not a product seam |
+|---|---|---|---|
+| Browser renderer | Project render/query endpoints | out | Projections only; never authoritative |
+| Persistence | Operation log + snapshot repository | in/out | Reducer remains deterministic |
+| Gerber/drill exporter | `GET /projects/:id/export/gerber.zip` | out | RS-274X/X2 + Excellon |
+| BOM exporter | `GET /projects/:id/export/bom.csv` | out | JLCPCB-compatible columns |
+| CPL exporter | `GET /projects/:id/export/cpl.csv` | out | Vendor transform is an export profile |
+| Semantic fab checker | Generated files → parsed geometry/report | test | Independent from exporter implementation |
+| External fab viewer | Manual upload | external | Release sanity check, not a product dependency |
 
-Routing is **deliberately absent** from this table: the agent authors copper directly (see §4.4). There is no routing solver and no routing seam. KiCad has no seam either — it is reference material, not a dependency.
+There is deliberately no autorouting seam and no KiCad seam.
 
-### 4.3 What the kernel is NOT
+### 4.3 What the kernel is not
 
-- No chat / conversational agent
+- No chat or conversational agent
 - No MCP server
 - No ML model
 - No autorouter
-- No pour engine (v1)
+- No automatic zone-fill/pour engine
 - No datasheet parser
-- No "allowed parts" menu enforcement
-- No KiCad invocation, `.kicad_pcb` interchange, or oracle
+- No allowed-parts enforcement
+- No KiCad importer, converter, invocation, interchange, or oracle
+- No IMIX-specific code paths
 
-### 4.4 Manual routing — the agent is the router
+### 4.4 Manual routing — the client is the router
 
-We do **not** auto-route. Traces and vias are authored directly by the AI agent (or a human in the p5 client) through ordinary copper ops — the same way a person draws in a vector editor, one segment at a time. The kernel never invents copper: it stores what is authored, shows it back, and validates it.
+The routing loop is:
 
-The routing loop an agent runs:
+1. **Read exact state.** Query nets, placements, current copper, disconnected net components, ratsnest, nearby obstacles, and clearances.
+2. **Probe a candidate.** Submit proposed trace/via/region geometry to the read-only candidate checker.
+3. **Author an operation.** Add or modify traces, vias, zone intents, or conductive regions through `POST /projects/:id/ops`.
+4. **Validate.** Read structured DRC and connectivity diagnostics with object IDs and coordinates.
+5. **Repeat** until every required net is one connected component and no non-allow-listed violations remain.
 
-1. **Read state.** `GET /nets` (what must connect), `GET /copper` (what is already drawn), `GET /ratsnest` (remaining airwires — the unrouted pad-to-pad stubs), `GET /render/occupancy.ascii` (where there is room), and `GET /render/board.svg` / `board.png` (the picture).
-2. **Draw.** `POST /copper/traces` (a path of points on a layer, a net, a width) and `POST /copper/vias` (a position, a drill size, the layers it connects).
-3. **Validate.** Every op is DRC-checked internally on write (clearance, track width, via size); `GET /checks` reports it.
-4. **Repeat** until `route.unrouted_nets` is empty (except declared no-connects).
+The contract is **“geometry in, measurements and validation out.”** Net classes supply minimum width, clearance, via limits, and optional layer preferences. These are constraints, not routing decisions.
 
-The contract is **"copper in, validation out."** Routing judgment lives in the agent (and, for a human, in the mouse hand); the kernel supplies the canvas, the ruler, and the red pen. Net classes still matter: `audio` / `power` / `usb` carry layer preferences and default widths/clearances, which the DRC enforces. GND / power planes remain **pours** (zone geometry authored, filled later); they are not routed nets.
+A geometrically valid operation that creates a DRC violation is accepted by default and reported as a diagnostic, so a client can make intermediate edits. A client may request `strict_drc: true` to reject such a batch atomically.
+
+### 4.5 Manual planes without a pour engine
+
+The document separates:
+
+- **Zone intent:** net, layer, boundary, clearance, thermal policy, and priority.
+- **Conductive regions:** the explicit final polygons that actually become copper.
+
+The kernel does not derive a filled region from zone intent. A human or agent authors final polygon rings through the same API as other copper. The kernel validates those polygons, includes them in connectivity, and exports them. A plane-connected net counts as routed only when the authored conductive regions physically connect its required pads; zone intent alone never closes an airwire.
 
 ---
 
 ## 5. Document Schema
 
-### 5.1 Project Document (top level)
+The snippets below illustrate the contract; the normative implementation schemas must be published as versioned JSON Schema/OpenAPI artifacts.
+
+### 5.1 Project snapshot
 
 ```json
 {
   "id": "proj_8f3a2c",
-  "schema_version": 1,
-  "name": "IMIX",
+  "schema_version": 2,
+  "revision": 42,
+  "name": "IMIX independent rebuild",
+  "coordinate_system": {
+    "linear_unit": "um",
+    "angle_unit": "mdeg",
+    "x_axis": "right",
+    "y_axis": "up",
+    "positive_rotation": "counter_clockwise_front_view",
+    "bottom_transform": "mirror_local_x_then_rotate"
+  },
   "circuit": {
     "parts": [
-      { "id": "U1", "part_type_id": "pt_mcp6002_soic8", "value": "MCP6002-xSN", "reference": "U1" }
-    ],
-    "pins": [
-      { "id": "U1.1", "part_id": "U1", "pin_number": "1", "name": "OUTA" }
+      {
+        "id": "part_u1",
+        "reference": "U1",
+        "value": "MCP6002-xSN",
+        "part_type": {
+          "id": "pt_mcp6002",
+          "version": 1,
+          "digest": "sha256:..."
+        },
+        "package_variant_id": "soic8_ep"
+      }
     ],
     "nets": [
-      { "id": "net_audio_in_1", "name": "IN_1", "net_class": "audio", "pins": ["INPUT1.1", "R4.2", "R8.1"] }
+      {
+        "id": "net_in_1",
+        "name": "IN_1",
+        "net_class_id": "audio",
+        "pins": [
+          { "part_id": "part_input1", "pin_number": "1" },
+          { "part_id": "part_r4", "pin_number": "2" }
+        ]
+      }
+    ],
+    "no_connects": [
+      { "part_id": "part_input1", "pin_number": "5" }
     ],
     "net_classes": [
-      { "id": "audio", "layer_preference": ["F.Cu", "B.Cu"] },
-      { "id": "power", "layer_preference": ["In1.Cu", "In2.Cu"] }
+      {
+        "id": "audio",
+        "track_width_um": 200,
+        "clearance_um": 200,
+        "via_diameter_um": 600,
+        "via_drill_um": 300,
+        "layer_preference": ["F.Cu", "B.Cu"]
+      }
     ]
   },
   "board": {
     "outline": {
-      "units": "mm",
-      "polygon": [[0, 0], [40, 0], [40, 100], [0, 100]]
+      "contours": [
+        {
+          "kind": "outer",
+          "segments": [
+            { "kind": "line", "from": [0, 0], "to": [30480, 0] },
+            { "kind": "line", "from": [30480, 0], "to": [30480, 68580] },
+            { "kind": "line", "from": [30480, 68580], "to": [0, 68580] },
+            { "kind": "line", "from": [0, 68580], "to": [0, 0] }
+          ]
+        }
+      ]
     },
     "stackup": {
-      "layers": ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"],
-      "copper_weight_oz": 1,
-      "board_thickness_mm": 1.6
+      "board_thickness_um": 1600,
+      "layers": [
+        { "name": "F.Cu", "kind": "copper", "thickness_um": 35 },
+        { "name": "In1.Cu", "kind": "copper", "thickness_um": 35 },
+        { "name": "In2.Cu", "kind": "copper", "thickness_um": 35 },
+        { "name": "B.Cu", "kind": "copper", "thickness_um": 35 }
+      ]
     },
     "placements": [
-      { "part_id": "U1", "position": { "x": 20.0, "y": 30.0 }, "rotation": 0, "side": "F" }
+      {
+        "part_id": "part_u1",
+        "position": { "x_um": 20000, "y_um": 30000 },
+        "rotation_mdeg": 0,
+        "side": "F"
+      }
     ],
-    "copper": { "traces": [], "vias": [], "pours": [] }
+    "copper": {
+      "traces": [],
+      "vias": [],
+      "zone_intents": [],
+      "regions": []
+    }
   },
   "fab": {
-    "lcsc": [
-      { "part_id": "U1", "lcsc_part": "", "dnp": false, "rotation_offset": 0 }
-    ]
-  },
-  "locks": {
-    "owned_by": "agent:board-layout-v3",
-    "regions": [{ "owner": "human:arunoda", "bbox": [[0, 0], [20, 100]] }],
-    "expires_at": "2026-08-14T08:00:00Z"
-  },
-  "history": [
+    "parts": [
+      {
+        "part_id": "part_u1",
+        "lcsc_part": null,
+        "dnp": false,
+        "rotation_offset_mdeg": 0
+      }
+    ],
+    "profile": "jlcpcb"
+  }
+}
+```
+
+`revision` identifies the materialized snapshot returned by the repository. The append-only operations that produced it and active leases are retrieved separately; they are not embedded into the board domain document.
+
+### 5.2 Coordinate and transform contract
+
+Canonical persisted geometry uses integers:
+
+- Distance: micrometres (`um`).
+- Angle: millidegrees (`mdeg`), normalized to `0 <= angle < 360000`.
+- Board X increases right and Y increases up when viewed from the front.
+- Positive rotation is counter-clockwise in that front view.
+- Footprint-local geometry is authored in a front-side view around a declared local origin.
+
+Placement transforms are exactly:
+
+```text
+front: world = translation + rotate(rotation, local_x, local_y)
+back:  world = translation + rotate(rotation, -local_x, local_y)
+```
+
+For a back placement, side-relative `*.Cu`, `*.Mask`, `*.Paste`, `*.SilkS`, and `*.Fab` layers resolve to their back equivalents. Through-hole pad stacks retain their declared physical layer spans. Inner layers are not renamed by a footprint flip.
+
+Vendor formats do not change canonical coordinates. Each export profile explicitly defines its manufacturing origin, Y-axis convention, bottom-side rotation convention, numeric rounding, and rotation offset application. CPL coordinates are therefore a deterministic projection, never persisted board coordinates.
+
+### 5.3 Immutable part type and package binding
+
+```json
+{
+  "id": "pt_mcp6002",
+  "version": 1,
+  "digest": "sha256:...",
+  "name": "MCP6002 dual op-amp",
+  "manufacturer": "Microchip",
+  "pins": [
+    { "number": "1", "name": "OUTA", "type": "output" },
+    { "number": "2", "name": "INA-", "type": "input" },
+    { "number": "3", "name": "INA+", "type": "input" },
+    { "number": "4", "name": "V-", "type": "power_in" },
+    { "number": "5", "name": "INB+", "type": "input" },
+    { "number": "6", "name": "INB-", "type": "input" },
+    { "number": "7", "name": "OUTB", "type": "output" },
+    { "number": "8", "name": "V+", "type": "power_in" }
+  ],
+  "symbol_units": [
+    { "id": "A", "pin_numbers": ["1", "2", "3"] },
+    { "id": "B", "pin_numbers": ["5", "6", "7"] },
+    { "id": "POWER", "pin_numbers": ["4", "8"] }
+  ],
+  "package_variants": [
     {
-      "op_id": "op_001",
-      "author": "agent:board-layout-v3",
-      "ts": "2026-08-14T07:00:00Z",
-      "type": "place_part",
-      "payload": { "part_id": "U1", "position": { "x": 20.0, "y": 30.0 } }
+      "id": "soic8_ep",
+      "footprint": {
+        "id": "fp_soic8_ep",
+        "version": 1,
+        "digest": "sha256:..."
+      },
+      "pin_pad_map": [
+        { "pin_number": "1", "pad_numbers": ["1"] },
+        { "pin_number": "2", "pad_numbers": ["2"] }
+      ]
     }
   ]
 }
 ```
 
-### 5.2 Part Type (a file, not a menu item)
+The project does not duplicate pin definitions. Nets refer to stable part/pin endpoints, and the selected package binding resolves them to pads. A mapping may contain multiple pads for one pin. Footprint pads omitted from the mapping are mechanical, thermal, or otherwise non-logical. Every electrical pin used by a net must resolve to at least one conductive pad.
 
-```json
-{
-  "id": "pt_mcp6002_soic8",
-  "name": "MCP6002 dual op-amp",
-  "manufacturer": "Microchip",
-  "category": "amplifier",
-  "symbol": {
-    "pins": [
-      { "number": "1", "name": "OUTA", "type": "output" },
-      { "number": "2", "name": "INA-", "type": "input" },
-      { "number": "3", "name": "INA+", "type": "input" },
-      { "number": "4", "name": "V-", "type": "power_in" },
-      { "number": "8", "name": "V+", "type": "power_in" }
-    ]
-  },
-  "footprint_id": "fp_soic8_ep",
-  "fab": { "lcsc": "", "rotation_offset": 0, "dnp": false }
-}
-```
+Assets are immutable. A project pins an exact `{id, version, digest}`. Updating a library asset creates a new version and requires an explicit project migration operation.
 
-### 5.3 Footprint (geometry, kernel-validated)
+### 5.4 Footprint geometry
 
 ```json
 {
   "id": "fp_soic8_ep",
+  "version": 1,
+  "digest": "sha256:...",
   "name": "SOIC-8-1EP",
-  "units": "mm",
+  "origin": { "x_um": 0, "y_um": 0 },
   "pads": [
     {
       "number": "1",
-      "shape": "rect",
-      "center": { "x": -3.81, "y": -1.905 },
-      "size": { "w": 0.6, "h": 1.5 },
-      "layers": ["F.Cu", "F.Mask", "F.Paste"]
+      "kind": "smd",
+      "at": { "x_um": -2475, "y_um": 1905 },
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "roundrect",
+        "size": { "w_um": 1950, "h_um": 600 },
+        "radius_um": 150
+      },
+      "layers": ["*.Cu", "*.Mask", "*.Paste"],
+      "drill": null,
+      "mask_expansion_um": 0,
+      "paste_expansion_um": 0
+    },
+    {
+      "number": "9",
+      "kind": "smd",
+      "at": { "x_um": 0, "y_um": 0 },
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "rect",
+        "size": { "w_um": 2290, "h_um": 3000 }
+      },
+      "layers": ["*.Cu", "*.Mask"],
+      "drill": null,
+      "zone_connect": "solid"
     }
   ],
-  "holes": [],
-  "silk": { "lines": [], "arcs": [] },
-  "courtyard": { "polygon": [[-4.5, -3.3], [4.5, -3.3], [4.5, 3.3], [-4.5, 3.3]] }
-}
-```
-
-> The kernel validates footprint **geometry only** (pad/hole/silk/courtyard coherence, units, layer names). Electrical correctness is checked by internal ERC and, ultimately, by matching the IMIX reference.
-
-### 5.4 Checks Envelope (`GET /checks`)
-
-```json
-{
-  "project_id": "proj_8f3a2c",
-  "generated_at": "2026-08-14T07:29:00Z",
-  "erc": { "status": "pass", "warnings": [], "errors": [] },
-  "drc": {
-    "status": "fail",
-    "errors": [
-      { "code": "DRC_CLEARANCE", "a": "U1.1", "b": "R1.2", "distance_mm": 0.18, "min_clearance_mm": 0.2 }
-    ]
-  },
-  "route": { "status": "incomplete", "unrouted_nets": ["net_audio_in_2"], "airwires": 3, "vias": 12, "total_trace_mm": 402.1 },
-  "fab": { "status": "warn", "missing_lcsc": ["C2"], "dnp_parts": ["R9"], "rotation_fixture": "pass" }
-}
-```
-
-All checks are computed in-kernel. There is no `POST /checks/run` and no external oracle — internal checks are the only runtime validation. Final fab-file correctness is confirmed offline against the reference (§7).
-
-### 5.5 Copper — traces and vias (the routing)
-
-`board.copper` is what the agent draws. It is read via `GET /copper`, authored via `POST /copper/traces` and `POST /copper/vias`, and rendered via the board SVG/PNG/occupancy projections.
-
-```json
-{
-  "copper": {
-    "traces": [
-      {
-        "id": "tr_001",
-        "net_id": "net_audio_in_1",
-        "layer": "F.Cu",
-        "width_mm": 0.2,
-        "points": [[20.0, 30.0], [25.0, 30.0], [25.0, 35.0]]
-      }
-    ],
-    "vias": [
-      {
-        "id": "via_001",
-        "net_id": "net_audio_in_1",
-        "position": { "x": 25.0, "y": 35.0 },
-        "size_mm": 0.6,
-        "drill_mm": 0.3,
-        "layers": ["F.Cu", "B.Cu"]
-      }
-    ],
-    "pours": []
+  "graphics": [
+    {
+      "kind": "line",
+      "layer": "*.SilkS",
+      "from": [-3000, -3000],
+      "to": [3000, -3000],
+      "width_um": 150
+    }
+  ],
+  "courtyard": {
+    "rings": [[[-4500, -3300], [4500, -3300], [4500, 3300], [-4500, 3300]]]
   }
 }
 ```
 
-A trace is a polyline on one copper layer, owned by one net. A via is a plated hole joining two or more copper layers, owned by one net. Pours (zone geometry + fill) are deferred (§9 row 6). Every trace/via is DRC-checked on write and appears in `GET /checks.drc` when it violates a rule.
+Required geometry support:
+
+- Pad kinds: `smd`, `pth`, `npth`.
+- Pad shapes: circle, rectangle, round-rectangle, oval, and polygon.
+- Drills owned by pads: round or slot, with size and rotation.
+- Per-layer pad stacks and copper shapes where required.
+- Side-relative and absolute layers.
+- Mask and paste expansion/override.
+- Zone connection and thermal overrides.
+- Graphics: lines, arcs, polygons, rectangles, circles, and text on silk/fab/courtyard/user layers.
+- Board outer contours and cutouts made from closed line/arc paths.
+
+A PTH/NPTH drill is part of its pad definition; it is not an unrelated hole array. Standalone mechanical holes are represented as NPTH pads with no logical pin mapping.
+
+### 5.5 Copper
+
+```json
+{
+  "traces": [
+    {
+      "id": "trace_001",
+      "net_id": "net_in_1",
+      "layer": "F.Cu",
+      "width_um": 200,
+      "start": [20000, 30000],
+      "path": [
+        { "kind": "line", "to": [25000, 30000] },
+        { "kind": "line", "to": [25000, 35000] }
+      ]
+    }
+  ],
+  "vias": [
+    {
+      "id": "via_001",
+      "net_id": "net_in_1",
+      "position": [25000, 35000],
+      "diameter_um": 600,
+      "drill_um": 300,
+      "span": ["F.Cu", "B.Cu"]
+    }
+  ],
+  "zone_intents": [
+    {
+      "id": "zone_gnd_in1",
+      "net_id": "net_gnd",
+      "layer": "In1.Cu",
+      "boundary": [[[500, 500], [29980, 500], [29980, 68080], [500, 68080]]],
+      "clearance_um": 200,
+      "thermal": { "spoke_count": 4, "spoke_width_um": 250 }
+    }
+  ],
+  "regions": [
+    {
+      "id": "region_gnd_in1_1",
+      "zone_intent_id": "zone_gnd_in1",
+      "net_id": "net_gnd",
+      "layer": "In1.Cu",
+      "rings": [
+        [[500, 500], [12000, 500], [12000, 12000], [500, 12000]]
+      ]
+    }
+  ]
+}
+```
+
+Trace paths support line and arc primitives. V1 requires through vias; the span field leaves a compatible path for blind/buried support later. Regions support an outer ring and hole rings and are final conductive geometry. Connectivity is computed from actual overlaps among resolved pads, traces, via annuli/spans, and regions—not from matching net labels alone.
+
+### 5.6 Checks envelope
+
+```json
+{
+  "project_id": "proj_8f3a2c",
+  "revision": 42,
+  "erc": {
+    "status": "pass",
+    "errors": [],
+    "warnings": []
+  },
+  "drc": {
+    "status": "fail",
+    "errors": [
+      {
+        "code": "DRC_CLEARANCE",
+        "objects": ["trace_001", "part_r1:pad:2"],
+        "location": { "x_um": 24120, "y_um": 30000, "layer": "F.Cu" },
+        "actual_um": 180,
+        "required_um": 200
+      }
+    ]
+  },
+  "route": {
+    "status": "incomplete",
+    "unrouted_nets": ["net_in_2"],
+    "disconnected_components": { "net_in_2": 2 },
+    "airwires": 1,
+    "via_count": 12,
+    "total_trace_um": 402100
+  },
+  "fab": {
+    "status": "warn",
+    "missing_lcsc": ["C2"],
+    "dnp_parts": ["R9"]
+  }
+}
+```
+
+Every diagnostic has a stable code, involved object IDs, and coordinates where applicable. Clients must not parse human prose to act on checks.
+
+### 5.7 Persistence boundaries
+
+The persistence layer stores:
+
+- An append-only, idempotent operation log.
+- Periodic materialized snapshots and their revisions.
+- Immutable library assets.
+- Transient project-level edit leases.
+
+The board snapshot does not contain its operation history or active lease state. Snapshot compaction may change storage layout but must not change reducer results or operation semantics.
 
 ---
 
@@ -329,256 +538,371 @@ A trace is a polyline on one copper layer, owned by one net. A via is a plated h
 
 ### 6.1 Conventions
 
-- Base: `http://localhost:<port>/api/v1` (v1 is **local-only**).
-- All bodies JSON; all responses JSON.
-- Mutations append to `history` (op log).
-- **No authentication in v1.** The web app and the API are trusted local processes. Do not implement login, API keys, JWT, CORS-as-auth, or `401/403`. `locks.owned_by` / history `author` strings are **labels** (`human:arunoda`, `agent:board-layout-v3`), not verified identities.
-- Status codes we *do* use: `409` for lock conflicts; `422` for validation failure (with structured errors); `404` for unknown ids.
-- When (if) this is ever hosted beyond localhost, auth is a new milestone — not a silent add-on to existing endpoints.
+- Base URL: `http://localhost:<port>/api/v1`; v1 is local-only.
+- Resource bodies and structured errors use JSON.
+- SVG, PNG, text, CSV, and ZIP responses use their real media types rather than JSON wrappers.
+- All project reads and writes are scoped under `/projects/:id`.
+- Every persistent board-domain mutation goes through one operation-batch endpoint and the same deterministic reducer. Project creation, immutable asset creation, and transient lease management are separate lifecycle operations.
+- `GET /projects/:id` returns a revision and `ETag`.
+- No authentication in v1. `author` values are audit labels, not verified identities.
+- `404` means unknown ID; `409` means stale revision, lease conflict, or idempotency conflict; `422` means structurally invalid input. DRC diagnostics do not normally produce `422`.
 
 ### 6.2 Endpoints
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| `POST` | `/projects` | create project (optional `name`) |
-| `GET` | `/projects/:id` | read full document |
-| `POST` | `/projects/:id/ops` | append operation(s) to op log |
-| `GET` | `/projects/:id/history` | read append-only op log |
-| `POST` | `/part-types` | author a part type |
-| `GET` | `/part-types/:id` | read a part type |
-| `POST` | `/footprints` | author a footprint |
-| `GET` | `/footprints/:id` | read a footprint |
-| `GET` | `/parts` | list parts (replaces vision) |
-| `GET` | `/nets` | list nets + net classes |
-| `POST` | `/nets/:id/class` | set net class / layer preference |
-| `POST` | `/placements` | place/move/rotate parts |
-| `GET` | `/board/outline` | read outline + stackup |
-| `POST` | `/board/outline` | set outline/stackup |
-| `GET` | `/copper` | read copper (traces/vias/pours) — replaces vision |
-| `POST` | `/copper/traces` | author trace segments (path + width + layer + net) |
-| `DELETE` | `/copper/traces/:id` | remove a trace |
-| `POST` | `/copper/vias` | author vias (position + drill + layers + net) |
-| `DELETE` | `/copper/vias/:id` | remove a via |
-| `GET` | `/ratsnest` | airwires for unrouted nets — replaces vision |
-| `GET` | `/checks` | erc/drc/route/fab envelopes (internal) |
-| `GET` | `/render/wiring.svg` | wiring SVG projection |
-| `GET` | `/render/board.svg` | board SVG projection |
-| `GET` | `/render/board.png` | board PNG projection |
-| `GET` | `/render/occupancy.ascii` | occupancy ASCII projection |
-| `GET` | `/export/gerber` | Gerber RS-274X + Excellon drill |
-| `GET` | `/export/bom` | BOM CSV (JLCPCB columns) |
-| `GET` | `/export/cpl` | CPL CSV (JLCPCB rotation offsets) |
-| `POST` | `/locks` | acquire/release locks |
-| `GET` | `/locks` | list active locks |
+| Method | Path | Purpose / media type |
+|---|---|---|
+| `POST` | `/projects` | Create an empty project |
+| `GET` | `/projects/:id` | Read materialized project snapshot + revision |
+| `POST` | `/projects/:id/ops` | Apply one atomic operation batch |
+| `POST` | `/projects/:id/ops/validate` | Dry-run the same batch without persistence |
+| `GET` | `/projects/:id/history` | Read operation envelopes; not embedded in snapshot |
+| `POST` | `/part-types` | Create immutable part-type version |
+| `GET` | `/part-types/:id/versions/:version` | Read exact part-type version |
+| `POST` | `/footprints` | Create immutable footprint version |
+| `GET` | `/footprints/:id/versions/:version` | Read exact footprint version |
+| `GET` | `/projects/:id/parts` | Parts, resolved assets, placements, and fab state |
+| `GET` | `/projects/:id/nets` | Nets, classes, endpoints, and summary connectivity |
+| `GET` | `/projects/:id/nets/:netId/connectivity` | Connected components and exact remaining endpoints |
+| `GET` | `/projects/:id/board` | Outline, stackup, placements, and rule configuration |
+| `GET` | `/projects/:id/copper` | Traces, vias, zone intents, and regions |
+| `GET` | `/projects/:id/ratsnest` | Airwires derived from disconnected components |
+| `GET` | `/projects/:id/checks` | ERC/DRC/route/fab envelopes |
+| `GET` | `/projects/:id/spatial?bbox=...&layers=...` | Exact objects and bounds in a region |
+| `GET` | `/projects/:id/clearance?...` | Nearest obstacle and legal clearance at a point/path |
+| `POST` | `/projects/:id/copper/candidates/check` | Dry-run proposed copper geometry and return collisions |
+| `GET` | `/projects/:id/render/wiring.svg` | `image/svg+xml` |
+| `GET` | `/projects/:id/render/board.svg` | `image/svg+xml` |
+| `GET` | `/projects/:id/render/board.png` | `image/png` |
+| `GET` | `/projects/:id/render/occupancy.txt` | `text/plain`; debugging aid, not the precise router API |
+| `GET` | `/projects/:id/export/gerber.zip` | `application/zip`; Gerber + Excellon |
+| `GET` | `/projects/:id/export/bom.csv` | `text/csv` |
+| `GET` | `/projects/:id/export/cpl.csv` | `text/csv` |
+| `POST` | `/projects/:id/lease` | Acquire or renew an optional project-level lease |
+| `DELETE` | `/projects/:id/lease` | Release the caller-labelled project lease |
+| `GET` | `/projects/:id/lease` | Read active lease state |
 
-### 6.3 Mutation semantics
-
-Every mutation is an **op** in the log:
+### 6.3 Operation envelope and mutation semantics
 
 ```json
-{ "type": "place_part", "part_id": "U1", "position": { "x": 20.0, "y": 30.0 }, "rotation": 0, "side": "F" }
+{
+  "op_id": "op_01J5...",
+  "author": "agent:board-layout-v3",
+  "expected_revision": 41,
+  "strict_drc": false,
+  "operations": [
+    {
+      "type": "place_part",
+      "part_id": "part_u1",
+      "position": { "x_um": 20000, "y_um": 30000 },
+      "rotation_mdeg": 0,
+      "side": "F"
+    },
+    {
+      "type": "add_trace",
+      "trace": {
+        "id": "trace_001",
+        "net_id": "net_in_1",
+        "layer": "F.Cu",
+        "width_um": 200,
+        "start": [20000, 30000],
+        "path": [{ "kind": "line", "to": [25000, 30000] }]
+      }
+    }
+  ]
+}
 ```
 
-Routing is authored as ordinary ops too:
+Rules:
 
-```json
-{ "type": "add_trace", "id": "tr_001", "net_id": "net_audio_in_1", "layer": "F.Cu", "width_mm": 0.2, "points": [[20.0, 30.0], [25.0, 30.0], [25.0, 35.0]] }
-```
+- A batch is atomic: all operations apply or none do.
+- `op_id` is idempotent. Retrying the identical envelope returns the original result. Reusing it with different content returns `409`.
+- `expected_revision` provides optimistic concurrency. A stale revision returns `409` with the current revision.
+- Schema errors, missing references, invalid transforms, self-intersecting invalid geometry, and lease conflicts reject the batch.
+- A valid edit that creates an open net or DRC violation normally commits and updates diagnostics. `strict_drc: true` makes new DRC errors reject the batch.
+- The response returns the new revision, operation result IDs, and diagnostic deltas.
+- Undo is a new compensating operation; logged history is never rewritten.
+- V1 leases cover the whole project. Spatial/region leases are deferred until real concurrent-edit evidence justifies their complexity.
 
-```json
-{ "type": "add_via", "id": "via_001", "net_id": "net_audio_in_1", "position": { "x": 25.0, "y": 35.0 }, "size_mm": 0.6, "drill_mm": 0.3, "layers": ["F.Cu", "B.Cu"] }
-```
-
-- Ops are **append-only** and idempotent by `op_id` (agents retry safely).
-- Locks prevent concurrent human+agent edit wars; `409` on conflict, not silent last-write-wins.
+Core operation types include asset migration, add/remove part, set net/no-connect/net class, set outline/stackup/rules, place/move/rotate/flip part, and add/update/remove trace, via, zone intent, or conductive region.
 
 ---
 
 ## 7. Validation Strategy
 
-### 7.1 Internal checks (always on, runs on every op)
+### 7.1 Runtime validation
 
-The kernel computes all runtime checks itself. No external tool is invoked.
+The kernel performs two classes of validation.
 
-- schema conformance · footprint geometry validity
-- net class sanity · pin/part reference integrity
-- ERC (wiring) · placement bounds
-- trace/via clearance · track width / via size rules
-- connectivity (airwire count / ratsnest)
+**Blocking structural validation:**
 
-`GET /checks` is the single source of truth for runtime validation. It catches most issues cheaply and gives fast feedback during routing.
+- JSON Schema and version conformance.
+- Immutable asset digest and reference integrity.
+- Part/pin/package/pad mapping integrity.
+- Layer, coordinate, outline, drill, and polygon validity.
+- Referential integrity and operation preconditions.
 
-### 7.2 Fab-file validation (offline, against the IMIX reference)
+**Persistent diagnostics:**
 
-The Gerber / BOM / CPL exporters are correct **only when their output matches the IMIX production files** (`golden/bread-modular/modules/imix/production/`). This is an offline, human-driven confirmation — not a runtime dependency:
+- ERC: pin types, missing required connections, duplicate references, undeclared opens.
+- Placement: board bounds, courtyard overlap, side/layer compatibility, keep-outs.
+- DRC: copper clearance, edge clearance, width, annular ring, drill, via, mask, and silk rules.
+- Connectivity: geometric conductive components, opens, shorts, dangling copper, and ratsnest.
+- Fabrication: missing assembly metadata, invalid CPL transforms, unsupported output geometry.
 
-1. **Visual inspection** — render our exported Gerbers (and board PNG) and eyeball them against the reference layers / reference renders.
-2. **JLCPCB Gerber Viewer** — upload our Gerber set to the free viewer ([jlcpcb.com/RGE](https://jlcpcb.com/RGE)) and confirm it renders and analyzes cleanly, matching the reference board.
-3. **Optional KiCad DRC cross-check** — a standalone `kicad-cli pcb drc` run on the reference `.kicad_pcb` (and, if we ever emit one, ours) can be used as an offline sanity check. It is a manual tool, never wired into the product.
+Diagnostics are recomputed incrementally after each committed batch, with a deterministic full-project recomputation available for verification. `GET /projects/:id/checks` is the runtime source of truth.
 
-The IMIX production files are the ground truth:
+### 7.2 Small conformance fixtures
 
-```
-golden/bread-modular/modules/imix/production/
-  bom.csv           JLCPCB-style grouped BOM
-  positions.csv     CPL (Mid X/Y, Rotation, Layer)
-  designators.csv   one designator per line
-  netlist.ipc       IPC-D-356
-  imix.zip          Gerbers + Excellon drill
-```
+Before IMIX, tiny synthetic projects test one contract at a time:
+
+- Every SMD/PTH/NPTH pad and drill shape, including slots.
+- Front/back placement transforms and rotations.
+- Side-relative layer resolution.
+- Lines, arcs, polygon rings, cutouts, and curved outlines.
+- Mask/paste expansions and omitted paste on exposed pads.
+- One-to-many pin/pad mapping and unmapped mechanical pads.
+- Trace/via/region connectivity and deliberate open/short cases.
+- Zone intent without copper versus an authored conductive region.
+- BOM grouping and top/bottom CPL transforms.
+- Gerber/Excellon round-trip semantics for each primitive.
+
+These fixtures are exact, small, and easy to diagnose. Golden boards are integration tests, not substitutes for primitive-level tests.
+
+### 7.3 Semantic fabrication validation
+
+Generated fabrication output is validated through a test path independent of the exporter implementation:
+
+1. Export the final Gerber/Excellon archive, BOM, and CPL.
+2. Parse those generated files back into normalized geometry and records.
+3. Compare the parsed result with the authored project and its declared manufacturing constraints.
+4. Produce a machine-readable semantic report.
+
+The Gerber/Excellon report must check:
+
+- Valid syntax, deterministic archive membership, units, polarity, and layer functions.
+- A closed outer profile, required cutouts, dimensions, and board registration.
+- Presence and registration of copper pads, mask openings, paste apertures, PTH drills, NPTH drills, and slots.
+- Reconstructed conductive components from actual plotted copper and plated drill spans.
+- No conductive component containing pads from different expected nets.
+- Exactly one conductive component per required net, except declared no-connects and explicitly allow-listed isolated copper.
+- Minimum width, clearance, edge clearance, drill, and annular-ring rules on parsed output.
+- Plane connectivity from plotted conductive regions, not merely zone metadata.
+
+The BOM and CPL reports must check:
+
+- Every non-DNP project part appears exactly as required.
+- Grouping, quantities, values, packages, and assembly metadata are consistent with the project.
+- Every assembled placement has the correct exported side, coordinate transform, and rotation offset.
+
+This is **semantic equivalence**, not file equality. Trace paths, segment counts, via locations/counts, polygon tessellation, aperture numbering, Gerber command order, and unconstrained component placement may differ.
+
+### 7.4 Golden-reference and external sanity checks
+
+For a golden board, the upstream schematic, PCB views, and production archive establish design intent and useful manufacturing expectations. They do not provide geometry to import or replay. Comparison asks whether both outputs implement the same circuit, mechanical interface, stackup intent, and manufacturing result—not whether their copper pixels match.
+
+The validation harness may run the same read-only semantic normalizer over both our generated fabrication bundle and the golden production bundle. It compares stable signatures such as layer functions, profile/outline, component and drill inventory, required mechanical interfaces, and electrical connected-component meaning where the final files expose enough identity. It must ignore route topology, raw coordinates of unconstrained parts, aperture IDs, polygon tessellation, and command order. Normalized golden geometry is test output only and must never be fed into project creation or operation replay.
+
+A final archive should also be manually uploaded to a fabrication viewer such as the JLCPCB Gerber Viewer. That is a release sanity check only. The product does not call the viewer or KiCad, and automated acceptance does not depend on either.
 
 ---
 
-## 8. Hard vs. Easy (Frontier-Model-Aware)
+## 8. Hard vs. Easy
 
 | Tier | Items | Why |
-|------|-------|-----|
-| **EASY** | REST/JSON store · SVG views · BOM CSV · wiring ERC · package generators | Well-trodden, deterministic, testable |
-| **MEDIUM** | Gerber RS-274X + Excellon drill · CPL rotation offsets | Spec-heavy but stable, fixtures exist |
-| **HARD** | Copper pours · routing geometry (clearance/width/connectivity) · fab folklore · datasheet-correct footprints · concurrent human+agent merging (op log + locks) | Requires judgment, accumulated domain knowledge, and concurrency discipline |
+|---|---|---|
+| **EASY** | Typed JSON/reducer, HTTP resources, wiring projection, BOM CSV, basic ERC, immutable asset storage | Deterministic and conventional |
+| **MEDIUM** | Coordinate transforms, CPL profiles, SVG/PNG board projections, Gerber/Excellon emission, operation replay | Spec-heavy but bounded by fixtures |
+| **HARD** | Robust geometry predicates, spatial indexing, copper connectivity, DRC, manual region authoring, semantic Gerber parse-back, trustworthy footprints, concurrent editing | Precision and PCB-domain edge cases dominate |
 
-**Frontier-model awareness:** the "easy" tier is the kind of thing models already do well — deterministic, well-documented, self-testable. The "hard" tier is where domain folklore and judgment live. We keep the kernel dumb and put the judgment in the agent; we validate the hard parts by matching the IMIX reference, not by re-deriving them.
+The kernel keeps design judgment in the client, but validation cannot be hand-wavy. Hard behavior is proven with small conformance fixtures and a growing suite of golden boards, not by special-casing or geometrically cloning IMIX.
 
 ---
 
 ## 9. Build Order
 
-Kernel capabilities grow in this order. **Product acceptance is Milestone 1: design IMIX end-to-end** (§12). Each row is a capability the IMIX document needs; IMIX is the fixture that proves the row.
+Milestone 1 ends when the de novo IMIX workflow is green, but IMIX is not the first test written.
 
-| # | Capability | What IMIX forces us to prove |
-|---|------------|------------------------------|
-| 1 | **Doc + HTTP + ERC + wiring SVG** | 58 placed parts, 33 nets, pin/part integrity, wiring projection of the 4-channel mixer graph |
-| 2 | **Footprints + preview + place + board SVG** | 7 footprint types, dual-side place, 30.48 × 68.58 mm outline |
-| 3 | **BOM + CPL** | Match `production/bom.csv` columns/grouping and `production/positions.csv` Mid X/Y/Rotation/Layer |
-| 4 | **Trace/via model + pad DRC + ratsnest** | 311 segments, 34 vias, 0.2 mm track / 0.2 mm clearance / 0.6 mm via / 0.3 mm drill |
-| 5 | **Gerber + drill** | 4-layer RS-274X + PTH/NPTH Excellon, diffed against `production/imix.zip` |
-| 6 | **Pours (last, or never in v1)** | IMIX inner-layer `GND` (In1.Cu) and `V_SUPPLY` (In2.Cu) zones; may be a known gap — a pour engine is not a v1 feature |
+| # | Capability | Proof before moving on |
+|---|---|---|
+| 0 | **Freeze contracts** | Versioned JSON Schema/OpenAPI, integer coordinates, side transforms, asset identity, operation envelope, rule schema |
+| 1 | **Conformance fixture harness** | Minimal projects for transforms, pads, drills, connectivity, and output round-trips |
+| 2 | **Reducer + persistence + project API** | Atomic/idempotent operations, revisions, snapshots, history, project lease |
+| 3 | **Circuit + immutable assets + ERC** | Multi-unit parts, explicit pin/pad mapping, no-connects, wiring SVG |
+| 4 | **Board geometry + placement** | SMD/PTH/NPTH, slots, graphics, contours/cutouts, front/back transforms, board SVG |
+| 5 | **Spatial index + routing checks** | Bounded queries, candidate probes, traces/vias, DRC, geometric connectivity, ratsnest |
+| 6 | **Zone intent + explicit regions** | Manually authored planes participate correctly in DRC/connectivity; no fill engine |
+| 7 | **BOM + CPL exporters** | Fixture-based parse-back and transform checks |
+| 8 | **Gerber + Excellon exporter/checker** | Independent parse-back proves every supported primitive and semantic connectivity |
+| 9 | **IMIX de novo integration** | Empty project → API-authored design → clean checks → semantic fab acceptance |
+| 10 | **Browser editor** | Persistent UI actions issue the same public operation envelopes; no hidden path |
 
-After Milestone 1, the same ladder is re-run against later golden boards (8bit → 4mix → 16bit → 32bit).
+After IMIX, add golden boards that exercise different domains: larger analog designs, 2-layer MCU boards, USB, QFN packages, RF/module keep-outs, and higher component counts. Every old fixture remains in the regression suite.
 
 ---
 
 ## 10. Design Principles
 
-1. **One API, two clients.** Humans and agents share the exact same REST surface. Divergence is a bug.
-2. **Checks are the eyes.** Structured check envelopes replace vision for agents. `GET /checks`, `GET /copper`, `GET /ratsnest`, `GET /parts`, `GET /nets` are how an agent "sees" the board.
-3. **Locks over undo-wars.** Append-only op log + locks, not last-write-wins merging.
-4. **Recipes over genius.** Shipped parts are samples; geometry is validated, never invented. No datasheet parser in-kernel.
-5. **Fab files are tests.** JLCPCB BOM/CPL/Gerber output is verified against the IMIX reference, not an afterthought.
-6. **No KiCad in the loop.** KiCad is reference material we read; the product stands alone.
-7. **Every exporter is guilty until IMIX matches.** No exporter ships without matching the IMIX production files.
+1. **One API, two clients.** Humans and agents share the same persistent mutation surface.
+2. **Checks and queries are the eyes.** Exact spatial/connectivity data matters more than a giant ASCII picture.
+3. **Integer geometry, explicit transforms.** Coordinate ambiguity is a correctness bug.
+4. **Immutable assets, explicit migrations.** Historical projects cannot change when a library changes.
+5. **Revisioned operations over edit wars.** Optimistic concurrency plus optional project leases; no silent last-write-wins.
+6. **Intermediate violations are representable.** Structural corruption is rejected; ordinary DRC problems are diagnosed unless strict mode is requested.
+7. **Final files are tests.** Parse the emitted Gerber, drill, BOM, and CPL rather than trusting the exporter that wrote them.
+8. **Semantic equivalence over geometric cloning.** Function, connectivity, mechanical constraints, and manufacturability are acceptance targets; exact tracks are not.
+9. **No KiCad in the loop.** Reference projects may be inspected, never imported, converted, replayed, or used as a runtime oracle.
+10. **No golden-board special cases.** IMIX is first in a growing test matrix.
 
 ---
 
-## 11. Golden Board — IMIX
+## 11. Golden Board #1 — IMIX
 
-We validate the exporters against the **Bread Modular KiCad projects**.
+### 11.1 Role of IMIX
 
-- **Upstream repo:** https://github.com/bread-modular/bread-modular
-- **In-tree reference copy:** `golden/bread-modular/` (file snapshot of the upstream tree)
-- **IMIX path:** `golden/bread-modular/modules/imix/` (module version **2.0.0**)
+IMIX is the first full integration test: a four-channel analog mixer on a Bread Modular tile. It exercises multi-unit op-amps, SMD parts, bottom-side THT potentiometers, four copper layers, audio/power nets, manually authored planes, and fabrication output without introducing MCU, USB, crystal, or RF constraints.
 
-IMIX is **golden board #1**. Nothing in the kernel is "done" until an agent (or `curl`) can author IMIX as a typed document and the exporters match the IMIX production set. Later boards only add complexity; they do not replace IMIX.
+Reference locations:
 
-### 11.1 What IMIX actually is
+- Upstream: `https://github.com/bread-modular/bread-modular`
+- In-tree snapshot: `golden/bread-modular/`
+- Board: `golden/bread-modular/modules/imix/`
+- Production files: `golden/bread-modular/modules/imix/production/`
 
-A 4-channel analog mixer (inverting buffers into a summing amp + Vmid bias) on a standard Bread Modular tile. No MCU, no USB, no crystal, no RF — which is why it is first: it stresses the document, footprints, dual-side THT pots, 4-layer stackup, audio/power nets, and fab exporters, without digital-domain folklore.
+Descriptive facts from the reference:
 
-| Fact | Value (from the reference files) |
-|------|----------------------------------|
-| Outline | rectangle **30.48 × 68.58 mm** |
-| Stackup | **4 layers** `F.Cu` / `In1.Cu` / `In2.Cu` / `B.Cu`, 1.6 mm FR4, 1 oz copper |
-| Placed parts | **58** (54 top, 4 bottom) |
-| Unique footprints | **7** |
-| Nets | **33** electrical nets + net 0 (no-connect) |
-| Copper | **311** track segments, **34** vias, **6** zones (`GND` on In1.Cu, `V_SUPPLY` on In2.Cu) |
-| Default netclass | clearance **0.2 mm**, track **0.2 mm**, via **0.6 / 0.3 mm** |
-| Production | `bom.csv`, `positions.csv`, `designators.csv`, `netlist.ipc`, `imix.zip` |
+| Fact | Reference value |
+|---|---|
+| Outline | 30.48 × 68.58 mm rectangle |
+| Stackup | 4 copper layers, 1.6 mm FR4, 1 oz copper |
+| Placed parts | 58 total: 54 top, 4 bottom |
+| Footprint families used | 7 |
+| Nets | 33 electrical nets plus an unconnected net |
+| Reference routing | 311 track segments, 34 vias, 6 zones |
+| Default rules | 0.2 mm clearance/track, 0.6 mm via, 0.3 mm drill |
+| Production artifacts | BOM, CPL, designators, IPC-D-356, Gerber/drill ZIP |
 
-### 11.2 Where components and wiring come from
+The reference routing counts are descriptive only. They are not targets for an independently routed board.
 
-We **peek at the KiCad files** to author the document — they are reference input, not a runtime dependency:
+### 11.2 How the reference may be used
 
-```
-golden/bread-modular/modules/imix/
-  imix.kicad_sch    schematic → the wiring (nets, pins, part values)
-  imix.kicad_pcb    board → footprints, placements, copper, stackup
-  imix.kicad_pro    netclass / DRC defaults
-```
+A human or agent may **look at** the schematic, PCB, renders, and production files to understand:
 
-- The **schematic** gives us the part types, values, and the net-to-pin connectivity.
-- The **PCB** gives us footprint geometry (embedded in the file — there are no standalone `.kicad_mod` files in the IMIX module), placements, the outline, and the reference copper.
-- Routing itself is done in **our system** (§4.4), not copied from KiCad; the reference copper is the acceptance bar, not the source.
+- Circuit function, part choices, values, and pin-level connectivity.
+- Board outline, stackup, connector/pot mechanical interface, and orientation.
+- Footprint requirements and manufacturing conventions.
+- The quality bar expected from a finished fabrication archive.
 
-Everything else — placement, routing, and all exports — happens through our own HTTP API. No `.kicad_pcb` is produced and no KiCad binary is invoked.
+The milestone must not include:
 
-### 11.3 Validation of our output against IMIX
+- A KiCad parser, importer, converter, or extraction script.
+- A generated JSON fixture derived from KiCad geometry.
+- A replay of reference placements, tracks, vias, zone boundaries, or filled polygons.
+- Point-for-point transcription of the reference route or plane fills.
 
-Produce our Gerber / BOM / CPL, then confirm against the reference using the tools in §7.2:
+The board starts empty and is rebuilt through the public API. Mechanically constrained locations may be measured or specified intentionally because they are interface requirements. Other placement and all routing are independent design decisions. Every resulting object must have an explicit authored operation in our log.
 
-- **BOM** → match `production/bom.csv` (columns `Designator,Footprint,Quantity,Value` + grouping; the `LCSC Part #` column is empty in the reference, so it may be empty in ours).
-- **CPL** → match `production/positions.csv` (Designator, Mid X, Mid Y, Rotation, Layer; `top`/`bottom`).
-- **Gerber** → match `production/imix.zip` members by layer function (Edge.Cuts, F.Cu, In1.Cu, In2.Cu, B.Cu, F/B Mask, F/B Paste, PTH/NPTH drill).
-- **Visual** → render our layers and compare with the reference renders; upload to the JLCPCB Gerber Viewer for a clean-render/analysis check.
+### 11.3 What “semantically equivalent to IMIX” means
 
-Known acceptable gaps (record them; do not silently expand scope): inner-layer pour fills (no pour engine in v1), cosmetic silk/fab text, and LCSC numbers (reference is blank).
+| Concern | Acceptance rule |
+|---|---|
+| Circuit | Same four-channel mixer behavior; equivalent part/pin/net graph and declared no-connects |
+| Inventory/BOM | Same required component inventory, values, packages, quantities, and DNP meaning; ordering may differ |
+| Mechanical interface | Same board outline/stackup and required connector/pot mounting positions/orientations within declared mechanical tolerances |
+| Other placement | May differ if courtyard, keep-out, assembly, and routing constraints pass |
+| Routing | All required pads connect to the correct nets with no opens/shorts and clean DRC; path and via choices may differ |
+| Planes | Ground/supply conductive regions exist on intended layers and are actually connected; polygon shape may differ |
+| CPL | Must exactly represent our own placements under the JLCPCB export transform; it need not clone unconstrained reference placements |
+| Gerber/drill | Must pass the semantic checks in §7.3 and represent the intended board; no pixel/command/segment parity required |
+| Cosmetic output | Silk wording and polygon tessellation may differ when they do not affect assembly or safety |
 
-### 11.4 Roadmap after IMIX
+`production/imix.zip`, `bom.csv`, and `positions.csv` are useful benchmarks. They are not byte-for-byte golden masters for independently placed or routed geometry.
 
-Same tile outline (30.48 × 68.58 mm) unless noted. Each board is a new golden fixture, not a rewrite of the kernel.
+### 11.4 IMIX output review
 
-| # | Board | Why it is next |
-|---|-------|----------------|
-| 1 | **IMIX** (`modules/imix`) | Analog-only, 4-layer, production complete — **Milestone 1** |
-| 2 | **8bit** (`modules/8bit`) | First MCU (ATtiny1616 VQFN-20), 2-layer |
-| 3 | **4mix** (`modules/4mix`) | Analog scale-up, ~167 parts, hierarchical schematic |
-| 4 | **16bit** (`modules/16bit`) | RP2350 QFN-60 + USB-C + flash, 2-layer |
-| 5 | **32bit** (`modules/32bit`) | ESP32-S3 module + codec, 4-layer digital |
+For an IMIX candidate:
 
-Firmware in-tree is **out of scope** for the PCB tool — only the board document matters.
+1. Run internal ERC, DRC, route, and fab checks.
+2. Export Gerber/Excellon, BOM, and CPL.
+3. Parse the generated files through the independent semantic checker.
+4. Compare the report with the manually curated IMIX circuit and mechanical requirements.
+5. Normalize the reference production bundle through the same read-only checker and compare only the stable semantic signatures from §7.4.
+6. Inspect the rendered layers and upload the final archive to a fab viewer for a clean external sanity check.
+
+Known acceptable differences include route topology, segment/via count, copper-region shape, unconstrained placement, aperture numbering, command ordering, and cosmetic silk. Missing plane copper, incorrect connectivity, missing drills/pads, mechanical-interface movement, or a fabrication-rule violation is not an acceptable difference.
+
+### 11.5 Roadmap after IMIX
+
+Each board is another fixture, not a rewrite or an exception.
+
+| # | Board | New pressure it adds |
+|---|---|---|
+| 1 | **IMIX** (`modules/imix`) | Analog, four layers, dual-side assembly, manually authored planes |
+| 2 | **8bit** (`modules/8bit`) | First MCU, VQFN, two layers |
+| 3 | **4mix** (`modules/4mix`) | Analog scale and hierarchical circuit organization |
+| 4 | **16bit** (`modules/16bit`) | RP2350, QFN-60, USB-C, external flash |
+| 5 | **32bit** (`modules/32bit`) | ESP32-S3 module, codec, four-layer digital constraints |
+
+The suite may add other boards whenever they expose a missing general capability. Firmware remains out of scope.
 
 ---
 
-## 12. Milestone 1 — Design IMIX end-to-end with our tool
+## 12. Milestone 1 — Rebuild IMIX End-to-End
 
-**Status:** plan only. Do not treat any kernel/exporter as complete until this section is checkable and green.
+**Status:** plan only. No kernel, validator, or exporter is complete until this section is green.
 
-**One-line DoD:** an agent, using only the HTTP JSON API (no privileged UI, no hand-edited KiCad), authors the IMIX board document and the exporters match the IMIX reference.
+**One-line definition of done:** starting from an empty project, an agent uses only the public HTTP API to author an independent, manufacturable IMIX implementation whose circuit, mechanical interface, and final fabrication files pass semantic acceptance without copied KiCad geometry.
 
 ### 12.1 In scope
 
-- Author IMIX `circuit` / `board` / `fab` via `POST /projects`, `POST /part-types`, `POST /footprints`, `POST /projects/:id/ops`, `POST /placements`, `POST /board/outline`, `POST /nets/:id/class`. Local, **no auth**.
-- All part types, 7 footprints, 58 parts, 33 nets, outline/stackup, and 58 placements from §11.
-- Internal ERC/DRC/route/fab via `GET /checks`.
-- `GET /export/gerber`, `GET /export/bom`, `GET /export/cpl`.
-- Wiring SVG / board SVG / occupancy ASCII projections (not a parity target).
+- Versioned part types, multi-unit symbols, package bindings, and the footprint geometry needed by IMIX.
+- The intended 58-part/33-net mixer circuit and explicit no-connects, authored through the API.
+- Four-layer stackup, outline, mechanically constrained connector/pot placement, and independently chosen remaining placement.
+- Agent-authored traces, vias, zone intents, and final ground/supply conductive regions.
+- Exact spatial/candidate/connectivity queries plus internal ERC/DRC/route/fab diagnostics.
+- Wiring and board projections as debugging aids, not parity targets.
+- Gerber/Excellon, BOM, and CPL output.
+- Independent parse-back and semantic reports for final fabrication files.
+- A deterministic operation script/log that rebuilds the project from empty.
 
 ### 12.2 Out of scope
 
-- A pour engine (import reference zone geometry or accept the In1/In2 known gap).
-- An autorouter producing a *better* IMIX than the reference.
-- LCSC numbers, datasheet parsing, chat, MCP, a brain.
-- 8bit / 4mix / 16bit / 32bit (later golden-board milestones).
-- Firmware, front-panel art beyond what the PCB silk already encodes.
+- Any KiCad parser, importer, geometry extractor, converter, or generated replay fixture.
+- Copying the reference route, via locations, zone boundaries, or filled polygons.
+- Exact Gerber geometry, command, segment, via-count, or pixel parity.
+- An autorouter or automatic placement solver.
+- An automatic zone-fill/pour engine; explicit regions are authored manually.
+- Datasheet parsing, in-kernel AI, chat, MCP, authentication, or multi-tenant hosting.
+- Later-board-only features such as USB differential-pair tuning or RF constraints.
+- Firmware and nonessential front-panel artwork.
 
-### 12.3 Definition of done
+### 12.3 Automated acceptance
 
-A reviewer can tick these without opening a GUI:
+A reviewer can verify these without opening KiCad or the browser editor:
 
-1. **Document completeness** — the document contains exactly the 58 parts, 7 footprints, 33 nets, outline/stackup, and placements matching `imix.kicad_pcb` (within **0.01 mm / 0.1°**).
-2. **Checks** — `GET /checks` `erc.status` is `pass`/`warn` with only allow-listed warnings; `route.unrouted_nets` is empty except the INPUT1.5 no-connect; internal DRC is clean.
-3. **Export parity** — `GET /export/bom` matches `bom.csv`; `GET /export/cpl` matches `positions.csv` (**0.01 mm / 0.1°**, `top`/`bottom`); `GET /export/gerber` matches `imix.zip` by layer function (In1/In2 may be a pour known gap).
-4. **API-only authorship** — a recorded op log (or a script of `curl` calls) recreates the document from an empty project; replaying is idempotent. No step requires the p5 client or KiCad.
+1. **De novo API authorship** — a recorded operation sequence creates the board from an empty project. It contains no imported or generated KiCad geometry and needs no privileged endpoint.
+2. **Logical equivalence** — the circuit graph implements the intended IMIX mixer, all part-pin references resolve through explicit package bindings, and intentional opens are declared.
+3. **Physical validity** — outline, stackup, holes, and mechanical-interface placements meet their declared tolerances; all other parts satisfy bounds, courtyard, and keep-out rules.
+4. **Routing completeness** — every required net is one geometric conductive component, no component bridges different nets, manually authored plane regions connect correctly, and internal DRC has no non-allow-listed errors.
+5. **Fabrication semantics** — parsed Gerber/Excellon passes §7.3; parsed BOM has the intended inventory; parsed CPL exactly matches the authored placements and export profile; stable semantic signatures agree with the reference production bundle as defined in §7.4.
+6. **Determinism** — replay is idempotent, produces the same materialized snapshot and normalized exports, and stale-revision/duplicate-op behavior is tested.
+7. **No hidden dependency** — the automated path invokes neither KiCad nor a fabrication website.
+
+### 12.4 Manual release sanity check
+
+After automated acceptance, inspect the board/layer render and upload the generated archive to a fabrication viewer. Record the result. This catches presentation or tooling surprises but does not replace the automated semantic report.
 
 ---
 
-## 13. Explicit Non-Goals (v1)
+## 13. Explicit Non-Goals for v1
 
-- ❌ An autorouter (routing is authored by the agent via copper ops, validated by DRC)
-- ❌ A pour engine (deferred to last, or never in v1)
-- ❌ A datasheet parser
-- ❌ A "brain" / in-kernel AI model
-- ❌ Chat or MCP interface
-- ❌ Authentication / multi-tenant hosting (v1 is localhost, no `401/403`)
-- ❌ A `.kicad_pcb` exporter or any KiCad runtime integration / oracle
-- ❌ Closing 8bit / 4mix / 16bit / 32bit before IMIX is green
+- An autorouter or automatic placement solver
+- An automatic copper-pour/fill engine
+- A datasheet parser
+- An in-kernel AI model, chat interface, or MCP server
+- Authentication or multi-tenant hosting
+- Spatial edit locks before project-level leases prove insufficient
+- A `.kicad_pcb` exporter or any KiCad runtime integration
+- A KiCad importer/extractor or copied golden-board replay path
+- Exact geometric parity with a golden route
+- Kernel behavior specialized for IMIX
+- Treating IMIX as sufficient coverage for MCU, USB, RF, or high-speed boards
