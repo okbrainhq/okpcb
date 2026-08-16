@@ -1,0 +1,115 @@
+//! Structured error responses (frozen `ErrorEnvelope`).
+
+use axum::http::StatusCode;
+use axum::response::Response;
+use serde_json::Value;
+
+use okpcb_contracts::wire::{ErrorBody, ErrorEnvelope};
+use okpcb_persistence::PersistenceError;
+
+use crate::response::json_typed;
+
+/// Build an `ErrorEnvelope` response with all frozen fields present.
+fn error_response(
+    status: StatusCode,
+    code: &str,
+    message: String,
+    path: Option<String>,
+    current_revision: Option<u64>,
+    diagnostics: Vec<Value>,
+) -> Response {
+    let envelope = ErrorEnvelope {
+        error: ErrorBody {
+            code: code.to_string(),
+            message,
+            path,
+            current_revision,
+            diagnostics,
+        },
+    };
+    json_typed(status, &envelope)
+}
+
+pub fn not_found(project_id: &str) -> Response {
+    error_response(
+        StatusCode::NOT_FOUND,
+        "NOT_FOUND",
+        format!("project `{project_id}` not found"),
+        None,
+        None,
+        Vec::new(),
+    )
+}
+
+pub fn internal(message: impl Into<String>) -> Response {
+    error_response(
+        StatusCode::INTERNAL_SERVER_ERROR,
+        "INTERNAL",
+        message.into(),
+        None,
+        None,
+        Vec::new(),
+    )
+}
+
+/// A `422 SCHEMA_INVALID` response with an optional JSON Pointer.
+pub fn schema_invalid(path: Option<String>, message: impl Into<String>) -> Response {
+    error_response(
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "SCHEMA_INVALID",
+        message.into(),
+        path,
+        None,
+        Vec::new(),
+    )
+}
+
+/// A `422 SEMANTIC_INVALID` response with an optional JSON Pointer.
+pub fn semantic_invalid(path: Option<String>, message: impl Into<String>) -> Response {
+    error_response(
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "SEMANTIC_INVALID",
+        message.into(),
+        path,
+        None,
+        Vec::new(),
+    )
+}
+
+/// Map a persistence error to its frozen HTTP status/code/path.
+pub fn from_persistence(err: PersistenceError) -> Response {
+    match err {
+        PersistenceError::NotFound { project_id } => not_found(&project_id),
+        PersistenceError::RevisionConflict { expected, current } => error_response(
+            StatusCode::CONFLICT,
+            "REVISION_CONFLICT",
+            format!("expected revision {expected} but current revision is {current}"),
+            Some("/expected_revision".to_string()),
+            Some(current),
+            Vec::new(),
+        ),
+        PersistenceError::OpIdConflict { op_id } => error_response(
+            StatusCode::CONFLICT,
+            "OP_ID_CONFLICT",
+            format!("op_id `{op_id}` already used with a different envelope"),
+            Some("/op_id".to_string()),
+            None,
+            Vec::new(),
+        ),
+        PersistenceError::LeaseConflict { holder } => error_response(
+            StatusCode::CONFLICT,
+            "LEASE_CONFLICT",
+            format!("active lease is held by `{holder}`"),
+            Some("/author".to_string()),
+            None,
+            Vec::new(),
+        ),
+        PersistenceError::SemanticInvalid { path, message } => {
+            semantic_invalid(Some(path), message)
+        }
+        PersistenceError::AssetConflict { message } => {
+            internal(format!("asset conflict: {message}"))
+        }
+        PersistenceError::Internal(message) => internal(message),
+    }
+}

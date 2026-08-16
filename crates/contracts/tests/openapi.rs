@@ -19,7 +19,9 @@ fn collect_refs(value: &Value, out: &mut Vec<String>) {
     match value {
         Value::Object(map) => {
             for (k, v) in map {
-                if k == "$ref" && let Some(s) = v.as_str() {
+                if k == "$ref"
+                    && let Some(s) = v.as_str()
+                {
                     out.push(s.to_string());
                 }
                 collect_refs(v, out);

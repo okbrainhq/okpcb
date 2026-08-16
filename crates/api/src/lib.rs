@@ -1,0 +1,47 @@
+//! `okpcb-api` — the OKPCB v1 project HTTP API.
+//!
+//! Builds the Axum router for the frozen Phase 2 endpoint matrix. Every
+//! database call runs through `spawn_blocking`; no mutex is held across an
+//! `.await`. Every JSON response is canonical and every domain failure maps to
+//! the frozen status/code/path taxonomy.
+
+pub mod config;
+pub mod error;
+pub mod extract;
+pub mod handlers;
+pub mod response;
+pub mod state;
+
+use axum::Router;
+use axum::routing::{get, post};
+
+use state::AppState;
+
+/// The full Phase 2 router, mounted under `/api/v1`.
+pub fn app(state: AppState) -> Router {
+    Router::new()
+        .route("/api/v1/projects", post(handlers::projects::create_project))
+        .route(
+            "/api/v1/projects/{id}",
+            get(handlers::projects::get_project),
+        )
+        .route(
+            "/api/v1/projects/{id}/ops",
+            post(handlers::operations::commit),
+        )
+        .route(
+            "/api/v1/projects/{id}/ops/validate",
+            post(handlers::operations::validate),
+        )
+        .route(
+            "/api/v1/projects/{id}/history",
+            get(handlers::history::history),
+        )
+        .route(
+            "/api/v1/projects/{id}/lease",
+            post(handlers::leases::lease_acquire)
+                .get(handlers::leases::lease_get)
+                .delete(handlers::leases::lease_release),
+        )
+        .with_state(state)
+}
