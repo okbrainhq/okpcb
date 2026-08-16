@@ -1,0 +1,8 @@
+{
+  "fixture_version": 1,
+  "cases": [
+    { "id": "footprint.smd-back", "path": "footprint/smd-back.case.json", "kind": "footprint_geometry" },
+    { "id": "footprint.pth-four-layer", "path": "footprint/pth-four-layer.case.json", "kind": "footprint_geometry" },
+    { "id": "outline.rectangle", "path": "outline/rectangle.case.json", "kind": "outline_geometry" }
+  ]
+}

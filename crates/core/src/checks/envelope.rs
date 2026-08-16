@@ -80,7 +80,7 @@ fn compute_fab(snapshot: &ProjectSnapshot) -> FabSection {
 /// Compute the complete checks envelope for the current snapshot.
 pub fn compute_checks(snapshot: &ProjectSnapshot, assets: &AssetCatalog) -> ChecksEnvelope {
     let erc = evaluate_erc_full(snapshot, assets);
-    let placement = CheckSection::pass();
+    let placement = crate::checks::placement::evaluate_placement(snapshot, assets);
     let drc = CheckSection::pass();
     let route = compute_route(snapshot);
     let fab = compute_fab(snapshot);

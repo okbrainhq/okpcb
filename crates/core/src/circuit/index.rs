@@ -69,14 +69,13 @@ pub fn sort_circuit(circuit: &mut Circuit) {
     circuit.net_classes.sort_by(|a, b| a.id.cmp(&b.id));
 }
 
-/// True when a part id is already used by a board placement. (Phase 3 has no
-/// placements, but the check is kept for correctness against future phases.)
+/// True when a part id is already used by a board placement.
 pub fn part_has_placement(snapshot: &ProjectSnapshot, part_id: &str) -> bool {
     snapshot
         .board
         .placements
         .iter()
-        .any(|p| p.get("part_id").and_then(|v| v.as_str()) == Some(part_id))
+        .any(|p| p.part_id == part_id)
 }
 
 /// The id of the net referencing the given endpoint, if any (searchable form).

@@ -78,7 +78,7 @@ fn map_reduce_error(e: ReduceError) -> PersistenceError {
         },
         ReduceError::UnsupportedOperation { index, op_type } => PersistenceError::SemanticInvalid {
             path: format!("/operations/{index}/type"),
-            message: format!("operation `{op_type}` is not enabled in Phase 3"),
+            message: format!("operation `{op_type}` is not enabled in Phase 4"),
         },
         ReduceError::Semantic {
             index,

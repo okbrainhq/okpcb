@@ -1,14 +1,14 @@
 //! Phase 2/3 reducer behavior tests (plan §7.1, §5).
 //!
-//! The reducer now enables the eleven Phase 3 circuit/asset operations in
-//! addition to `set_project_name`; still-deferred Phase 4+ operations are
+//! The reducer now enables the eleven Phase 3 circuit/asset operations plus the
+//! eight Phase 4 board operations; still-deferred Phase 5+ operations are
 //! rejected as `SEMANTIC_INVALID`.
 
 use okpcb_contracts::canonical_json::canonicalize;
 use okpcb_contracts::catalog::Catalog;
 use okpcb_contracts::schema_ids;
 use okpcb_contracts::validator::Validator;
-use okpcb_contracts::wire::{MAX_REVISION, Operation, OperationEnvelope, ProjectSnapshot};
+use okpcb_contracts::wire::{MAX_REVISION, Operation, OperationEnvelope, PointUm, ProjectSnapshot};
 use okpcb_core::assets::catalog::AssetCatalog;
 use okpcb_core::empty_project;
 use okpcb_core::operation_support::is_phase3_enabled;
@@ -103,16 +103,7 @@ fn deferred_operation_yields_unsupported_at_item_path() {
     let base = empty_project::new("proj_a", "A");
     let err = reduce_batch(
         &base,
-        &envelope(
-            0,
-            false,
-            vec![Operation::PlacePart {
-                part_id: "p".to_string(),
-                position: json!({"x_um": 0, "y_um": 0}),
-                rotation_mdeg: 0,
-                side: "F".to_string(),
-            }],
-        ),
+        &envelope(0, false, vec![Operation::AddTrace { trace: json!({}) }]),
         &AssetCatalog::new(),
     )
     .unwrap_err();
@@ -121,7 +112,7 @@ fn deferred_operation_yields_unsupported_at_item_path() {
         err,
         ReduceError::UnsupportedOperation {
             index: 0,
-            op_type: "place_part".to_string()
+            op_type: "add_trace".to_string()
         }
     );
 }
@@ -138,8 +129,8 @@ fn valid_then_deferred_rolls_back_whole_batch() {
             false,
             vec![
                 rename("New"),
-                Operation::SetOutline {
-                    outline: json!({"contours": []}),
+                Operation::SetFabProfile {
+                    profile: "jlcpcb".to_string(),
                 },
             ],
         ),
@@ -151,7 +142,7 @@ fn valid_then_deferred_rolls_back_whole_batch() {
         err,
         ReduceError::UnsupportedOperation {
             index: 1,
-            op_type: "set_outline".to_string()
+            op_type: "set_fab_profile".to_string()
         }
     );
     // No partial result is produced, and the base is untouched.
@@ -246,9 +237,9 @@ fn support_matrix_enables_phase3_operations() {
         }))
         .unwrap()
     }));
-    assert!(!is_phase3_enabled(&Operation::PlacePart {
+    assert!(is_phase3_enabled(&Operation::PlacePart {
         part_id: "r".to_string(),
-        position: json!({"x_um": 0, "y_um": 0}),
+        position: PointUm { x_um: 0, y_um: 0 },
         rotation_mdeg: 0,
         side: "F".to_string(),
     }));

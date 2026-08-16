@@ -9,9 +9,12 @@
 
 pub mod angle;
 pub mod assets;
+pub mod board;
 pub mod checks;
 pub mod circuit;
 pub mod empty_project;
+pub mod footprint;
+pub mod geometry;
 pub mod layer;
 pub mod operation_support;
 pub mod reduce_error;

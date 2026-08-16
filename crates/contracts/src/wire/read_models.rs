@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::wire::board::Board;
 use crate::wire::circuit::{CircuitPart, Net, NetClass};
 
 /// `GET /projects/:id/parts` response (`read-models.schema.json#/$defs/PartsResponse`).
@@ -19,4 +20,12 @@ pub struct NetsResponse {
     pub revision: u64,
     pub nets: Vec<Net>,
     pub net_classes: Vec<NetClass>,
+}
+
+/// `GET /projects/:id/board` response (`read-models.schema.json#/$defs/BoardResponse`).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct BoardResponse {
+    pub project_id: String,
+    pub revision: u64,
+    pub board: Board,
 }

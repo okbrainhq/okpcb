@@ -1,0 +1,36 @@
+{
+  "case_version": 1,
+  "id": "outline.rectangle",
+  "kind": "outline_geometry",
+  "description": "Closed rectangle outline normalizes with correct bbox and area",
+  "outline": {
+    "contours": [
+      {
+        "id": "outer", "kind": "outer",
+        "start": { "x_um": 0, "y_um": 0 },
+        "segments": [
+          { "kind": "line", "to": { "x_um": 10000, "y_um": 0 } },
+          { "kind": "line", "to": { "x_um": 10000, "y_um": 8000 } },
+          { "kind": "line", "to": { "x_um": 0, "y_um": 8000 } },
+          { "kind": "line", "to": { "x_um": 0, "y_um": 0 } }
+        ]
+      }
+    ]
+  },
+  "expect": {
+    "contours": [
+      {
+        "id": "outer", "kind": "outer",
+        "start": { "x_um": 0, "y_um": 0 },
+        "segments": [
+          { "kind": "line", "to": { "x_um": 10000, "y_um": 0 } },
+          { "kind": "line", "to": { "x_um": 10000, "y_um": 8000 } },
+          { "kind": "line", "to": { "x_um": 0, "y_um": 8000 } },
+          { "kind": "line", "to": { "x_um": 0, "y_um": 0 } }
+        ]
+      }
+    ],
+    "bbox": { "min_x_um": 0, "min_y_um": 0, "max_x_um": 10000, "max_y_um": 8000 },
+    "area_um2": 80000000
+  }
+}

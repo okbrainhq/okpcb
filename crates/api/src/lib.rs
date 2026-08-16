@@ -56,8 +56,16 @@ pub fn app(state: AppState) -> Router {
             get(handlers::checks::get_checks),
         )
         .route(
+            "/api/v1/projects/{id}/board",
+            get(handlers::board::get_board),
+        )
+        .route(
             "/api/v1/projects/{id}/render/wiring.svg",
             get(handlers::render::get_wiring),
+        )
+        .route(
+            "/api/v1/projects/{id}/render/board.svg",
+            get(handlers::render::get_board),
         )
         .route("/api/v1/footprints", post(handlers::assets::post_footprint))
         .route(

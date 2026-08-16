@@ -6,6 +6,7 @@ use std::path::PathBuf;
 
 pub mod mutants;
 pub mod phase3_mutants;
+pub mod phase4_mutants;
 
 /// Absolute path to `fixtures/v1`.
 pub fn fixtures_dir() -> PathBuf {
@@ -15,4 +16,9 @@ pub fn fixtures_dir() -> PathBuf {
 /// Absolute path to `fixtures/phase3`.
 pub fn phase3_fixtures_dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/phase3")
+}
+
+/// Absolute path to `fixtures/phase4`.
+pub fn phase4_fixtures_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/phase4")
 }

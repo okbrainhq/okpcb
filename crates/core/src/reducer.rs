@@ -18,7 +18,7 @@ use crate::circuit::operations::{self, OpFailure};
 use crate::reduce_error::ReduceError;
 
 /// The sorted sets of affected collections for one reduced batch. This is the
-/// future incremental-check seam; Phase 3 still performs full ERC recomputation.
+/// future incremental-check seam; Phase 4 still performs full recomputation.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct ChangeSet {
     pub parts: BTreeSet<String>,
@@ -27,6 +27,15 @@ pub struct ChangeSet {
     pub pin_refs: BTreeSet<String>,
     pub migrations: BTreeSet<String>,
     pub project_metadata: bool,
+    pub outline_changed: bool,
+    pub stackup_changed: bool,
+    pub rules_changed: bool,
+    pub placed_parts: BTreeSet<String>,
+    pub moved_parts: BTreeSet<String>,
+    pub rotated_parts: BTreeSet<String>,
+    pub flipped_parts: BTreeSet<String>,
+    pub unplaced_parts: BTreeSet<String>,
+    pub geometry_affected_parts: BTreeSet<String>,
 }
 
 /// The outcome of reducing one envelope against one base snapshot.
@@ -170,6 +179,86 @@ pub fn reduce_batch(
                 let ids = operations::remove_net_class(&mut snapshot, net_class_id)
                     .map_err(|e| semantic(index, e))?;
                 changes.net_classes.insert(net_class_id.clone());
+                ids
+            }
+            Operation::SetOutline { outline } => {
+                let ids = crate::board::operations::set_outline(&mut snapshot, outline)
+                    .map_err(|e| semantic(index, e))?;
+                changes.outline_changed = true;
+                changes
+                    .geometry_affected_parts
+                    .extend(snapshot.board.placements.iter().map(|p| p.part_id.clone()));
+                ids
+            }
+            Operation::SetStackup { stackup } => {
+                let ids = crate::board::operations::set_stackup(&mut snapshot, stackup, assets)
+                    .map_err(|e| semantic(index, e))?;
+                changes.stackup_changed = true;
+                changes
+                    .geometry_affected_parts
+                    .extend(snapshot.board.placements.iter().map(|p| p.part_id.clone()));
+                ids
+            }
+            Operation::SetRules { rules } => {
+                let ids = crate::board::operations::set_rules(&mut snapshot, rules)
+                    .map_err(|e| semantic(index, e))?;
+                changes.rules_changed = true;
+                ids
+            }
+            Operation::PlacePart {
+                part_id,
+                position,
+                rotation_mdeg,
+                side,
+            } => {
+                let ids = crate::board::operations::place_part(
+                    &mut snapshot,
+                    part_id,
+                    position,
+                    *rotation_mdeg,
+                    side,
+                    assets,
+                )
+                .map_err(|e| semantic(index, e))?;
+                changes.placed_parts.insert(part_id.clone());
+                changes.geometry_affected_parts.insert(part_id.clone());
+                ids
+            }
+            Operation::MovePart { part_id, position } => {
+                let ids =
+                    crate::board::operations::move_part(&mut snapshot, part_id, position, assets)
+                        .map_err(|e| semantic(index, e))?;
+                changes.moved_parts.insert(part_id.clone());
+                changes.geometry_affected_parts.insert(part_id.clone());
+                ids
+            }
+            Operation::RotatePart {
+                part_id,
+                rotation_mdeg,
+            } => {
+                let ids = crate::board::operations::rotate_part(
+                    &mut snapshot,
+                    part_id,
+                    *rotation_mdeg,
+                    assets,
+                )
+                .map_err(|e| semantic(index, e))?;
+                changes.rotated_parts.insert(part_id.clone());
+                changes.geometry_affected_parts.insert(part_id.clone());
+                ids
+            }
+            Operation::FlipPart { part_id, side } => {
+                let ids = crate::board::operations::flip_part(&mut snapshot, part_id, side, assets)
+                    .map_err(|e| semantic(index, e))?;
+                changes.flipped_parts.insert(part_id.clone());
+                changes.geometry_affected_parts.insert(part_id.clone());
+                ids
+            }
+            Operation::UnplacePart { part_id } => {
+                let ids = crate::board::operations::unplace_part(&mut snapshot, part_id)
+                    .map_err(|e| semantic(index, e))?;
+                changes.unplaced_parts.insert(part_id.clone());
+                changes.geometry_affected_parts.insert(part_id.clone());
                 ids
             }
             other => {

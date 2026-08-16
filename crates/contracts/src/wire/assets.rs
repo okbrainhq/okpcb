@@ -1,15 +1,11 @@
 //! Immutable asset wire types (mirrors `part-type.schema.json`,
 //! `package-binding.schema.json`, and `footprint.schema.json`).
-//!
-//! Footprint pad/graphic/courtyard geometry is carried opaquely as
-//! [`serde_json::Value`]: Phase 3 only reads pad numbers, kinds, and copper
-//! presence for binding resolution and ERC. The whole footprint still
-//! round-trips byte-for-byte through the frozen schema.
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use crate::wire::common::AssetRef;
+pub use crate::wire::common::PointUm;
+pub use crate::wire::footprint::Footprint;
 
 /// A logical pin on a part type (`part-type.schema.json#/$defs/Pin`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -56,24 +52,4 @@ pub struct PartType {
     pub pins: Vec<Pin>,
     pub symbol_units: Vec<SymbolUnit>,
     pub package_variants: Vec<PackageBinding>,
-}
-
-/// A 2-D point in micrometres (`common.schema.json#/$defs/PointUm`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct PointUm {
-    pub x_um: i64,
-    pub y_um: i64,
-}
-
-/// An immutable footprint (`footprint.schema.json#/$defs/Footprint`).
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Footprint {
-    pub id: String,
-    pub version: u64,
-    pub digest: String,
-    pub name: String,
-    pub origin: PointUm,
-    pub pads: Vec<Value>,
-    pub graphics: Vec<Value>,
-    pub courtyard: Option<Value>,
 }

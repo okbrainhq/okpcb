@@ -14,7 +14,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::wire::circuit::{CircuitPart, Net, NetClass};
-use crate::wire::common::{AssetRef, PinRef};
+use crate::wire::common::{AssetRef, PinRef, PointUm};
+use crate::wire::geometry::BoardOutline;
+use crate::wire::layers::Stackup;
+use crate::wire::rules::RuleSet;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -61,23 +64,23 @@ pub enum Operation {
         net_class_id: String,
     },
     SetOutline {
-        outline: Value,
+        outline: BoardOutline,
     },
     SetStackup {
-        stackup: Value,
+        stackup: Stackup,
     },
     SetRules {
-        rules: Value,
+        rules: RuleSet,
     },
     PlacePart {
         part_id: String,
-        position: Value,
+        position: PointUm,
         rotation_mdeg: i64,
         side: String,
     },
     MovePart {
         part_id: String,
-        position: Value,
+        position: PointUm,
     },
     RotatePart {
         part_id: String,
@@ -175,20 +178,12 @@ impl Operation {
         }
     }
 
-    /// True when this operation is part of the frozen deferred (Phase 4+) set
-    /// and is therefore still rejected by the Phase 3 reducer.
+    /// True when this operation is part of the frozen deferred (Phase 5+) set
+    /// and is therefore still rejected by the Phase 4 reducer.
     pub fn is_deferred(&self) -> bool {
         matches!(
             self,
-            Operation::SetOutline { .. }
-                | Operation::SetStackup { .. }
-                | Operation::SetRules { .. }
-                | Operation::PlacePart { .. }
-                | Operation::MovePart { .. }
-                | Operation::RotatePart { .. }
-                | Operation::FlipPart { .. }
-                | Operation::UnplacePart { .. }
-                | Operation::SetFabPart { .. }
+            Operation::SetFabPart { .. }
                 | Operation::SetFabProfile { .. }
                 | Operation::AddTrace { .. }
                 | Operation::UpdateTrace { .. }

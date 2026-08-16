@@ -1,0 +1,65 @@
+{
+  "case_version": 1,
+  "id": "footprint.pth-four-layer",
+  "kind": "footprint_geometry",
+  "description": "PTH span expands through a four-layer stackup",
+  "footprint": {
+    "id": "fp_pth", "version": 1,
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "name": "pth", "origin": { "x_um": 0, "y_um": 0 },
+    "pads": [
+      {
+        "number": "1", "kind": "pth",
+        "at": { "x_um": 0, "y_um": 0 }, "rotation_mdeg": 0,
+        "shape": { "kind": "circle", "diameter_um": 600 },
+        "copper": { "mode": "span", "from_layer": "F.Cu", "to_layer": "B.Cu" },
+        "mask_layers": ["*.Mask"], "paste_layers": [],
+        "mask_expansion_um": 0, "paste_expansion_um": 0,
+        "layer_shape_overrides": [],
+        "drill": { "kind": "round", "diameter_um": 300, "offset": { "x_um": 0, "y_um": 0 } },
+        "zone_connect": "solid", "thermal": null
+      }
+    ],
+    "graphics": [],
+    "courtyard": null
+  },
+  "placement": {
+    "part_id": "part_p",
+    "position": { "x_um": 0, "y_um": 0 },
+    "rotation_mdeg": 0,
+    "side": "F"
+  },
+  "stackup": {
+    "board_thickness_um": 1600,
+    "layers": [
+      { "name": "F.Cu", "kind": "copper", "thickness_um": 35 },
+      { "name": "In1.Cu", "kind": "copper", "thickness_um": 35 },
+      { "name": "In2.Cu", "kind": "copper", "thickness_um": 35 },
+      { "name": "B.Cu", "kind": "copper", "thickness_um": 35 }
+    ]
+  },
+  "expect": {
+    "part_id": "part_p",
+    "footprint_id": "fp_pth",
+    "pads": [
+      {
+        "number": "1", "kind": "pth",
+        "center": { "x_um": 0, "y_um": 0 },
+        "orientation_mdeg": 0,
+        "copper_layers": ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"],
+        "mask_layers": ["F.Mask"],
+        "paste_layers": [],
+        "copper_bounds": { "min_x_um": -300, "min_y_um": -300, "max_x_um": 300, "max_y_um": 300 },
+        "overall_bounds": { "min_x_um": -300, "min_y_um": -300, "max_x_um": 300, "max_y_um": 300 },
+        "drill": {
+          "plated": true, "kind": "round",
+          "center": { "x_um": 0, "y_um": 0 }, "diameter_um": 300
+        }
+      }
+    ],
+    "graphics": [],
+    "courtyard": null,
+    "body_bounds": { "min_x_um": -300, "min_y_um": -300, "max_x_um": 300, "max_y_um": 300 },
+    "render_bounds": { "min_x_um": -300, "min_y_um": -300, "max_x_um": 300, "max_y_um": 300 }
+  }
+}

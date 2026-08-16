@@ -102,7 +102,7 @@ fn deferred_operation_returns_semantic_invalid() {
     create(&rt, router.clone());
 
     rt.block_on(async {
-        let body = r#"{"op_id":"op_bad","author":"a","expected_revision":0,"strict_drc":false,"operations":[{"type":"place_part","part_id":"p1","position":{"x_um":0,"y_um":0},"rotation_mdeg":0,"side":"F"}]}"#;
+        let body = r#"{"op_id":"op_bad","author":"a","expected_revision":0,"strict_drc":false,"operations":[{"type":"add_trace","trace":{"id":"t1","net_id":"n1","layer":"F.Cu","width_um":200,"start":{"x_um":0,"y_um":0},"path":[{"kind":"line","to":{"x_um":1000,"y_um":0}}]}}]}"#;
         let resp = post(router, "/api/v1/projects/proj_000000/ops", body).await;
         assert_eq!(resp.status, StatusCode::UNPROCESSABLE_ENTITY);
         let err = resp.json()["error"].clone();
@@ -118,7 +118,7 @@ fn mixed_valid_deferred_batch_is_atomic() {
     create(&rt, router.clone());
 
     rt.block_on(async {
-        let body = r#"{"op_id":"op_mixed","author":"a","expected_revision":0,"strict_drc":false,"operations":[{"type":"set_project_name","name":"ShouldNotCommit"},{"type":"place_part","part_id":"p1","position":{"x_um":0,"y_um":0},"rotation_mdeg":0,"side":"F"}]}"#;
+        let body = r#"{"op_id":"op_mixed","author":"a","expected_revision":0,"strict_drc":false,"operations":[{"type":"set_project_name","name":"ShouldNotCommit"},{"type":"add_trace","trace":{"id":"t1","net_id":"n1","layer":"F.Cu","width_um":200,"start":{"x_um":0,"y_um":0},"path":[{"kind":"line","to":{"x_um":1000,"y_um":0}}]}}]}"#;
         let resp = post(router.clone(), "/api/v1/projects/proj_000000/ops", body).await;
         assert_eq!(resp.status, StatusCode::UNPROCESSABLE_ENTITY);
         assert_eq!(resp.json()["error"]["path"], "/operations/1/type");

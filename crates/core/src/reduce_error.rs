@@ -14,7 +14,7 @@ pub enum ReduceError {
     #[error("revision would overflow the v1 maximum ({current} + 1)")]
     RevisionOverflow { current: u64 },
 
-    #[error("operation `{op_type}` at index {index} is recognized but not enabled in Phase 3")]
+    #[error("operation `{op_type}` at index {index} is recognized but not enabled in Phase 4")]
     UnsupportedOperation { index: usize, op_type: String },
 
     #[error("operation {index} is invalid at {path}: {message}")]

@@ -104,11 +104,8 @@ fn reducer_failure_writes_nothing() {
         true,
         vec![
             rename("One"),
-            okpcb_contracts::wire::Operation::PlacePart {
-                part_id: "p".to_string(),
-                position: serde_json::json!({"x_um": 0, "y_um": 0}),
-                rotation_mdeg: 0,
-                side: "F".to_string(),
+            okpcb_contracts::wire::Operation::AddTrace {
+                trace: serde_json::json!({}),
             },
         ],
     );

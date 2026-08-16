@@ -1,0 +1,59 @@
+{
+  "case_version": 1,
+  "id": "footprint.smd-back",
+  "kind": "footprint_geometry",
+  "description": "Back placement resolves SMD center, orientation, and layers",
+  "footprint": {
+    "id": "fp_smd_back", "version": 1,
+    "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+    "name": "smd_back", "origin": { "x_um": 0, "y_um": 0 },
+    "pads": [
+      {
+        "number": "1", "kind": "smd",
+        "at": { "x_um": 1000, "y_um": 2000 }, "rotation_mdeg": 0,
+        "shape": { "kind": "rect", "size": { "w_um": 1200, "h_um": 800 } },
+        "copper": { "mode": "surface", "layer": "*.Cu" },
+        "mask_layers": ["*.Mask"], "paste_layers": ["*.Paste"],
+        "mask_expansion_um": 0, "paste_expansion_um": 0,
+        "layer_shape_overrides": [], "drill": null,
+        "zone_connect": "inherit", "thermal": null
+      }
+    ],
+    "graphics": [],
+    "courtyard": null
+  },
+  "placement": {
+    "part_id": "part_p",
+    "position": { "x_um": 10000, "y_um": 20000 },
+    "rotation_mdeg": 90000,
+    "side": "B"
+  },
+  "stackup": {
+    "board_thickness_um": 1600,
+    "layers": [
+      { "name": "F.Cu", "kind": "copper", "thickness_um": 35 },
+      { "name": "B.Cu", "kind": "copper", "thickness_um": 35 }
+    ]
+  },
+  "expect": {
+    "part_id": "part_p",
+    "footprint_id": "fp_smd_back",
+    "pads": [
+      {
+        "number": "1", "kind": "smd",
+        "center": { "x_um": 8000, "y_um": 19000 },
+        "orientation_mdeg": 270000,
+        "copper_layers": ["B.Cu"],
+        "mask_layers": ["B.Mask"],
+        "paste_layers": ["B.Paste"],
+        "copper_bounds": { "min_x_um": 7600, "min_y_um": 18400, "max_x_um": 8400, "max_y_um": 19600 },
+        "overall_bounds": { "min_x_um": 7600, "min_y_um": 18400, "max_x_um": 8400, "max_y_um": 19600 },
+        "drill": null
+      }
+    ],
+    "graphics": [],
+    "courtyard": null,
+    "body_bounds": { "min_x_um": 7600, "min_y_um": 18400, "max_x_um": 8400, "max_y_um": 19600 },
+    "render_bounds": { "min_x_um": 7600, "min_y_um": 18400, "max_x_um": 8400, "max_y_um": 19600 }
+  }
+}

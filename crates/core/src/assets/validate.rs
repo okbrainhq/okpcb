@@ -7,9 +7,7 @@
 
 use std::collections::BTreeSet;
 
-use okpcb_contracts::wire::Footprint;
-use okpcb_contracts::wire::PartType;
-use serde_json::Value;
+use okpcb_contracts::wire::{Drill, Footprint, Pad, PadShape, PartType, PolygonUm, RingUm};
 
 use crate::assets::binding::pad_is_conductive;
 use crate::assets::catalog::AssetCatalog;
@@ -29,12 +27,59 @@ fn err(path: &str, message: impl Into<String>) -> AssetValidationError {
     }
 }
 
-fn pad_str<'a>(pad: &'a Value, key: &str) -> Option<&'a str> {
-    pad.get(key).and_then(Value::as_str)
+fn validate_ring(ring: &RingUm, path: &str) -> Result<(), AssetValidationError> {
+    if ring.len() < 3 {
+        return Err(err(path, "a ring requires at least three distinct points"));
+    }
+    if ring.first() == ring.last() {
+        return Err(err(
+            path,
+            "a ring must not repeat its first point as the closing point",
+        ));
+    }
+    Ok(())
 }
 
-fn pad_kind(pad: &Value) -> Option<&str> {
-    pad_str(pad, "kind")
+fn validate_polygon_rings(poly: &PolygonUm, path: &str) -> Result<(), AssetValidationError> {
+    for (i, ring) in poly.rings.iter().enumerate() {
+        validate_ring(ring, &format!("{path}/rings/{i}"))?;
+    }
+    Ok(())
+}
+
+fn validate_pad_shape(shape: &PadShape, path: &str) -> Result<(), AssetValidationError> {
+    match shape {
+        PadShape::Circle { diameter_um } => {
+            if *diameter_um <= 0 {
+                return Err(err(
+                    &format!("{path}/diameter_um"),
+                    "diameter must be positive",
+                ));
+            }
+        }
+        PadShape::Rect { .. } => {}
+        PadShape::RoundRect { size, radius_um } => {
+            if *radius_um <= 0 || *radius_um > (size.w_um.min(size.h_um)) / 2 {
+                return Err(err(
+                    &format!("{path}/radius_um"),
+                    "roundrect radius must be positive and at most half the smaller side",
+                ));
+            }
+        }
+        PadShape::Oval { .. } => {}
+        PadShape::Polygon { rings } => {
+            if rings.is_empty() {
+                return Err(err(
+                    &format!("{path}/rings"),
+                    "polygon requires an outer ring",
+                ));
+            }
+            for (i, ring) in rings.iter().enumerate() {
+                validate_ring(ring, &format!("{path}/rings/{i}"))?;
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Validate an immutable footprint semantically.
@@ -42,11 +87,10 @@ pub fn validate_footprint(fp: &Footprint) -> Result<(), AssetValidationError> {
     // Unique pad numbers.
     let mut pad_numbers = BTreeSet::new();
     for (i, pad) in fp.pads.iter().enumerate() {
-        let number = pad_str(pad, "number").unwrap_or("");
-        if !pad_numbers.insert(number.to_string()) {
+        if !pad_numbers.insert(pad.number.clone()) {
             return Err(err(
                 &format!("/pads/{i}/number"),
-                format!("duplicate pad number `{number}`"),
+                format!("duplicate pad number `{}`", pad.number),
             ));
         }
     }
@@ -54,33 +98,29 @@ pub fn validate_footprint(fp: &Footprint) -> Result<(), AssetValidationError> {
     // Unique graphic ids.
     let mut graphic_ids = BTreeSet::new();
     for (i, graphic) in fp.graphics.iter().enumerate() {
-        let id = graphic.get("id").and_then(Value::as_str).unwrap_or("");
-        if !graphic_ids.insert(id.to_string()) {
+        if !graphic_ids.insert(graphic.id().to_string()) {
             return Err(err(
                 &format!("/graphics/{i}/id"),
-                format!("duplicate graphic id `{id}`"),
+                format!("duplicate graphic id `{}`", graphic.id()),
             ));
         }
     }
 
     for (i, pad) in fp.pads.iter().enumerate() {
-        let kind = pad_kind(pad).unwrap_or("");
-        let copper = pad.get("copper");
-        let drill = pad.get("drill");
-        let paste = pad.get("paste_layers").and_then(Value::as_array);
-        let zone_connect = pad_str(pad, "zone_connect").unwrap_or("");
-        let thermal = pad.get("thermal");
         let base = format!("/pads/{i}");
+        let kind = pad.kind.as_str();
+        let drill_present = pad.drill.is_some();
+        let paste_nonempty = !pad.paste_layers.is_empty();
 
         match kind {
             "smd" => {
-                if copper.is_none_or(|c| c.is_null()) {
+                if pad.copper.is_none() {
                     return Err(err(
                         &format!("{base}/copper"),
                         "SMD pad requires surface copper",
                     ));
                 }
-                if drill.is_some_and(|d| !d.is_null()) {
+                if drill_present {
                     return Err(err(
                         &format!("{base}/drill"),
                         "SMD pad must have a null drill",
@@ -88,16 +128,16 @@ pub fn validate_footprint(fp: &Footprint) -> Result<(), AssetValidationError> {
                 }
             }
             "pth" => {
-                if copper.is_none_or(|c| c.is_null()) {
+                if pad.copper.is_none() {
                     return Err(err(
                         &format!("{base}/copper"),
                         "PTH pad requires a spanning copper",
                     ));
                 }
-                if drill.is_none_or(|d| d.is_null()) {
+                if !drill_present {
                     return Err(err(&format!("{base}/drill"), "PTH pad requires a drill"));
                 }
-                if paste.is_some_and(|p| !p.is_empty()) {
+                if paste_nonempty {
                     return Err(err(
                         &format!("{base}/paste_layers"),
                         "PTH pad must have an empty paste array",
@@ -105,16 +145,16 @@ pub fn validate_footprint(fp: &Footprint) -> Result<(), AssetValidationError> {
                 }
             }
             "npth" => {
-                if copper.is_some_and(|c| !c.is_null()) {
+                if pad.copper.is_some() {
                     return Err(err(
                         &format!("{base}/copper"),
                         "NPTH pad must have null copper",
                     ));
                 }
-                if drill.is_none_or(|d| d.is_null()) {
+                if !drill_present {
                     return Err(err(&format!("{base}/drill"), "NPTH pad requires a drill"));
                 }
-                if paste.is_some_and(|p| !p.is_empty()) {
+                if paste_nonempty {
                     return Err(err(
                         &format!("{base}/paste_layers"),
                         "NPTH pad must have an empty paste array",
@@ -130,79 +170,52 @@ pub fn validate_footprint(fp: &Footprint) -> Result<(), AssetValidationError> {
         }
 
         // Slot length >= width.
-        if let Some(drill_obj) = drill.and_then(Value::as_object)
-            && drill_obj.get("kind").and_then(Value::as_str) == Some("slot")
+        if let Some(Drill::Slot {
+            length_um,
+            width_um,
+            ..
+        }) = &pad.drill
+            && length_um < width_um
         {
-            let length = drill_obj.get("length_um").and_then(Value::as_i64);
-            let width = drill_obj.get("width_um").and_then(Value::as_i64);
-            if let (Some(l), Some(w)) = (length, width)
-                && l < w
-            {
-                return Err(err(
-                    &format!("{base}/drill"),
-                    "slot length must be at least its width",
-                ));
-            }
+            return Err(err(
+                &format!("{base}/drill"),
+                "slot length must be at least its width",
+            ));
         }
 
         // thermal is non-null exactly when zone_connect == "thermal".
-        let thermal_present = thermal.is_some_and(|t| !t.is_null());
-        if (zone_connect == "thermal") != thermal_present {
+        let thermal_present = pad.thermal.is_some();
+        if (pad.zone_connect == "thermal") != thermal_present {
             return Err(err(
                 &format!("{base}/thermal"),
                 "`thermal` must be non-null exactly when `zone_connect == \"thermal\"`",
             ));
         }
 
-        // Layer-shape overrides are unique by layer.
-        if let Some(overrides) = pad.get("layer_shape_overrides").and_then(Value::as_array) {
-            let mut layers = BTreeSet::new();
-            for (j, ov) in overrides.iter().enumerate() {
-                let layer = ov.get("layer").and_then(Value::as_str).unwrap_or("");
-                if !layers.insert(layer.to_string()) {
-                    return Err(err(
-                        &format!("{base}/layer_shape_overrides/{j}/layer"),
-                        format!("duplicate layer-shape override for `{layer}`"),
-                    ));
-                }
+        // Base shape semantic validation.
+        validate_pad_shape(&pad.shape, &format!("{base}/shape"))?;
+
+        // Layer-shape overrides are unique by layer; override shapes are valid.
+        let mut layers = BTreeSet::new();
+        for (j, ov) in pad.layer_shape_overrides.iter().enumerate() {
+            if !layers.insert(ov.layer.clone()) {
+                return Err(err(
+                    &format!("{base}/layer_shape_overrides/{j}/layer"),
+                    format!("duplicate layer-shape override for `{}`", ov.layer),
+                ));
             }
+            validate_pad_shape(
+                &ov.shape,
+                &format!("{base}/layer_shape_overrides/{j}/shape"),
+            )?;
         }
     }
 
-    // Polygon/courtyard rings satisfy the frozen local ring rules (≥3 distinct
-    // points, no repeated closing point).
+    // Courtyard rings satisfy the frozen local ring rules.
     if let Some(courtyard) = &fp.courtyard {
         validate_polygon_rings(courtyard, "/courtyard")?;
     }
 
-    Ok(())
-}
-
-fn validate_polygon_rings(poly: &Value, path: &str) -> Result<(), AssetValidationError> {
-    let rings = poly
-        .get("rings")
-        .and_then(Value::as_array)
-        .ok_or_else(|| err(path, "polygon is missing `rings`"))?;
-    for (i, ring) in rings.iter().enumerate() {
-        let pts = ring.as_array().ok_or_else(|| {
-            err(
-                &format!("{path}/rings/{i}"),
-                "ring must be an array of points",
-            )
-        })?;
-        if pts.len() < 3 {
-            return Err(err(
-                &format!("{path}/rings/{i}"),
-                "a ring requires at least three distinct points",
-            ));
-        }
-        if pts.first() == pts.last() {
-            return Err(err(
-                &format!("{path}/rings/{i}"),
-                "a ring must not repeat its first point as the closing point",
-            ));
-        }
-    }
     Ok(())
 }
 
@@ -307,16 +320,13 @@ pub fn validate_part_type(
                         format!("pad `{pad_number}` is mapped to more than one pin"),
                     ));
                 }
-                let pad = footprint
-                    .pads
-                    .iter()
-                    .find(|p| p.get("number").and_then(Value::as_str) == Some(pad_number.as_str()))
-                    .ok_or_else(|| {
-                        err(
-                            &format!("/package_variants/{i}/pin_pad_map/{j}/pad_numbers"),
-                            format!("pad `{pad_number}` does not exist in the pinned footprint"),
-                        )
-                    })?;
+                let pad: Option<&Pad> = footprint.pads.iter().find(|p| p.number == *pad_number);
+                let Some(pad) = pad else {
+                    return Err(err(
+                        &format!("/package_variants/{i}/pin_pad_map/{j}/pad_numbers"),
+                        format!("pad `{pad_number}` does not exist in the pinned footprint"),
+                    ));
+                };
                 if !pad_is_conductive(pad) {
                     return Err(err(
                         &format!("/package_variants/{i}/pin_pad_map/{j}/pad_numbers"),

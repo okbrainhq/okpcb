@@ -5,8 +5,7 @@
 //! conductive exactly when it declares copper (SMD/PTH), and NPTH/mechanical
 //! pads remain unmapped.
 
-use okpcb_contracts::wire::{CircuitPart, Footprint, Net, PackageBinding, PartType};
-use serde_json::Value;
+use okpcb_contracts::wire::{CircuitPart, Footprint, Net, PackageBinding, Pad, PartType};
 
 /// The resolved pads for one logical pin on a net.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -71,17 +70,13 @@ pub fn find_package_variant<'a>(part_type: &'a PartType, id: &str) -> Option<&'a
 }
 
 /// True when a footprint pad is electrically conductive (declares copper).
-pub fn pad_is_conductive(pad: &Value) -> bool {
-    pad.get("copper").is_some_and(|c| !c.is_null())
+pub fn pad_is_conductive(pad: &Pad) -> bool {
+    pad.copper.is_some()
 }
 
 /// True when a footprint pad is mechanical (NPTH / no copper).
-pub fn pad_is_mechanical(pad: &Value) -> bool {
+pub fn pad_is_mechanical(pad: &Pad) -> bool {
     !pad_is_conductive(pad)
-}
-
-fn pad_num(pad: &Value) -> Option<&str> {
-    pad.get("number").and_then(Value::as_str)
 }
 
 /// Resolve the conductive pad numbers mapped to a logical pin through the
@@ -99,10 +94,7 @@ pub fn conductive_pads(
         .find(|m| m.pin_number == pin_number)?;
     let mut pads = Vec::new();
     for mapped_pad in &map.pad_numbers {
-        if let Some(pad) = footprint
-            .pads
-            .iter()
-            .find(|p| pad_num(p) == Some(mapped_pad.as_str()))
+        if let Some(pad) = footprint.pads.iter().find(|p| p.number == *mapped_pad)
             && pad_is_conductive(pad)
         {
             pads.push(mapped_pad.clone());
@@ -144,8 +136,7 @@ pub fn resolve_binding(
     let mut endpoints = Vec::with_capacity(net.pins.len());
     for (pin_index, pin_ref) in net.pins.iter().enumerate() {
         if pin_ref.part_id != circuit_part.id {
-            // A pin on a different part is not resolved by this binding; it is
-            // simply not part of this single-part resolution.
+            // A pin on a different part is not resolved by this binding.
             continue;
         }
         let map = variant
@@ -156,10 +147,7 @@ pub fn resolve_binding(
 
         // Every mapped pad must exist in the pinned footprint.
         for mapped_pad in &map.pad_numbers {
-            let present = footprint
-                .pads
-                .iter()
-                .any(|p| pad_num(p) == Some(mapped_pad.as_str()));
+            let present = footprint.pads.iter().any(|p| p.number == *mapped_pad);
             if !present {
                 return Err(BindingError::PadMissing {
                     pin_number: pin_ref.pin_number.clone(),
@@ -186,7 +174,7 @@ pub fn resolve_binding(
         .pads
         .iter()
         .filter(|p| pad_is_mechanical(p))
-        .filter_map(|p| pad_num(p).map(str::to_string))
+        .map(|p| p.number.clone())
         .filter(|n| !mapped.contains(&n.as_str()))
         .collect();
     mechanical_pads.sort();

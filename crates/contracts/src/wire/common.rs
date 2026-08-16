@@ -30,6 +30,32 @@ pub struct PinRef {
     pub pin_number: String,
 }
 
+/// A 2-D point in micrometres (`common.schema.json#/$defs/PointUm`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct PointUm {
+    pub x_um: i64,
+    pub y_um: i64,
+}
+
+/// A 2-D size in micrometres (`common.schema.json#/$defs/SizeUm`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct SizeUm {
+    pub w_um: i64,
+    pub h_um: i64,
+}
+
+/// An axis-aligned bounds box in micrometres (`common.schema.json#/$defs/BoundsUm`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct BoundsUm {
+    pub min_x_um: i64,
+    pub min_y_um: i64,
+    pub max_x_um: i64,
+    pub max_y_um: i64,
+}
+
 /// base64url (URL-safe alphabet, no padding) of `bytes`.
 pub fn b64url_no_pad(bytes: &[u8]) -> String {
     base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(bytes)
