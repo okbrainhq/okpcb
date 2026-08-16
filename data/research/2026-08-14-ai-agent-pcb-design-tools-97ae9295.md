@@ -38,15 +38,15 @@ Design a PCB design tool for the AI-agent era. It should be web-hosted and targe
 
 ### Checks Are the Eyes
 - `GET /checks` returns structured erc/drc/route/fab envelopes.
-- `GET /route/status`, `GET /parts`, `GET /nets` replace vision.
-- Route decisions in, copper out — `POST /route` is a solver call (Freerouting behind a seam).
+- `GET /copper`, `GET /ratsnest`, `GET /parts`, `GET /nets` replace vision.
+- Copper in, validation out — traces/vias authored directly by the agent.
 - Net classes (audio/power/usb) with layer preferences.
 - GND/power planes are pours, not routed nets.
 
 ### Hard vs. Easy (Frontier-Model-Aware)
 - **EASY:** REST/JSON store, SVG views, BOM CSV, wiring ERC, package generators.
 - **MEDIUM:** Gerber RS-274X + Excellon drill, CPL rotation offsets.
-- **HARD:** copper pours, trusted DRC, push-and-shove routing, fab folklore, datasheet-correct footprints, concurrent human+agent merging (op log + locks).
+- **HARD:** copper pours, trusted DRC, routing geometry (clearance/width/connectivity), fab folklore, datasheet-correct footprints, concurrent human+agent merging (op log + locks).
 
 ### Build Order
 1. doc + HTTP + ERC + wiring SVG
@@ -54,12 +54,12 @@ Design a PCB design tool for the AI-agent era. It should be web-hosted and targe
 3. BOM + CPL with rotation fixture suite
 4. trace/via model + pad DRC + rats
 5. Gerber + drill of pads/traces, diff vs known viewer
-6. Freerouting behind `POST /route`
+6. Agent-driven routing loop (traces/vias via copper ops)
 7. pours last or never in v1
 
 ### NEVER Write
 - a brain
-- a general autorouter
+- an autorouter
 - a pour engine
 - a datasheet parser
 
@@ -77,7 +77,6 @@ Design a PCB design tool for the AI-agent era. It should be web-hosted and targe
 - https://github.com/tscircuit/circuit-json — Circuit JSON intermediate
 - https://devbisme.github.io/skidl/ — parts+nets+ERC netlist approach
 - https://github.com/tscircuit/circuit-to-svg — Circuit JSON → SVG projection
-- https://github.com/freerouting/freerouting — routing solver
 - https://jlcpcb.com/help/article/how-to-generate-the-bom-and-centroid-file-from-kicad — BOM + CPL format
 - https://jlcpcb.com/help/article/advice-for-bom-and-cpl-files-preparation — CPL rotation advice
 - https://arxiv.org/html/2607.05915 — agents poking an engine + DRC beats guessing

@@ -37,7 +37,7 @@ The kernel has no brain and does not store purpose, goals, or human/agent notes.
 
 3. **Views are projections, never stored.** Wiring SVG, board SVG/PNG, occupancy ASCII are all derived on the fly. The p5/canvas browser client sends the **same HTTP ops** as agents. There is no separate "UI state" that diverges from the document.
 
-4. **Checks are the eyes.** `GET /checks` returns structured `erc` / `drc` / `route` / `fab` envelopes. `GET /route/status`, `GET /parts`, `GET /nets` replace vision. Route decisions go **in**, copper comes **out** — `POST /route` is a solver call (Freerouting behind a seam; see §3.4). Net classes (audio/power/usb) carry layer preferences; GND/power planes are **pours, not routed nets**.
+4. **Checks are the eyes.** `GET /checks` returns structured `erc` / `drc` / `route` / `fab` envelopes. `GET /copper`, `GET /ratsnest`, `GET /parts`, `GET /nets` replace vision. Copper goes **in**, validation comes **out** — traces and vias are authored directly by the agent (see §3.4). Net classes (audio/power/usb) carry layer preferences; GND/power planes are **pours, not routed nets**.
 
 5. **Validation strategy.** Fast internal kernel checks + **KiCad CLI as trusted oracle** (`kicad-cli sch erc` / `pcb drc --format json`). The first real exporter is `.kicad_pcb` (the "interchange tax"). **IMIX is golden board #1** — no geometry or fab exporter ships until it matches IMIX production files. Later boards (8bit → 4mix → 16bit → 32bit) only extend that harness. **JLCPCB is a rules + file-format test suite** (BOM columns, CPL rotation per-part offset fixtures). Pin the KiCad version in CI; run KiCad in Docker.
 
@@ -45,7 +45,7 @@ The kernel has no brain and does not store purpose, goals, or human/agent notes.
 
 7. **Build order.** See §8.
 
-8. **Never write:** a brain, a general autorouter, a pour engine, a datasheet parser.
+8. **Never write:** a brain, an autorouter, a pour engine, a datasheet parser.
 
 ---
 
@@ -78,17 +78,19 @@ The kernel has no brain and does not store purpose, goals, or human/agent notes.
         │                                                                     │
         │   Append-only op log (history) · locks · HTTP JSON mutation API     │
         │                                                                     │
-        └───────┬──────────────────────┬──────────────────────┬───────────────┘
-                │                      │                      │
-                │ (seam)               │ (seam)               │ (seam)
-                ▼                      ▼                      ▼
-        ┌───────────────┐      ┌───────────────┐      ┌───────────────┐
-        │  KiCad CLI    │      │  Freerouting  │      │  JLCPCB       │
-        │  (trusted     │      │  (solver)     │      │  rules/format │
-        │   oracle)     │      │               │      │  test suite   │
-        │  Docker,      │      │  behind       │      │  BOM/CPL      │
-        │  pinned ver   │      │  POST /route  │      │  fixtures     │
-        └───────────────┘      └───────────────┘      └───────────────┘
+        └───────┬───────────────────────────────┬───────────────────────────────┘
+                │ (seam)                        │ (seam)
+                ▼                               ▼
+        ┌───────────────┐               ┌───────────────┐
+        │  KiCad CLI    │               │  JLCPCB       │
+        │  (trusted     │               │  rules/format │
+        │   oracle)     │               │  test suite   │
+        │  Docker,      │               │  BOM/CPL      │
+        │  pinned ver   │               │  fixtures     │
+        └───────────────┘               └───────────────┘
+
+  Routing is NOT a seam. The AI agent (or a human in the p5 client) authors
+  traces and vias directly through copper ops. There is no autorouter.
 ```
 
 ### 3.2 Seams (dependencies are adapters)
@@ -98,47 +100,39 @@ Every external dependency lives behind a **seam** — an interface we can swap w
 | Adapter | Seam | Direction | Notes |
 |---------|------|-----------|-------|
 | p5/SVG view | `POST /render/*` → SVG/PNG/ASCII | out | projections, never stored |
-| Freerouting | `POST /route` | in/out | solver call; copper returns |
 | KiCad CLI | `kicad-cli sch erc` / `pcb drc` | in | trusted oracle, JSON `--format json` |
 | `.kicad_pcb` exporter | `GET /export/kicad` | out | interchange tax; first real exporter |
 | Gerber/drill exporter | `GET /export/gerber` | out | RS-274X + Excellon |
 | BOM/CPL exporter | `GET /export/bom` / `GET /export/cpl` | out | JLCPCB format fixtures |
+
+Routing is **deliberately absent** from this table: the agent authors copper directly (see §3.4). There is no routing solver and no routing seam.
 
 ### 3.3 What the kernel is NOT
 
 - No chat / conversational agent
 - No MCP server
 - No ML model
-- No general autorouter
+- No autorouter
 - No pour engine (v1)
 - No datasheet parser
 - No "allowed parts" menu enforcement
 
 The kernel is deliberately dumb: it stores, mutates, validates, and exports a typed document.
 
-### 3.4 Freerouting (the "FREE router")
+### 3.4 Manual routing — the agent is the router
 
-**Freerouting** is an external, existing autorouter. We do **not** write one. It is the only thing allowed to invent traces and vias.
+We do **not** auto-route. Traces and vias are authored directly by the AI agent (or a human in the p5 client) through ordinary copper ops — the same way a person draws in a vector editor, one segment at a time. The kernel never invents copper: it stores what is authored, shows it back, and validates it.
 
-What it is: a stand-alone Java tool (also self-hostable) that any EDA can talk to via the Specctra / Electra interchange. Integrations exist for KiCad, EAGLE, EasyEDA, tscircuit, pcb-rnd.
+The routing loop an agent runs:
 
-What it does, mechanically:
+1. **Read state.** `GET /nets` (what must connect), `GET /copper` (what is already drawn), `GET /ratsnest` (remaining airwires — the unrouted pad-to-pad stubs), `GET /render/occupancy.ascii` (where there is room), and `GET /render/board.svg` / `board.png` (the picture).
+2. **Draw.** `POST /copper/traces` (a path of points on a layer, a net, a width) and `POST /copper/vias` (a position, a drill size, the layers it connects).
+3. **Validate.** Every op is DRC-checked internally on write (clearance, track width, via size); `GET /checks` reports it, and `POST /checks/run` invokes the KiCad oracle for the authoritative DRC.
+4. **Repeat** until `route.unrouted_nets` is empty (except declared no-connects).
 
-1. **In:** a Specctra `.dsn` — board outline, stackup, placed footprints/pads, netlist, already-routed copper, design rules (clearance, track width, via size), net-class layer prefs.
-2. **Work:** rip-up-and-retry / push-and-shove autorouting of *unconnected* nets. It does **not** place parts, does **not** pour planes, does **not** invent the netlist. Typical CLI excludes power classes (`-inc GND,VCC`) so those stay as pours.
-3. **Out:** a Specctra `.ses` session — incremental traces + vias to merge back onto the board.
+The old "route decisions in, copper out" seam is gone. The contract is now **"copper in, validation out."** Routing judgment lives in the agent (and, for a human, in the mouse hand); the kernel supplies the canvas, the ruler, and the red pen. There is no autorouter, no solver, no `POST /route`, and no Specctra DSN/SES interchange.
 
-Our seam (`POST /route`):
-
-```
-kernel document
-    → export Specctra DSN (placements + nets + rules + existing copper)
-    → Freerouting (adapter; CLI or self-hosted API)
-    → import SES traces/vias into board.copper
-    → GET /route/status  (airwires, via count, incomplete nets)
-```
-
-What Freerouting is **not** responsible for: placements, pours, ERC, fab files. Power/GND stay pours. Milestone 1 does **not** require Freerouting to beat the IMIX reference copper — matching the reference (or recording a known gap) is enough.
+Net classes still matter: `audio` / `power` / `usb` carry layer preferences and default widths/clearances, which the DRC enforces. GND / power planes remain **pours** (zone geometry authored, filled later); they are not routed nets.
 
 ---
 
@@ -318,6 +312,39 @@ What Freerouting is **not** responsible for: placements, pours, ERC, fab files. 
 }
 ```
 
+### 4.5 Copper — traces and vias (the routing)
+
+`board.copper` is what the agent draws. It is read via `GET /copper`, authored via `POST /copper/traces` and `POST /copper/vias`, and rendered via the board SVG/PNG/occupancy projections.
+
+```json
+{
+  "copper": {
+    "traces": [
+      {
+        "id": "tr_001",
+        "net_id": "Net-(U1A--)",
+        "layer": "F.Cu",
+        "width_mm": 0.2,
+        "points": [[20.0, 30.0], [25.0, 30.0], [25.0, 35.0]]
+      }
+    ],
+    "vias": [
+      {
+        "id": "via_001",
+        "net_id": "Net-(U1A--)",
+        "position": { "x": 25.0, "y": 35.0 },
+        "size_mm": 0.6,
+        "drill_mm": 0.3,
+        "layers": ["F.Cu", "B.Cu"]
+      }
+    ],
+    "pours": []
+  }
+}
+```
+
+A trace is a polyline on one copper layer, owned by one net. A via is a plated hole joining two or more copper layers, owned by one net. Pours (zone geometry + fill) are deferred (§8 row 7). Every trace/via is DRC-checked on write and appears in `GET /checks.drc` when it violates a rule.
+
 ---
 
 ## 5. API Surface
@@ -349,8 +376,12 @@ What Freerouting is **not** responsible for: placements, pours, ERC, fab files. 
 | `POST` | `/placements` | place/move/rotate parts |
 | `GET` | `/board/outline` | read outline + stackup |
 | `POST` | `/board/outline` | set outline/stackup |
-| `POST` | `/route` | route (solver call behind seam) |
-| `GET` | `/route/status` | route progress + result (replaces vision) |
+| `GET` | `/copper` | read copper (traces/vias/pours) — replaces vision |
+| `POST` | `/copper/traces` | author trace segments (path + width + layer + net) |
+| `DELETE` | `/copper/traces/:id` | remove a trace |
+| `POST` | `/copper/vias` | author vias (position + drill + layers + net) |
+| `DELETE` | `/copper/vias/:id` | remove a via |
+| `GET` | `/ratsnest` | airwires for unrouted nets — replaces vision |
 | `GET` | `/checks` | erc/drc/route/fab envelopes |
 | `POST` | `/checks/run` | trigger oracle run (KiCad CLI) |
 | `GET` | `/render/wiring.svg` | wiring SVG projection |
@@ -378,6 +409,31 @@ Every mutation is an **op** in the log:
 }
 ```
 
+Routing is authored as ordinary ops too:
+
+```json
+{
+  "type": "add_trace",
+  "id": "tr_001",
+  "net_id": "net_audio_in_1",
+  "layer": "F.Cu",
+  "width_mm": 0.2,
+  "points": [[20.0, 30.0], [25.0, 30.0], [25.0, 35.0]]
+}
+```
+
+```json
+{
+  "type": "add_via",
+  "id": "via_001",
+  "net_id": "net_audio_in_1",
+  "position": { "x": 25.0, "y": 35.0 },
+  "size_mm": 0.6,
+  "drill_mm": 0.3,
+  "layers": ["F.Cu", "B.Cu"]
+}
+```
+
 - Ops are **append-only** and idempotent by `op_id` (agents retry safely).
 - Locks prevent concurrent human+agent edit wars; `409` on conflict, not silent last-write-wins.
 
@@ -393,6 +449,8 @@ Every mutation is an **op** in the log:
 │  · schema conformance        · footprint geometry validity    │
 │  · net class sanity          · pin/part reference integrity   │
 │  · ERC (wiring)              · placement bounds              │
+│  · trace/via clearance       · track width / via size rules   │
+│  · connectivity (airwire count / ratsnest)                   │
 └──────────────────────────────────────────────────────────────┘
                             │
                             ▼
@@ -426,9 +484,9 @@ JLCPCB is treated as **manufacturing reality**, encoded as tests:
 |------|-------|-----|
 | **EASY** | REST/JSON store · SVG views · BOM CSV · wiring ERC · package generators | Well-trodden, deterministic, testable |
 | **MEDIUM** | Gerber RS-274X + Excellon drill · CPL rotation offsets | Spec-heavy but stable, fixtures exist |
-| **HARD** | Copper pours · trusted DRC · push-and-shove routing · fab folklore · datasheet-correct footprints · concurrent human+agent merging (op log + locks) | Requires judgment, accumulated domain knowledge, and concurrency discipline |
+| **HARD** | Copper pours · trusted DRC · routing geometry (clearance/width/connectivity) · fab folklore · datasheet-correct footprints · concurrent human+agent merging (op log + locks) | Requires judgment, accumulated domain knowledge, and concurrency discipline |
 
-**Frontier-model awareness:** the "easy" tier is the kind of thing models already do well — deterministic, well-documented, self-testable. The "hard" tier is where domain folklore and judgment live, and where a dumb-kernel + oracle strategy pays off: we let KiCad/Freerouting carry the hard knowledge and we encode only the seams.
+**Frontier-model awareness:** the "easy" tier is the kind of thing models already do well — deterministic, well-documented, self-testable. The "hard" tier is where domain folklore and judgment live, and where a dumb-kernel + oracle strategy pays off: we let KiCad carry the hard DRC knowledge and we encode only the seams — routing itself is authored by the agent, not solved in-kernel.
 
 ---
 
@@ -443,7 +501,7 @@ Kernel capabilities grow in this order. **Product acceptance is not "the API exi
 | 3 | **BOM + CPL with rotation fixture suite** | Match `production/bom.csv` columns and grouping; match `production/positions.csv` Mid X/Y/Rotation/Layer (incl. KiCad↔CPL Y-sign and rotation-offset folklore) |
 | 4 | **Trace/via model + pad DRC + rats** | 311 segments, 34 vias, Default netclass 0.2 mm track / 0.2 mm clearance / 0.6 mm via / 0.3 mm drill |
 | 5 | **Gerber + drill of pads/traces** | Diff against `production/imix.zip` (4-layer RS-274X + PTH/NPTH Excellon) |
-| 6 | **Freerouting behind `POST /route`** | Re-route IMIX from the authored netlist + placements; copper-out must still pass the oracle and Gerber parity (or a recorded known gap) |
+| 6 | **Agent-driven routing loop** | Author IMIX copper (311 segments, 34 vias) via `POST /copper/traces` + `POST /copper/vias` from the authored netlist + placements; copper must pass the oracle DRC and Gerber parity (or a recorded known gap) |
 | 7 | **Pours (last, or never in v1)** | IMIX uses inner-layer `GND` (In1.Cu) and `V_SUPPLY` (In2.Cu) zones. Milestone 1 may treat pours as a **known gap** if the reference Gerbers are accepted as the pour oracle; a pour engine is still not a v1 kernel feature |
 
 After Milestone 1, the same capability ladder is re-run against 8bit, then 4mix, then 16bit, then 32bit (§10.7).
@@ -453,11 +511,11 @@ After Milestone 1, the same capability ladder is re-run against 8bit, then 4mix,
 ## 9. Design Principles
 
 1. **One API, two clients.** Humans and agents share the exact same REST surface. Divergence is a bug.
-2. **Checks are the eyes.** Structured check envelopes replace vision for agents. `GET /checks`, `GET /parts`, `GET /nets`, `GET /route/status` are how an agent "sees" the board.
+2. **Checks are the eyes.** Structured check envelopes replace vision for agents. `GET /checks`, `GET /copper`, `GET /ratsnest`, `GET /parts`, `GET /nets` are how an agent "sees" the board.
 3. **Locks over undo-wars.** Append-only op log + locks, not last-write-wins merging.
 4. **Recipes over genius.** Shipped parts are samples; geometry is validated, never invented. No datasheet parser in-kernel.
 5. **Fab files are tests.** JLCPCB BOM/CPL/Gerber output is verified as a test suite, not an afterthought.
-6. **Dependencies are adapters.** KiCad, Freerouting, JLCPCB all live behind replaceable seams.
+6. **Dependencies are adapters.** KiCad and JLCPCB live behind replaceable seams; routing has no seam because the agent does it directly.
 7. **Every geometry exporter is guilty until a golden board matches.** No exporter ships without golden-board parity.
 
 ---
@@ -669,7 +727,7 @@ CPL excerpt (complete file is the fixture; 58 data rows):
 |----------|-----------------|
 | `erc` | No errors on the 58-part netlist. Allowed: warning on `INPUT1.5` no-connect; ignore schematic-only SPICE / power-flag unused pins. Pin-type conflicts (power vs passive on connector pins) must match the **reference schematic's** oracle result, not an invented stricter policy |
 | `drc` | `kicad-cli pcb drc --format json` on `GET /export/kicad` has the **same error/warning codes** as the same command on `imix.kicad_pcb`. Default netclass 0.2 mm clearance is the floor |
-| `route` | If copper was imported or `POST /route` was run: 0 unexpected airwires on the 33 nets. `unconnected-(INPUT1-Pin_5-Pad5)` is allowed to remain open |
+| `route` | 0 unexpected airwires on the 33 nets after copper is authored. `unconnected-(INPUT1-Pin_5-Pad5)` is allowed to remain open |
 | `fab` | BOM grouping matches `production/bom.csv`; every CPL row present; rotation-offset fixture **pass**; LCSC may be empty |
 
 Internal (Tier 1) checks that must be green before the oracle is even called:
@@ -752,7 +810,7 @@ Same tile outline (30.48 × 68.58 mm) unless noted. Each board is a new golden f
 ### 11.2 Out of scope (explicitly not required to close Milestone 1)
 
 - A pour engine (import reference zone geometry or accept the In1/In2 known gap — §10.6).
-- Freerouting producing a *better* IMIX than the reference (re-route is optional; matching the reference copper is enough).
+- An autorouter producing a *better* IMIX than the reference (matching the reference copper is enough).
 - LCSC numbers, datasheet parsing, chat, MCP, a brain.
 - 8bit / 4mix / 16bit / 32bit (those are later golden-board milestones).
 - Firmware, front-panel art beyond what the PCB silk already encodes.
@@ -801,7 +859,7 @@ Anything else that differs from the IMIX production set is a **failed** Mileston
 
 ## 12. Explicit Non-Goals (v1)
 
-- ❌ A general autorouter (only Freerouting behind `POST /route`)
+- ❌ An autorouter (routing is authored by the agent via copper ops, validated by DRC)
 - ❌ A pour engine (deferred to last, or never in v1)
 - ❌ A datasheet parser
 - ❌ A "brain" / in-kernel AI model
