@@ -23,14 +23,14 @@ fn core_target_passes_phase1_capabilities() {
         .iter()
         .filter(|r| r.status == Status::Passed)
         .count();
-    assert_eq!(supported, 11, "11 Phase 1 fixtures must pass");
+    assert_eq!(supported, 16, "16 Phase 1 + binding fixtures must pass");
 
     let skipped = report
         .results
         .iter()
         .filter(|r| r.status == Status::Skipped)
         .count();
-    assert_eq!(skipped, 53, "53 later fixtures must be catalogued");
+    assert_eq!(skipped, 48, "48 later fixtures must be catalogued");
 }
 
 #[test]

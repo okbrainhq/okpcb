@@ -5,6 +5,7 @@
 
 use okpcb_contracts::canonical_json::canonicalize;
 use okpcb_contracts::wire::{Operation, OperationEnvelope, ProjectSnapshot};
+use okpcb_core::assets::catalog::AssetCatalog;
 use okpcb_core::empty_project;
 use okpcb_core::reducer::reduce_batch;
 
@@ -33,12 +34,12 @@ fn repeated_reduction_is_byte_identical() {
     let base = empty_project::new("proj_det", "Start");
     let env = envelope(0, vec![rename("One"), rename("Two")]);
 
-    let first = reduce_batch(&base, &env).expect("reduce");
+    let first = reduce_batch(&base, &env, &AssetCatalog::new()).expect("reduce");
     let first_bytes = canonical(&first.snapshot);
     let first_results = first.item_results.clone();
 
     for _ in 0..100 {
-        let again = reduce_batch(&base, &env).expect("reduce");
+        let again = reduce_batch(&base, &env, &AssetCatalog::new()).expect("reduce");
         assert_eq!(canonical(&again.snapshot), first_bytes);
         assert_eq!(again.item_results, first_results);
         assert_eq!(again.previous_revision, first.previous_revision);
@@ -49,7 +50,12 @@ fn repeated_reduction_is_byte_identical() {
 #[test]
 fn serialization_round_trip_is_stable() {
     let base = empty_project::new("proj_det", "Start");
-    let reduced = reduce_batch(&base, &envelope(0, vec![rename("Final")])).expect("reduce");
+    let reduced = reduce_batch(
+        &base,
+        &envelope(0, vec![rename("Final")]),
+        &AssetCatalog::new(),
+    )
+    .expect("reduce");
 
     let value = serde_json::to_value(&reduced.snapshot).expect("serialize");
     let back: ProjectSnapshot = serde_json::from_value(value).expect("deserialize");
@@ -66,7 +72,7 @@ fn long_sequence_is_deterministic_across_restarts() {
     let mut expect_rev = 0u64;
     for i in 0..50 {
         let env = envelope(expect_rev, vec![rename(&format!("name-{i}"))]);
-        let reduced = reduce_batch(&current, &env).expect("reduce");
+        let reduced = reduce_batch(&current, &env, &AssetCatalog::new()).expect("reduce");
         expect_rev += 1;
         assert_eq!(reduced.revision, expect_rev);
         current = reduced.snapshot;
@@ -78,7 +84,9 @@ fn long_sequence_is_deterministic_across_restarts() {
     let mut replay = empty_project::new("proj_det", "0");
     for i in 0..50 {
         let env = envelope(i, vec![rename(&format!("name-{i}"))]);
-        replay = reduce_batch(&replay, &env).expect("reduce").snapshot;
+        replay = reduce_batch(&replay, &env, &AssetCatalog::new())
+            .expect("reduce")
+            .snapshot;
     }
     assert_eq!(canonical(&replay), canonical(&current));
 }

@@ -28,6 +28,13 @@ pub fn extract<T>(bytes: &Bytes, validator: &Validator) -> Result<T, Response>
 where
     T: DeserializeOwned,
 {
+    let value = extract_value(bytes, validator)?;
+    serde_json::from_value(value).map_err(|e| internal(format!("deserialize: {e}")))
+}
+
+/// Parse and schema-validate a request body, returning the raw `Value`.
+#[allow(clippy::result_large_err)]
+pub fn extract_value(bytes: &Bytes, validator: &Validator) -> Result<Value, Response> {
     let value = parse(bytes)?;
 
     let issues = validator.validate(&value);
@@ -41,5 +48,5 @@ where
         return Err(schema_invalid(pointer, message));
     }
 
-    serde_json::from_value(value).map_err(|e| internal(format!("deserialize: {e}")))
+    Ok(value)
 }

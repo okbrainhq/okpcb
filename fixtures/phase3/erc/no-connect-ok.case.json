@@ -1,0 +1,211 @@
+{
+  "case_version": 1,
+  "description": "no-connect-ok",
+  "expect": {
+    "erc": {
+      "errors": [],
+      "status": "pass",
+      "warnings": []
+    }
+  },
+  "footprints": [
+    {
+      "courtyard": null,
+      "digest": "sha256:210a487cdf8d81a79c92c75b63effd9eb36793d9a7bd868fdf9bce244f8e1d9b",
+      "graphics": [],
+      "id": "fp_two_pad",
+      "name": "Two pad",
+      "origin": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "pads": [
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "1",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        },
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "2",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "id": "no-connect-ok",
+  "kind": "erc",
+  "part_types": [
+    {
+      "digest": "sha256:14bb01b05a07e5c99f4a51b7e8566d63fabaef407045a3417f436fc15f616801",
+      "id": "pt_passive_2",
+      "manufacturer": null,
+      "name": "pt_passive_2",
+      "package_variants": [
+        {
+          "footprint": {
+            "digest": "sha256:210a487cdf8d81a79c92c75b63effd9eb36793d9a7bd868fdf9bce244f8e1d9b",
+            "id": "fp_two_pad",
+            "version": 1
+          },
+          "id": "pkg",
+          "name": null,
+          "pin_pad_map": [
+            {
+              "pad_numbers": [
+                "1"
+              ],
+              "pin_number": "1"
+            },
+            {
+              "pad_numbers": [
+                "2"
+              ],
+              "pin_number": "2"
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "name": "1",
+          "number": "1",
+          "type": "passive"
+        },
+        {
+          "name": "2",
+          "number": "2",
+          "type": "passive"
+        }
+      ],
+      "symbol_units": [
+        {
+          "id": "u",
+          "name": null,
+          "pin_numbers": [
+            "1",
+            "2"
+          ]
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "project": {
+    "board": {
+      "copper": {
+        "regions": [],
+        "traces": [],
+        "vias": [],
+        "zone_intents": []
+      },
+      "outline": {
+        "contours": []
+      },
+      "placements": [],
+      "rules": null,
+      "stackup": {
+        "board_thickness_um": 1600,
+        "layers": []
+      }
+    },
+    "circuit": {
+      "net_classes": [],
+      "nets": [],
+      "no_connects": [
+        {
+          "part_id": "r1",
+          "pin_number": "1"
+        },
+        {
+          "part_id": "r1",
+          "pin_number": "2"
+        }
+      ],
+      "parts": [
+        {
+          "id": "r1",
+          "package_variant_id": "pkg",
+          "part_type": {
+            "digest": "sha256:14bb01b05a07e5c99f4a51b7e8566d63fabaef407045a3417f436fc15f616801",
+            "id": "pt_passive_2",
+            "version": 1
+          },
+          "reference": "R1",
+          "value": "v"
+        }
+      ]
+    },
+    "coordinate_system": {
+      "angle_unit": "mdeg",
+      "bottom_transform": "mirror_local_x_then_rotate",
+      "linear_unit": "um",
+      "positive_rotation": "counter_clockwise_front_view",
+      "x_axis": "right",
+      "y_axis": "up"
+    },
+    "fab": {
+      "parts": [],
+      "profile": "jlcpcb"
+    },
+    "id": "proj_erc",
+    "name": "proj_erc",
+    "revision": 1,
+    "schema_version": 2
+  }
+}

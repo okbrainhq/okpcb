@@ -1,0 +1,201 @@
+{
+  "case_version": 1,
+  "description": "open-pin",
+  "expect": {
+    "erc": {
+      "errors": [
+        {
+          "code": "ERC_PIN_UNDECLARED_OPEN",
+          "id": "diag_078d0ae68965c04df05c9acc823402ece12ce12fe720c617c3f4b8a6d7ed9156",
+          "location": null,
+          "measurements": [],
+          "message": "pin R1.1 is neither netted nor declared no-connect",
+          "objects": [
+            "r1:pin:b64_MQ"
+          ]
+        }
+      ],
+      "status": "fail",
+      "warnings": []
+    }
+  },
+  "footprints": [
+    {
+      "courtyard": null,
+      "digest": "sha256:210a487cdf8d81a79c92c75b63effd9eb36793d9a7bd868fdf9bce244f8e1d9b",
+      "graphics": [],
+      "id": "fp_two_pad",
+      "name": "Two pad",
+      "origin": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "pads": [
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "1",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        },
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "2",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "id": "open-pin",
+  "kind": "erc",
+  "part_types": [
+    {
+      "digest": "sha256:6c89ef276945d24c2766864a00a9196dc9b09d2401b6d83451353cfc9d03ffef",
+      "id": "pt_one_pin",
+      "manufacturer": null,
+      "name": "pt_one_pin",
+      "package_variants": [
+        {
+          "footprint": {
+            "digest": "sha256:210a487cdf8d81a79c92c75b63effd9eb36793d9a7bd868fdf9bce244f8e1d9b",
+            "id": "fp_two_pad",
+            "version": 1
+          },
+          "id": "pkg",
+          "name": null,
+          "pin_pad_map": [
+            {
+              "pad_numbers": [
+                "1"
+              ],
+              "pin_number": "1"
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "name": "1",
+          "number": "1",
+          "type": "passive"
+        }
+      ],
+      "symbol_units": [
+        {
+          "id": "u",
+          "name": null,
+          "pin_numbers": [
+            "1"
+          ]
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "project": {
+    "board": {
+      "copper": {
+        "regions": [],
+        "traces": [],
+        "vias": [],
+        "zone_intents": []
+      },
+      "outline": {
+        "contours": []
+      },
+      "placements": [],
+      "rules": null,
+      "stackup": {
+        "board_thickness_um": 1600,
+        "layers": []
+      }
+    },
+    "circuit": {
+      "net_classes": [],
+      "nets": [],
+      "no_connects": [],
+      "parts": [
+        {
+          "id": "r1",
+          "package_variant_id": "pkg",
+          "part_type": {
+            "digest": "sha256:6c89ef276945d24c2766864a00a9196dc9b09d2401b6d83451353cfc9d03ffef",
+            "id": "pt_one_pin",
+            "version": 1
+          },
+          "reference": "R1",
+          "value": "v"
+        }
+      ]
+    },
+    "coordinate_system": {
+      "angle_unit": "mdeg",
+      "bottom_transform": "mirror_local_x_then_rotate",
+      "linear_unit": "um",
+      "positive_rotation": "counter_clockwise_front_view",
+      "x_axis": "right",
+      "y_axis": "up"
+    },
+    "fab": {
+      "parts": [],
+      "profile": "jlcpcb"
+    },
+    "id": "proj_erc",
+    "name": "proj_erc",
+    "revision": 1,
+    "schema_version": 2
+  }
+}

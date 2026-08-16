@@ -6,9 +6,11 @@
 //! replay, and exposes a synchronous [`repository::Repository`] that the HTTP
 //! layer calls through `spawn_blocking`.
 
+pub mod assets;
 pub mod clock;
 pub mod error;
 pub mod migrations;
+pub mod project_assets;
 pub mod repository;
 pub mod restore;
 pub mod sqlite;

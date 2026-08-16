@@ -10,11 +10,18 @@ use rusqlite::{Connection, params};
 use crate::error::PersistenceError;
 
 /// The ordered migration list: `(version, name, sql)`.
-pub const MIGRATIONS: &[(i64, &str, &str)] = &[(
-    1,
-    "0001_phase2",
-    include_str!("../migrations/0001_phase2.sql"),
-)];
+pub const MIGRATIONS: &[(i64, &str, &str)] = &[
+    (
+        1,
+        "0001_phase2",
+        include_str!("../migrations/0001_phase2.sql"),
+    ),
+    (
+        2,
+        "0002_phase3",
+        include_str!("../migrations/0002_phase3.sql"),
+    ),
+];
 
 /// Apply any pending migrations. Idempotent.
 pub fn migrate(conn: &mut Connection) -> Result<(), PersistenceError> {

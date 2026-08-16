@@ -4,5 +4,8 @@
 [alias]
 phase1-test = "test --locked --workspace --all-targets --all-features"
 phase2-test = "test --locked --workspace --all-targets --all-features"
+phase3-test = "test --locked --workspace --all-targets --all-features"
 conformance-validate = "run --locked -p okpcb-conformance -- validate --fixtures fixtures/v1"
 conformance-self-test = "run --locked -p okpcb-conformance -- self-test --fixtures fixtures/v1"
+phase3-conformance-validate = "run --locked -p okpcb-conformance --bin okpcb-phase3-conformance -- validate --fixtures fixtures/phase3"
+phase3-conformance-run = "run --locked -p okpcb-conformance --bin okpcb-phase3-conformance -- run --target phase3 --fixtures fixtures/phase3 --require erc --require wiring_svg"

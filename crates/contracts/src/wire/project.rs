@@ -1,14 +1,15 @@
 //! Project snapshot wire types (mirrors `project-snapshot.schema.json` and the
-//! `circuit`/`board`/`fab`/`layers` document schemas).
+//! `circuit`/`board`/`fab` document schemas).
 //!
-//! Phase 2 only ever produces the empty snapshot shape. Collection members that
-//! later phases will populate are therefore represented as opaque
-//! [`serde_json::Value`] so that the empty representation (`[]`, `null`, frozen
-//! scalars) round-trips byte-for-byte without committing to a data model that
-//! does not exist yet.
+//! The logical circuit and fab part collections are typed as of Phase 3; board
+//! geometry (placements, copper) remains opaque [`serde_json::Value`] until the
+//! later phases that populate it.
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+use crate::wire::circuit::{CircuitPart, Net, NetClass};
+use crate::wire::common::PinRef;
 
 /// Frozen coordinate-system constants (see `project-snapshot.schema.json`).
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -36,10 +37,10 @@ impl Default for CoordinateSystem {
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct Circuit {
-    pub parts: Vec<Value>,
-    pub nets: Vec<Value>,
-    pub no_connects: Vec<Value>,
-    pub net_classes: Vec<Value>,
+    pub parts: Vec<CircuitPart>,
+    pub nets: Vec<Net>,
+    pub no_connects: Vec<PinRef>,
+    pub net_classes: Vec<NetClass>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -79,9 +80,18 @@ pub struct Board {
     pub rules: Option<Value>,
 }
 
+/// A fabrication/assembly row for one part (`fab.schema.json#/$defs/FabPart`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FabPart {
+    pub part_id: String,
+    pub lcsc_part: Option<String>,
+    pub dnp: bool,
+    pub rotation_offset_mdeg: i64,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Fab {
-    pub parts: Vec<Value>,
+    pub parts: Vec<FabPart>,
     pub profile: String,
 }
 

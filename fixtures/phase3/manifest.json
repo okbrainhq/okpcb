@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "id": "open-pin",
+      "kind": "erc",
+      "path": "erc/open-pin.case.json"
+    },
+    {
+      "id": "single-pin-net",
+      "kind": "erc",
+      "path": "erc/single-pin-net.case.json"
+    },
+    {
+      "id": "shorted-output",
+      "kind": "erc",
+      "path": "erc/shorted-output.case.json"
+    },
+    {
+      "id": "duplicate-reference",
+      "kind": "erc",
+      "path": "erc/duplicate-reference.case.json"
+    },
+    {
+      "id": "missing-pin-pad-map",
+      "kind": "erc",
+      "path": "erc/missing-pin-pad-map.case.json"
+    },
+    {
+      "id": "power-input-undriven",
+      "kind": "erc",
+      "path": "erc/power-input-undriven.case.json"
+    },
+    {
+      "id": "power-output-conflict",
+      "kind": "erc",
+      "path": "erc/power-output-conflict.case.json"
+    },
+    {
+      "id": "no-connect-ok",
+      "kind": "erc",
+      "path": "erc/no-connect-ok.case.json"
+    },
+    {
+      "id": "multi-unit",
+      "kind": "wiring_svg",
+      "path": "wiring/multi-unit.case.json"
+    }
+  ],
+  "fixture_version": 1
+}

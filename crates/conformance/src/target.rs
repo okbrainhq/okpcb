@@ -194,10 +194,11 @@ fn point_json(p: Point) -> Value {
 pub struct CoreTarget;
 
 impl CoreTarget {
-    pub const SUPPORTED: [Capability; 3] = [
+    pub const SUPPORTED: [Capability; 4] = [
         Capability::NormalizeAngle,
         Capability::TransformGeometry,
         Capability::ResolveLayers,
+        Capability::ResolveBinding,
     ];
 
     fn normalize_angle(input: &Value) -> ExecuteResult {
@@ -341,6 +342,73 @@ impl CoreTarget {
 
         Ok(Value::Object(out))
     }
+
+    fn resolve_binding(input: &Value) -> ExecuteResult {
+        use okpcb_contracts::wire::{CircuitPart, Footprint, Net, PartType};
+
+        let map = input
+            .as_object()
+            .ok_or_else(|| TargetError::new("schema", "SCHEMA_INVALID", None))?;
+        let part_type: PartType = map
+            .get("part_type")
+            .ok_or_else(|| TargetError::new("schema", "SCHEMA_INVALID", Some("/part_type".into())))
+            .and_then(|v| {
+                serde_json::from_value(v.clone()).map_err(|_| {
+                    TargetError::new("schema", "SCHEMA_INVALID", Some("/part_type".into()))
+                })
+            })?;
+        let footprint: Footprint = map
+            .get("footprint")
+            .ok_or_else(|| TargetError::new("schema", "SCHEMA_INVALID", Some("/footprint".into())))
+            .and_then(|v| {
+                serde_json::from_value(v.clone()).map_err(|_| {
+                    TargetError::new("schema", "SCHEMA_INVALID", Some("/footprint".into()))
+                })
+            })?;
+        let circuit_part: CircuitPart = map
+            .get("circuit_part")
+            .ok_or_else(|| {
+                TargetError::new("schema", "SCHEMA_INVALID", Some("/circuit_part".into()))
+            })
+            .and_then(|v| {
+                serde_json::from_value(v.clone()).map_err(|_| {
+                    TargetError::new("schema", "SCHEMA_INVALID", Some("/circuit_part".into()))
+                })
+            })?;
+        let net: Net = map
+            .get("net")
+            .ok_or_else(|| TargetError::new("schema", "SCHEMA_INVALID", Some("/net".into())))
+            .and_then(|v| {
+                serde_json::from_value(v.clone())
+                    .map_err(|_| TargetError::new("schema", "SCHEMA_INVALID", Some("/net".into())))
+            })?;
+
+        match okpcb_core::assets::binding::resolve_binding(
+            &part_type,
+            &footprint,
+            &circuit_part,
+            &net,
+        ) {
+            Ok(resolved) => {
+                let endpoints: Vec<Value> = resolved
+                    .endpoints
+                    .iter()
+                    .map(|e| {
+                        serde_json::json!({
+                            "pin_number": e.pin_number,
+                            "pad_numbers": e.pad_numbers,
+                            "net_id": e.net_id,
+                        })
+                    })
+                    .collect();
+                Ok(serde_json::json!({
+                    "endpoints": endpoints,
+                    "mechanical_pads": resolved.mechanical_pads,
+                }))
+            }
+            Err(e) => Err(TargetError::new("semantic", e.code(), Some(e.path()))),
+        }
+    }
 }
 
 impl ConformanceTarget for CoreTarget {
@@ -357,6 +425,7 @@ impl ConformanceTarget for CoreTarget {
             Capability::NormalizeAngle => Self::normalize_angle(input),
             Capability::TransformGeometry => Self::transform_geometry(input),
             Capability::ResolveLayers => Self::resolve_layers(input),
+            Capability::ResolveBinding => Self::resolve_binding(input),
             other => Err(TargetError::new(
                 "semantic",
                 "CAPABILITY_UNSUPPORTED",

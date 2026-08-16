@@ -3,6 +3,7 @@
 pub mod case;
 pub mod compare;
 pub mod discover;
+pub mod phase3;
 pub mod report;
 pub mod runner;
 pub mod target;

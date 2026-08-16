@@ -1,0 +1,491 @@
+{
+  "case_version": 1,
+  "description": "multi-unit",
+  "expected_svg": "wiring/multi-unit.expected.svg",
+  "footprints": [
+    {
+      "courtyard": null,
+      "digest": "sha256:210a487cdf8d81a79c92c75b63effd9eb36793d9a7bd868fdf9bce244f8e1d9b",
+      "graphics": [],
+      "id": "fp_two_pad",
+      "name": "Two pad",
+      "origin": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "pads": [
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "1",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        },
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "2",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "courtyard": null,
+      "digest": "sha256:1aec20259b6f49e5f7eec4aef58fb8edc665f5ad2111700e6d7095e2763d564b",
+      "graphics": [],
+      "id": "fp_three_pad",
+      "name": "Three pad",
+      "origin": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "pads": [
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "1",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        },
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "2",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        },
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "3",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "id": "multi-unit",
+  "kind": "wiring_svg",
+  "part_types": [
+    {
+      "digest": "sha256:7252dc2cb6aa2a1e840af27005a8357dcb79a532fad744477249d76f21183113",
+      "id": "pt_multi",
+      "manufacturer": null,
+      "name": "pt_multi",
+      "package_variants": [
+        {
+          "footprint": {
+            "digest": "sha256:1aec20259b6f49e5f7eec4aef58fb8edc665f5ad2111700e6d7095e2763d564b",
+            "id": "fp_three_pad",
+            "version": 1
+          },
+          "id": "pkg",
+          "name": null,
+          "pin_pad_map": [
+            {
+              "pad_numbers": [
+                "1"
+              ],
+              "pin_number": "1"
+            },
+            {
+              "pad_numbers": [
+                "2"
+              ],
+              "pin_number": "2"
+            },
+            {
+              "pad_numbers": [
+                "3"
+              ],
+              "pin_number": "3"
+            },
+            {
+              "pad_numbers": [
+                "1"
+              ],
+              "pin_number": "4"
+            },
+            {
+              "pad_numbers": [
+                "2"
+              ],
+              "pin_number": "5"
+            },
+            {
+              "pad_numbers": [
+                "1"
+              ],
+              "pin_number": "6"
+            },
+            {
+              "pad_numbers": [
+                "2"
+              ],
+              "pin_number": "7"
+            },
+            {
+              "pad_numbers": [
+                "3"
+              ],
+              "pin_number": "8"
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "name": "INA+",
+          "number": "1",
+          "type": "input"
+        },
+        {
+          "name": "INA-",
+          "number": "2",
+          "type": "input"
+        },
+        {
+          "name": "OUTA",
+          "number": "3",
+          "type": "output"
+        },
+        {
+          "name": "V+",
+          "number": "4",
+          "type": "power_in"
+        },
+        {
+          "name": "V-",
+          "number": "5",
+          "type": "power_in"
+        },
+        {
+          "name": "INB+",
+          "number": "6",
+          "type": "input"
+        },
+        {
+          "name": "INB-",
+          "number": "7",
+          "type": "input"
+        },
+        {
+          "name": "OUTB",
+          "number": "8",
+          "type": "output"
+        }
+      ],
+      "symbol_units": [
+        {
+          "id": "A",
+          "name": "OpAmp A&B <test>",
+          "pin_numbers": [
+            "1",
+            "2",
+            "3"
+          ]
+        },
+        {
+          "id": "B",
+          "name": "OpAmp B",
+          "pin_numbers": [
+            "6",
+            "7",
+            "8"
+          ]
+        },
+        {
+          "id": "POWER",
+          "name": "Power",
+          "pin_numbers": [
+            "4",
+            "5"
+          ]
+        }
+      ],
+      "version": 1
+    },
+    {
+      "digest": "sha256:5a460600ddad64cada634426464ba3c68fca0c6996e84726eef5fde3287d98ad",
+      "id": "pt_passive_multi",
+      "manufacturer": null,
+      "name": "pt_passive_multi",
+      "package_variants": [
+        {
+          "footprint": {
+            "digest": "sha256:210a487cdf8d81a79c92c75b63effd9eb36793d9a7bd868fdf9bce244f8e1d9b",
+            "id": "fp_two_pad",
+            "version": 1
+          },
+          "id": "pkg",
+          "name": null,
+          "pin_pad_map": [
+            {
+              "pad_numbers": [
+                "1"
+              ],
+              "pin_number": "1"
+            },
+            {
+              "pad_numbers": [
+                "2"
+              ],
+              "pin_number": "2+"
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "name": "A&B <test>",
+          "number": "1",
+          "type": "passive"
+        },
+        {
+          "name": "2+",
+          "number": "2+",
+          "type": "passive"
+        }
+      ],
+      "symbol_units": [
+        {
+          "id": "u",
+          "name": null,
+          "pin_numbers": [
+            "1",
+            "2+"
+          ]
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "project": {
+    "board": {
+      "copper": {
+        "regions": [],
+        "traces": [],
+        "vias": [],
+        "zone_intents": []
+      },
+      "outline": {
+        "contours": []
+      },
+      "placements": [],
+      "rules": null,
+      "stackup": {
+        "board_thickness_um": 1600,
+        "layers": []
+      }
+    },
+    "circuit": {
+      "net_classes": [],
+      "nets": [
+        {
+          "id": "net_a",
+          "name": "NET_A",
+          "net_class_id": "nc",
+          "pins": [
+            {
+              "part_id": "u1",
+              "pin_number": "3"
+            },
+            {
+              "part_id": "r1",
+              "pin_number": "1"
+            }
+          ]
+        },
+        {
+          "id": "net_b",
+          "name": "NET_B",
+          "net_class_id": "nc",
+          "pins": [
+            {
+              "part_id": "u1",
+              "pin_number": "8"
+            },
+            {
+              "part_id": "r1",
+              "pin_number": "2+"
+            }
+          ]
+        }
+      ],
+      "no_connects": [
+        {
+          "part_id": "u1",
+          "pin_number": "4"
+        }
+      ],
+      "parts": [
+        {
+          "id": "u1",
+          "package_variant_id": "pkg",
+          "part_type": {
+            "digest": "sha256:7252dc2cb6aa2a1e840af27005a8357dcb79a532fad744477249d76f21183113",
+            "id": "pt_multi",
+            "version": 1
+          },
+          "reference": "U1",
+          "value": "v"
+        },
+        {
+          "id": "r1",
+          "package_variant_id": "pkg",
+          "part_type": {
+            "digest": "sha256:5a460600ddad64cada634426464ba3c68fca0c6996e84726eef5fde3287d98ad",
+            "id": "pt_passive_multi",
+            "version": 1
+          },
+          "reference": "R1",
+          "value": "v"
+        }
+      ]
+    },
+    "coordinate_system": {
+      "angle_unit": "mdeg",
+      "bottom_transform": "mirror_local_x_then_rotate",
+      "linear_unit": "um",
+      "positive_rotation": "counter_clockwise_front_view",
+      "x_axis": "right",
+      "y_axis": "up"
+    },
+    "fab": {
+      "parts": [],
+      "profile": "jlcpcb"
+    },
+    "id": "proj_wiring",
+    "name": "proj_wiring",
+    "revision": 1,
+    "schema_version": 2
+  }
+}

@@ -57,6 +57,9 @@ pub enum ContractError {
     #[error("canonical JSON serialization failed: {0}")]
     Canonical(String),
 
+    #[error("invalid asset digest: {reason}")]
+    InvalidAssetDigest { reason: String },
+
     #[error("invalid schema catalog: {message}")]
     InvalidCatalog { message: String },
 }

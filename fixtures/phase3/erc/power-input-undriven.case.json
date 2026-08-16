@@ -1,0 +1,300 @@
+{
+  "case_version": 1,
+  "description": "power-input-undriven",
+  "expect": {
+    "erc": {
+      "errors": [
+        {
+          "code": "ERC_POWER_INPUT_UNDRIVEN",
+          "id": "diag_e6cb5c7a7832da1afbce944d7c2c3cea12af2fb33b8b235ab3302841bcc03482",
+          "location": null,
+          "measurements": [
+            {
+              "name": "power_input_count",
+              "unit": "count",
+              "value": 1
+            },
+            {
+              "name": "power_output_count",
+              "unit": "count",
+              "value": 0
+            }
+          ],
+          "message": "net `N1` has a power input but no power output",
+          "objects": [
+            "n1",
+            "r1:pin:b64_MQ",
+            "u1:pin:b64_MQ"
+          ]
+        }
+      ],
+      "status": "fail",
+      "warnings": []
+    }
+  },
+  "footprints": [
+    {
+      "courtyard": null,
+      "digest": "sha256:210a487cdf8d81a79c92c75b63effd9eb36793d9a7bd868fdf9bce244f8e1d9b",
+      "graphics": [],
+      "id": "fp_two_pad",
+      "name": "Two pad",
+      "origin": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "pads": [
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "1",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        },
+        {
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "copper": {
+            "layer": "*.Cu",
+            "mode": "surface"
+          },
+          "drill": null,
+          "kind": "smd",
+          "layer_shape_overrides": [],
+          "mask_expansion_um": 0,
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "number": "2",
+          "paste_expansion_um": 0,
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "h_um": 800,
+              "w_um": 1200
+            }
+          },
+          "thermal": null,
+          "zone_connect": "inherit"
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "id": "power-input-undriven",
+  "kind": "erc",
+  "part_types": [
+    {
+      "digest": "sha256:d4d04b2689dc2b0fbcda97289ad61a33788e5701f8cc534fd464c3aa4c3f66bb",
+      "id": "pt_pw_in_1",
+      "manufacturer": null,
+      "name": "pt_pw_in_1",
+      "package_variants": [
+        {
+          "footprint": {
+            "digest": "sha256:210a487cdf8d81a79c92c75b63effd9eb36793d9a7bd868fdf9bce244f8e1d9b",
+            "id": "fp_two_pad",
+            "version": 1
+          },
+          "id": "pkg",
+          "name": null,
+          "pin_pad_map": [
+            {
+              "pad_numbers": [
+                "1"
+              ],
+              "pin_number": "1"
+            },
+            {
+              "pad_numbers": [
+                "2"
+              ],
+              "pin_number": "2"
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "name": "1",
+          "number": "1",
+          "type": "power_in"
+        },
+        {
+          "name": "2",
+          "number": "2",
+          "type": "passive"
+        }
+      ],
+      "symbol_units": [
+        {
+          "id": "u",
+          "name": null,
+          "pin_numbers": [
+            "1",
+            "2"
+          ]
+        }
+      ],
+      "version": 1
+    },
+    {
+      "digest": "sha256:6c89ef276945d24c2766864a00a9196dc9b09d2401b6d83451353cfc9d03ffef",
+      "id": "pt_one_pin",
+      "manufacturer": null,
+      "name": "pt_one_pin",
+      "package_variants": [
+        {
+          "footprint": {
+            "digest": "sha256:210a487cdf8d81a79c92c75b63effd9eb36793d9a7bd868fdf9bce244f8e1d9b",
+            "id": "fp_two_pad",
+            "version": 1
+          },
+          "id": "pkg",
+          "name": null,
+          "pin_pad_map": [
+            {
+              "pad_numbers": [
+                "1"
+              ],
+              "pin_number": "1"
+            }
+          ]
+        }
+      ],
+      "pins": [
+        {
+          "name": "1",
+          "number": "1",
+          "type": "passive"
+        }
+      ],
+      "symbol_units": [
+        {
+          "id": "u",
+          "name": null,
+          "pin_numbers": [
+            "1"
+          ]
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "project": {
+    "board": {
+      "copper": {
+        "regions": [],
+        "traces": [],
+        "vias": [],
+        "zone_intents": []
+      },
+      "outline": {
+        "contours": []
+      },
+      "placements": [],
+      "rules": null,
+      "stackup": {
+        "board_thickness_um": 1600,
+        "layers": []
+      }
+    },
+    "circuit": {
+      "net_classes": [],
+      "nets": [
+        {
+          "id": "n1",
+          "name": "N1",
+          "net_class_id": "nc",
+          "pins": [
+            {
+              "part_id": "u1",
+              "pin_number": "1"
+            },
+            {
+              "part_id": "r1",
+              "pin_number": "1"
+            }
+          ]
+        }
+      ],
+      "no_connects": [
+        {
+          "part_id": "u1",
+          "pin_number": "2"
+        }
+      ],
+      "parts": [
+        {
+          "id": "u1",
+          "package_variant_id": "pkg",
+          "part_type": {
+            "digest": "sha256:d4d04b2689dc2b0fbcda97289ad61a33788e5701f8cc534fd464c3aa4c3f66bb",
+            "id": "pt_pw_in_1",
+            "version": 1
+          },
+          "reference": "U1",
+          "value": "v"
+        },
+        {
+          "id": "r1",
+          "package_variant_id": "pkg",
+          "part_type": {
+            "digest": "sha256:6c89ef276945d24c2766864a00a9196dc9b09d2401b6d83451353cfc9d03ffef",
+            "id": "pt_one_pin",
+            "version": 1
+          },
+          "reference": "R1",
+          "value": "v"
+        }
+      ]
+    },
+    "coordinate_system": {
+      "angle_unit": "mdeg",
+      "bottom_transform": "mirror_local_x_then_rotate",
+      "linear_unit": "um",
+      "positive_rotation": "counter_clockwise_front_view",
+      "x_axis": "right",
+      "y_axis": "up"
+    },
+    "fab": {
+      "parts": [],
+      "profile": "jlcpcb"
+    },
+    "id": "proj_erc",
+    "name": "proj_erc",
+    "revision": 1,
+    "schema_version": 2
+  }
+}

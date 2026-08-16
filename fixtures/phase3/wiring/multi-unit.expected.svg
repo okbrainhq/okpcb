@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 658" width="640" height="658" role="img" aria-labelledby="wiring-title wiring-desc" data-project-id="proj_wiring" data-revision="1">
+  <title id="wiring-title">Wiring projection</title>
+  <desc id="wiring-desc">Wiring projection for project proj_wiring at revision 1</desc>
+  <style>.part { stroke:#000; stroke-width:1; fill:none; }
+.unit-body { stroke:#000; stroke-width:1.5; fill:#ffffff; }
+.unit-header { stroke:#000; stroke-width:1; }
+.pin { stroke:#000; stroke-width:1; fill:#ffffff; }
+.net-rail { stroke:#555; stroke-width:2; fill:none; }
+.wire { stroke:#000; stroke-width:1.5; fill:none; }
+.junction { stroke:#000; fill:#000; }
+.nc-marker { stroke:#0055cc; stroke-width:1.5; fill:none; }
+.open-marker { stroke:#cc0000; stroke-width:1.5; fill:none; }
+.part-label { font:600 14px sans-serif; fill:#000; }
+.part-value { font:12px sans-serif; fill:#333; }
+.pin-label { font:10px sans-serif; fill:#000; }
+.net-label { font:11px sans-serif; fill:#555; }</style>
+  <g id="layer-background">
+    <rect width="640" height="658" fill="#ffffff"/>
+  </g>
+  <g id="layer-net-rails">
+    <line id="net--bmV0X2E" class="net-rail" x1="360" y1="205" x2="360" y2="371" data-net-id="net_a" data-net-name="NET_A"/>
+    <line id="net--bmV0X2I" class="net-rail" x1="388" y1="227" x2="388" y2="503" data-net-id="net_b" data-net-name="NET_B"/>
+  </g>
+  <g id="layer-wires">
+    <path id="wire--bmV0X2E--cjE--MQ" class="wire" d="M 312 211 H 360" data-net-id="net_a" data-part-id="r1" data-pin-number="1"/>
+    <circle class="junction" cx="360" cy="211" r="3" data-net-id="net_a"/>
+    <path id="wire--bmV0X2E--dTE--Mw" class="wire" d="M 312 365 H 360" data-net-id="net_a" data-part-id="u1" data-pin-number="3"/>
+    <circle class="junction" cx="360" cy="365" r="3" data-net-id="net_a"/>
+    <path id="wire--bmV0X2I--cjE--Mis" class="wire" d="M 312 233 H 388" data-net-id="net_b" data-part-id="r1" data-pin-number="2+"/>
+    <circle class="junction" cx="388" cy="233" r="3" data-net-id="net_b"/>
+    <path id="wire--bmV0X2I--dTE--OA" class="wire" d="M 312 497 H 388" data-net-id="net_b" data-part-id="u1" data-pin-number="8"/>
+    <circle class="junction" cx="388" cy="497" r="3" data-net-id="net_b"/>
+  </g>
+  <g id="layer-symbols">
+    <g id="part--cjE" class="part" data-part-id="r1" data-reference="R1" data-value="v">
+      <g id="unit--cjE--dQ" class="unit" data-unit-id="u">
+        <rect class="unit-body" x="32" y="160" width="280" height="92"/>
+        <line class="unit-header" x1="32" y1="192" x2="312" y2="192"/>
+        <circle id="pin--cjE--MQ" class="pin" cx="312" cy="211" r="3" data-pin-number="1" data-pin-type="passive"/>
+        <circle id="pin--cjE--Mis" class="pin" cx="312" cy="233" r="3" data-pin-number="2+" data-pin-type="passive"/>
+      </g>
+    </g>
+    <g id="part--dTE" class="part" data-part-id="u1" data-reference="U1" data-value="v">
+      <g id="unit--dTE--QQ" class="unit" data-unit-id="A">
+        <rect class="unit-body" x="32" y="270" width="280" height="114"/>
+        <line class="unit-header" x1="32" y1="302" x2="312" y2="302"/>
+        <circle id="pin--dTE--MQ" class="pin" cx="312" cy="321" r="3" data-pin-number="1" data-pin-type="input"/>
+        <circle id="pin--dTE--Mg" class="pin" cx="312" cy="343" r="3" data-pin-number="2" data-pin-type="input"/>
+        <circle id="pin--dTE--Mw" class="pin" cx="312" cy="365" r="3" data-pin-number="3" data-pin-type="output"/>
+      </g>
+      <g id="unit--dTE--Qg" class="unit" data-unit-id="B">
+        <rect class="unit-body" x="32" y="402" width="280" height="114"/>
+        <line class="unit-header" x1="32" y1="434" x2="312" y2="434"/>
+        <circle id="pin--dTE--Ng" class="pin" cx="312" cy="453" r="3" data-pin-number="6" data-pin-type="input"/>
+        <circle id="pin--dTE--Nw" class="pin" cx="312" cy="475" r="3" data-pin-number="7" data-pin-type="input"/>
+        <circle id="pin--dTE--OA" class="pin" cx="312" cy="497" r="3" data-pin-number="8" data-pin-type="output"/>
+      </g>
+      <g id="unit--dTE--UE9XRVI" class="unit" data-unit-id="POWER">
+        <rect class="unit-body" x="32" y="534" width="280" height="92"/>
+        <line class="unit-header" x1="32" y1="566" x2="312" y2="566"/>
+        <circle id="pin--dTE--NA" class="pin" cx="312" cy="585" r="3" data-pin-number="4" data-pin-type="power_in"/>
+        <circle id="pin--dTE--NQ" class="pin" cx="312" cy="607" r="3" data-pin-number="5" data-pin-type="power_in"/>
+      </g>
+    </g>
+  </g>
+  <g id="layer-markers">
+    <g id="nc--dTE--NA" class="nc-marker" data-part-id="u1" data-pin-number="4">
+      <line x1="316" y1="581" x2="324" y2="589"/>
+      <line x1="324" y1="581" x2="316" y2="589"/>
+    </g>
+    <g id="open--dTE--MQ" class="open-marker" data-part-id="u1" data-pin-number="1">
+      <line x1="312" y1="321" x2="320" y2="321"/>
+      <circle cx="324" cy="321" r="3"/>
+    </g>
+    <g id="open--dTE--Mg" class="open-marker" data-part-id="u1" data-pin-number="2">
+      <line x1="312" y1="343" x2="320" y2="343"/>
+      <circle cx="324" cy="343" r="3"/>
+    </g>
+    <g id="open--dTE--Ng" class="open-marker" data-part-id="u1" data-pin-number="6">
+      <line x1="312" y1="453" x2="320" y2="453"/>
+      <circle cx="324" cy="453" r="3"/>
+    </g>
+    <g id="open--dTE--Nw" class="open-marker" data-part-id="u1" data-pin-number="7">
+      <line x1="312" y1="475" x2="320" y2="475"/>
+      <circle cx="324" cy="475" r="3"/>
+    </g>
+    <g id="open--dTE--NQ" class="open-marker" data-part-id="u1" data-pin-number="5">
+      <line x1="312" y1="607" x2="320" y2="607"/>
+      <circle cx="324" cy="607" r="3"/>
+    </g>
+  </g>
+  <g id="layer-labels">
+    <text class="part-label" x="32" y="150">R1</text>
+    <text class="part-value" x="152" y="150">v</text>
+    <text class="pin-label" x="304" y="216" text-anchor="end">1 A&amp;B &lt;test&gt;</text>
+    <text class="pin-label" x="304" y="238" text-anchor="end">2+ 2+</text>
+    <text class="part-label" x="32" y="260">U1</text>
+    <text class="part-value" x="152" y="260">v</text>
+    <text class="pin-label" x="304" y="326" text-anchor="end">1 INA+</text>
+    <text class="pin-label" x="304" y="348" text-anchor="end">2 INA-</text>
+    <text class="pin-label" x="304" y="370" text-anchor="end">3 OUTA</text>
+    <text class="pin-label" x="304" y="458" text-anchor="end">6 INB+</text>
+    <text class="pin-label" x="304" y="480" text-anchor="end">7 INB-</text>
+    <text class="pin-label" x="304" y="502" text-anchor="end">8 OUTB</text>
+    <text class="pin-label" x="304" y="590" text-anchor="end">4 V+</text>
+    <text class="pin-label" x="304" y="612" text-anchor="end">5 V-</text>
+    <text class="net-label" x="360" y="199">NET_A</text>
+    <text class="net-label" x="388" y="221">NET_B</text>
+  </g>
+</svg>

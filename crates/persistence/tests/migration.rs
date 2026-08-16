@@ -21,7 +21,7 @@ fn fresh_migration_and_idempotent_second_run() {
         .conn()
         .query_row("SELECT COUNT(*) FROM schema_migrations", [], |r| r.get(0))
         .expect("count");
-    assert_eq!(count, 1);
+    assert_eq!(count, 2);
     drop(store);
     drop(dir);
 }

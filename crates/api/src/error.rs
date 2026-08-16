@@ -76,6 +76,30 @@ pub fn semantic_invalid(path: Option<String>, message: impl Into<String>) -> Res
     )
 }
 
+/// A `409 ASSET_VERSION_CONFLICT` response at `/version`.
+pub fn asset_version_conflict(message: impl Into<String>) -> Response {
+    error_response(
+        StatusCode::CONFLICT,
+        "ASSET_VERSION_CONFLICT",
+        message.into(),
+        Some("/version".to_string()),
+        None,
+        Vec::new(),
+    )
+}
+
+/// A `404 NOT_FOUND` response for an unknown asset or project.
+pub fn asset_not_found() -> Response {
+    error_response(
+        StatusCode::NOT_FOUND,
+        "NOT_FOUND",
+        "asset not found".to_string(),
+        None,
+        None,
+        Vec::new(),
+    )
+}
+
 /// Map a persistence error to its frozen HTTP status/code/path.
 pub fn from_persistence(err: PersistenceError) -> Response {
     match err {
@@ -107,9 +131,7 @@ pub fn from_persistence(err: PersistenceError) -> Response {
         PersistenceError::SemanticInvalid { path, message } => {
             semantic_invalid(Some(path), message)
         }
-        PersistenceError::AssetConflict { message } => {
-            internal(format!("asset conflict: {message}"))
-        }
+        PersistenceError::AssetConflict { message } => asset_version_conflict(message),
         PersistenceError::Internal(message) => internal(message),
     }
 }

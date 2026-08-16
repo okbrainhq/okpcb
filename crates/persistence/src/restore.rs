@@ -13,6 +13,7 @@ use okpcb_contracts::wire::{OperationEnvelope, ProjectSnapshot};
 use okpcb_core::reducer::reduce_batch;
 
 use crate::assert_valid;
+use crate::assets::load_catalog;
 use crate::error::PersistenceError;
 use crate::{canonical_bytes, sha256};
 
@@ -124,8 +125,12 @@ pub fn restore(
             ));
         }
 
-        let reduced = reduce_batch(&current, &envelope)
-            .map_err(|e| PersistenceError::Internal(e.to_string()))?;
+        let reduced = reduce_batch(
+            &current,
+            &envelope,
+            &load_catalog(conn, &current, &envelope)?,
+        )
+        .map_err(|e| PersistenceError::Internal(e.to_string()))?;
         if reduced.revision != rev as u64 {
             return Err(PersistenceError::Internal(
                 "reduced revision mismatch".to_string(),

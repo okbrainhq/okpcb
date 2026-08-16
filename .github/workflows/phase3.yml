@@ -1,0 +1,86 @@
+name: phase3
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  phase3:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (deny warnings)
+        run: >
+          cargo clippy --locked --workspace --all-targets --all-features
+          -- -D warnings
+
+      - name: Workspace tests
+        run: cargo test --locked --workspace --all-targets --all-features
+
+      - name: Doc tests
+        run: cargo test --locked --workspace --doc
+
+      - name: Conformance validate (v1)
+        run: >
+          cargo run --locked -p okpcb-conformance -- validate --fixtures fixtures/v1
+
+      - name: Conformance self-test (v1)
+        run: >
+          cargo run --locked -p okpcb-conformance -- self-test --fixtures fixtures/v1
+
+      - name: Conformance run (v1 core + binding)
+        run: >
+          cargo run --locked -p okpcb-conformance -- run --target core
+          --fixtures fixtures/v1
+          --require-capability normalize_angle
+          --require-capability transform_geometry
+          --require-capability resolve_layers
+          --require-capability resolve_binding
+
+      - name: Phase 3 conformance validate
+        run: >
+          cargo run --locked -p okpcb-conformance --bin okpcb-phase3-conformance
+          -- validate --fixtures fixtures/phase3
+
+      - name: Phase 3 conformance self-test
+        run: >
+          cargo run --locked -p okpcb-conformance --bin okpcb-phase3-conformance
+          -- self-test --fixtures fixtures/phase3
+
+      - name: Phase 3 conformance run
+        run: >
+          cargo run --locked -p okpcb-conformance --bin okpcb-phase3-conformance
+          -- run --target phase3 --fixtures fixtures/phase3
+          --require erc --require wiring_svg
+
+      - name: ERC mutation sentinels
+        run: >
+          cargo test --locked -p okpcb-conformance --test phase3_mutation_sentinels
+
+      - name: Replay determinism (second run)
+        run: >
+          cargo test --locked -p okpcb-persistence --test phase3_replay
+
+      - name: Frozen artifacts unchanged
+        run: git diff --exit-code -- spec/v1 fixtures/v1 golden

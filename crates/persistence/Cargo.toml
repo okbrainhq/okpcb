@@ -19,6 +19,7 @@ okpcb-core = { path = "../core" }
 
 [dev-dependencies]
 tempfile = { workspace = true }
+okpcb-projections = { path = "../projections" }
 
 [lints]
 workspace = true

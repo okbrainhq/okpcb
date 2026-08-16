@@ -10,8 +10,10 @@ description = "OKPCB conformance fixture harness and CLI"
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
+roxmltree = { workspace = true }
 okpcb-contracts = { path = "../contracts" }
 okpcb-core = { path = "../core" }
+okpcb-projections = { path = "../projections" }
 
 [lints]
 workspace = true

@@ -1,0 +1,78 @@
+{
+  "id": "fp_phase3_two_pad",
+  "version": 1,
+  "name": "Two pad",
+  "origin": {
+    "x_um": 0,
+    "y_um": 0
+  },
+  "pads": [
+    {
+      "number": "1",
+      "kind": "smd",
+      "at": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "rect",
+        "size": {
+          "w_um": 1200,
+          "h_um": 800
+        }
+      },
+      "copper": {
+        "mode": "surface",
+        "layer": "*.Cu"
+      },
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "mask_expansion_um": 0,
+      "paste_expansion_um": 0,
+      "layer_shape_overrides": [],
+      "drill": null,
+      "zone_connect": "inherit",
+      "thermal": null
+    },
+    {
+      "number": "2",
+      "kind": "smd",
+      "at": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "rect",
+        "size": {
+          "w_um": 1200,
+          "h_um": 800
+        }
+      },
+      "copper": {
+        "mode": "surface",
+        "layer": "*.Cu"
+      },
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "mask_expansion_um": 0,
+      "paste_expansion_um": 0,
+      "layer_shape_overrides": [],
+      "drill": null,
+      "zone_connect": "inherit",
+      "thermal": null
+    }
+  ],
+  "graphics": [],
+  "courtyard": null,
+  "digest": "sha256:1bcff96582e11678e343a860e45268db545d1a3df6188a724fcbded02904a139"
+}

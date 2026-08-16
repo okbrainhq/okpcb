@@ -14,6 +14,7 @@ use okpcb_contracts::wire::{
     DiagnosticDelta, ErrorBody, ErrorEnvelope, HistoryResponse, LeaseRequest, LeaseState,
     Operation, OperationEnvelope, OperationResult, ProjectSnapshot,
 };
+use okpcb_core::assets::catalog::AssetCatalog;
 use okpcb_core::empty_project;
 use okpcb_core::reducer::reduce_batch;
 use serde_json::Value;
@@ -70,7 +71,7 @@ fn commit_and_dry_run_results_validate() {
             name: "Renamed".to_string(),
         }],
     };
-    let reduced = reduce_batch(&base, &envelope).expect("reduce");
+    let reduced = reduce_batch(&base, &envelope, &AssetCatalog::new()).expect("reduce");
 
     let commit = OperationResult {
         project_id: "proj_conformance".to_string(),

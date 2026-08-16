@@ -6,9 +6,15 @@
 //! discriminator fails JSON Schema validation before deserialization, while a
 //! known-but-deferred discriminator reaches [`Operation::kind`] and is rejected
 //! as `SEMANTIC_INVALID` by the reducer.
+//!
+//! The eleven Phase 3 circuit/asset operations carry typed payloads; the
+//! still-deferred Phase 4+ operations carry opaque [`serde_json::Value`].
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
+
+use crate::wire::circuit::{CircuitPart, Net, NetClass};
+use crate::wire::common::{AssetRef, PinRef};
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -17,7 +23,7 @@ pub enum Operation {
         name: String,
     },
     AddPart {
-        part: Value,
+        part: CircuitPart,
     },
     UpdatePart {
         part_id: String,
@@ -29,27 +35,27 @@ pub enum Operation {
     },
     MigratePartAsset {
         part_id: String,
-        part_type: Value,
+        part_type: AssetRef,
         package_variant_id: String,
     },
     AddNet {
-        net: Value,
+        net: Net,
     },
     UpdateNet {
-        net: Value,
+        net: Net,
     },
     RemoveNet {
         net_id: String,
     },
     SetNoConnect {
-        pin: Value,
+        pin: PinRef,
         present: bool,
     },
     AddNetClass {
-        net_class: Value,
+        net_class: NetClass,
     },
     UpdateNetClass {
-        net_class: Value,
+        net_class: NetClass,
     },
     RemoveNetClass {
         net_class_id: String,
@@ -167,6 +173,36 @@ impl Operation {
             Operation::UpdateRegion { .. } => "update_region",
             Operation::RemoveRegion { .. } => "remove_region",
         }
+    }
+
+    /// True when this operation is part of the frozen deferred (Phase 4+) set
+    /// and is therefore still rejected by the Phase 3 reducer.
+    pub fn is_deferred(&self) -> bool {
+        matches!(
+            self,
+            Operation::SetOutline { .. }
+                | Operation::SetStackup { .. }
+                | Operation::SetRules { .. }
+                | Operation::PlacePart { .. }
+                | Operation::MovePart { .. }
+                | Operation::RotatePart { .. }
+                | Operation::FlipPart { .. }
+                | Operation::UnplacePart { .. }
+                | Operation::SetFabPart { .. }
+                | Operation::SetFabProfile { .. }
+                | Operation::AddTrace { .. }
+                | Operation::UpdateTrace { .. }
+                | Operation::RemoveTrace { .. }
+                | Operation::AddVia { .. }
+                | Operation::UpdateVia { .. }
+                | Operation::RemoveVia { .. }
+                | Operation::AddZoneIntent { .. }
+                | Operation::UpdateZoneIntent { .. }
+                | Operation::RemoveZoneIntent { .. }
+                | Operation::AddRegion { .. }
+                | Operation::UpdateRegion { .. }
+                | Operation::RemoveRegion { .. }
+        )
     }
 }
 

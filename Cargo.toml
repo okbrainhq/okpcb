@@ -4,6 +4,7 @@ members = [
     "crates/contracts",
     "crates/core",
     "crates/persistence",
+    "crates/projections",
     "crates/api",
     "crates/conformance",
 ]
@@ -30,6 +31,8 @@ http-body-util = "0.1"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 tempfile = "3"
+base64 = "0.22"
+roxmltree = "0.21"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

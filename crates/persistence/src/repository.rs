@@ -15,17 +15,20 @@ use serde_json::Value;
 
 use okpcb_contracts::validators::Validators;
 use okpcb_contracts::wire::{
-    DiagnosticDelta, HistoryResponse, LeaseState, OperationEnvelope, OperationResult,
-    ProjectSnapshot,
+    HistoryResponse, LeaseState, OperationEnvelope, OperationResult, ProjectSnapshot,
 };
+use okpcb_core::assets::catalog::{AssetCatalog, AssetKind};
+use okpcb_core::checks::erc::{erc_delta, evaluate_erc_full};
 use okpcb_core::empty_project;
 use okpcb_core::reduce_error::ReduceError;
 use okpcb_core::reducer::reduce_batch;
 
 use crate::assert_valid;
+use crate::assets::load_catalog;
 use crate::clock::{Clock, SystemClock};
 use crate::error::PersistenceError;
 use crate::migrations;
+use crate::project_assets::sync_project_asset_refs;
 use crate::restore::restore;
 use crate::sqlite::SqliteStore;
 use crate::{canonical_bytes, hex, sha256};
@@ -75,7 +78,15 @@ fn map_reduce_error(e: ReduceError) -> PersistenceError {
         },
         ReduceError::UnsupportedOperation { index, op_type } => PersistenceError::SemanticInvalid {
             path: format!("/operations/{index}/type"),
-            message: format!("operation `{op_type}` is not enabled in Phase 2"),
+            message: format!("operation `{op_type}` is not enabled in Phase 3"),
+        },
+        ReduceError::Semantic {
+            index,
+            path,
+            message,
+        } => PersistenceError::SemanticInvalid {
+            path: format!("/operations/{index}{path}"),
+            message,
         },
     }
 }
@@ -335,13 +346,21 @@ impl Repository {
         // 6. Restore the head snapshot.
         let base = restore(&tx, project_id, head, &self.validators)?;
 
-        // 7. Reduce.
-        let reduced = reduce_batch(&base, envelope).map_err(map_reduce_error)?;
+        // 7. Build the exact asset catalog and evaluate pre-state ERC.
+        let catalog = load_catalog(&tx, &base, envelope)?;
+        let pre_erc = evaluate_erc_full(&base, &catalog);
 
-        // 8. Validate candidate snapshot and result.
+        // 8. Reduce.
+        let reduced = reduce_batch(&base, envelope, &catalog).map_err(map_reduce_error)?;
+
+        // 9. Validate candidate snapshot and result.
         let candidate_value =
             serde_json::to_value(&reduced.snapshot).map_err(PersistenceError::internal)?;
         assert_valid(&self.validators.project_snapshot, &candidate_value)?;
+
+        // 10. Post-state ERC and diagnostic delta (by diagnostic id).
+        let post_erc = evaluate_erc_full(&reduced.snapshot, &catalog);
+        let delta = erc_delta(&pre_erc, &post_erc);
 
         let result = OperationResult {
             project_id: project_id.to_string(),
@@ -351,23 +370,27 @@ impl Repository {
             persisted: true,
             replayed: false,
             results: reduced.item_results.clone(),
-            diagnostic_delta: DiagnosticDelta::empty(),
+            diagnostic_delta: delta,
         };
         let result_value = serde_json::to_value(&result).map_err(PersistenceError::internal)?;
         assert_valid(&self.validators.operation_result, &result_value)?;
 
-        // 9. Strict-DRC gate. Phase 2 enables only `set_project_name`, which is
-        //    statically DRC-neutral, so the diagnostic delta is always empty and
-        //    either `strict_drc` value is admissible. No DRC engine is faked.
+        // 11. Strict-DRC gate. Phase 3 admits no DRC-producing state, so the DRC
+        //    section is always empty and either `strict_drc` value is admissible.
+        //    ERC errors never gate the commit.
 
-        // 10. Canonical bytes and hashes.
+        // 12. Synchronize the project asset-reference head index.
+        self.fault_check()?;
+        sync_project_asset_refs(&tx, project_id, &reduced.snapshot, &catalog)?;
+
+        // 13. Canonical bytes and hashes.
         let result_json = canonical_bytes(&result_value)?;
         let result_hash = sha256(&result_json);
         let snapshot_json = canonical_bytes(&candidate_value)?;
         let snapshot_hash = sha256(&snapshot_json);
         let committed_at = now;
 
-        // 11. Append the operation log row.
+        // 14. Append the operation log row.
         self.fault_check()?;
         tx.execute(
             "INSERT INTO ops_log
@@ -392,7 +415,7 @@ impl Repository {
         )
         .map_err(PersistenceError::internal)?;
 
-        // 12. Reserve the idempotency key.
+        // 15. Reserve the idempotency key.
         self.fault_check()?;
         tx.execute(
             "INSERT INTO idempotency_keys (project_id, op_id, request_sha256, created_at_ms)
@@ -406,7 +429,7 @@ impl Repository {
         )
         .map_err(PersistenceError::internal)?;
 
-        // 13. Periodic snapshot.
+        // 16. Periodic snapshot.
         if reduced.revision % self.snapshot_interval == 0 {
             self.fault_check()?;
             tx.execute(
@@ -424,7 +447,7 @@ impl Repository {
             .map_err(PersistenceError::internal)?;
         }
 
-        // 14. Compare-and-set head revision.
+        // 17. Compare-and-set head revision.
         self.fault_check()?;
         let updated = tx
             .execute(
@@ -502,7 +525,11 @@ impl Repository {
         }
 
         let base = restore(&tx, project_id, head, &self.validators)?;
-        let reduced = reduce_batch(&base, envelope).map_err(map_reduce_error)?;
+        let catalog = load_catalog(&tx, &base, envelope)?;
+        let pre_erc = evaluate_erc_full(&base, &catalog);
+        let reduced = reduce_batch(&base, envelope, &catalog).map_err(map_reduce_error)?;
+        let post_erc = evaluate_erc_full(&reduced.snapshot, &catalog);
+        let delta = erc_delta(&pre_erc, &post_erc);
 
         let candidate_value =
             serde_json::to_value(&reduced.snapshot).map_err(PersistenceError::internal)?;
@@ -516,7 +543,7 @@ impl Repository {
             persisted: false,
             replayed: false,
             results: reduced.item_results.clone(),
-            diagnostic_delta: DiagnosticDelta::empty(),
+            diagnostic_delta: delta,
         };
         let result_value = serde_json::to_value(&result).map_err(PersistenceError::internal)?;
         assert_valid(&self.validators.operation_result, &result_value)?;
@@ -725,7 +752,8 @@ impl Repository {
         Ok(())
     }
 
-    /// Internal immutable-asset insert (no HTTP endpoint in Phase 2).
+    /// Internal immutable-asset insert (no HTTP endpoint in Phase 2; the Phase 3
+    /// API calls this after schema + digest + semantic validation).
     pub fn put_asset(
         &self,
         kind: &str,
@@ -744,9 +772,13 @@ impl Repository {
         if let Value::Object(map) = &mut without_digest {
             map.remove("digest");
         }
-        let bytes = canonical_bytes(&without_digest)?;
-        let hash = sha256(&bytes);
-        let declared = format!("sha256:{}", hex(&hash));
+        let digest_bytes = canonical_bytes(&without_digest)?;
+        let declared = format!("sha256:{}", hex(&sha256(&digest_bytes)));
+
+        // The stored body is the complete canonical asset (including `digest`);
+        // its raw SHA-256 provides database-corruption detection.
+        let complete_bytes = canonical_bytes(asset)?;
+        let complete_hash = sha256(&complete_bytes);
 
         let guard = self.lock();
         let conn = guard.conn();
@@ -761,7 +793,7 @@ impl Repository {
             .map_err(PersistenceError::internal)?;
 
         match existing {
-            Some(prev) if prev.as_slice() == hash.as_slice() => Ok(()),
+            Some(prev) if prev.as_slice() == complete_hash.as_slice() => Ok(()),
             Some(_) => Err(PersistenceError::AssetConflict {
                 message: "asset (kind, id, version) reused with different content".to_string(),
             }),
@@ -777,8 +809,8 @@ impl Repository {
                         id,
                         version as i64,
                         declared,
-                        bytes,
-                        hash.as_slice(),
+                        complete_bytes,
+                        complete_hash.as_slice(),
                         now
                     ],
                 )
@@ -805,6 +837,142 @@ impl Repository {
         )
         .optional()
         .map_err(PersistenceError::internal)
+    }
+
+    /// Read an exact asset (complete canonical JSON, `digest` included) after
+    /// verifying stored-hash integrity.
+    pub fn get_asset_value(
+        &self,
+        kind: &str,
+        id: &str,
+        version: u32,
+    ) -> Result<Option<Value>, PersistenceError> {
+        let guard = self.lock();
+        let conn = guard.conn();
+        let row: Option<(Vec<u8>, Vec<u8>)> = conn
+            .query_row(
+                "SELECT asset_json, canonical_sha256 FROM assets
+                 WHERE asset_kind = ?1 AND asset_id = ?2 AND asset_version = ?3",
+                params![kind, id, version as i64],
+                |row| Ok((row.get(0)?, row.get(1)?)),
+            )
+            .optional()
+            .map_err(PersistenceError::internal)?;
+
+        let Some((asset_json, canonical_sha256)) = row else {
+            return Ok(None);
+        };
+        if sha256(&asset_json).as_slice() != canonical_sha256.as_slice() {
+            return Err(PersistenceError::Internal(
+                "asset canonical hash mismatch (corruption)".to_string(),
+            ));
+        }
+        let value: Value =
+            serde_json::from_slice(&asset_json).map_err(PersistenceError::internal)?;
+        Ok(Some(value))
+    }
+
+    /// Load the current head snapshot plus its exact asset catalog.
+    pub fn get_snapshot_and_catalog(
+        &self,
+        project_id: &str,
+    ) -> Result<Option<(ProjectSnapshot, AssetCatalog)>, PersistenceError> {
+        let mut guard = self.lock();
+        let conn = guard.conn_mut();
+        let tx = conn
+            .unchecked_transaction()
+            .map_err(PersistenceError::internal)?;
+
+        let head: Option<i64> = tx
+            .query_row(
+                "SELECT current_revision FROM projects WHERE project_id = ?1",
+                params![project_id],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(PersistenceError::internal)?;
+
+        let Some(head) = head else {
+            return Ok(None);
+        };
+
+        let snapshot = restore(&tx, project_id, head as u64, &self.validators)?;
+        let catalog = crate::assets::load_snapshot_catalog(&tx, &snapshot)?;
+        Ok(Some((snapshot, catalog)))
+    }
+
+    /// Load the exact footprints referenced by a part type into a catalog, for
+    /// semantic validation. Missing/digest-mismatched footprints are simply
+    /// absent; [`validate_part_type`] reports them.
+    pub fn load_footprint_catalog(
+        &self,
+        refs: &[okpcb_contracts::wire::AssetRef],
+    ) -> Result<AssetCatalog, PersistenceError> {
+        let mut catalog = AssetCatalog::new();
+        for r in refs {
+            if let Some(value) = self.get_asset_value("footprint", &r.id, r.version as u32)?
+                && value.get("digest").and_then(Value::as_str) == Some(r.digest.as_str())
+            {
+                catalog.insert(AssetKind::Footprint, &r.id, r.version, value);
+            }
+        }
+        Ok(catalog)
+    }
+
+    /// Store a part-type asset plus its immutable `package_footprint` dependency
+    /// rows. Identical retries are idempotent; conflicting content is rejected.
+    pub fn put_part_type(
+        &self,
+        part_type: &okpcb_contracts::wire::PartType,
+    ) -> Result<(), PersistenceError> {
+        let value = serde_json::to_value(part_type).map_err(PersistenceError::internal)?;
+        self.put_asset("part_type", &part_type.id, part_type.version as u32, &value)?;
+
+        let guard = self.lock();
+        let conn = guard.conn();
+        for variant in &part_type.package_variants {
+            conn.execute(
+                "INSERT OR IGNORE INTO asset_dependencies
+                 (asset_kind, asset_id, asset_version, asset_digest, relation_kind,
+                  relation_id, target_kind, target_id, target_version, target_digest)
+                 VALUES ('part_type', ?1, ?2, ?3, 'package_footprint', ?4,
+                         'footprint', ?5, ?6, ?7)",
+                params![
+                    part_type.id,
+                    part_type.version as i64,
+                    part_type.digest,
+                    variant.id,
+                    variant.footprint.id,
+                    variant.footprint.version as i64,
+                    variant.footprint.digest,
+                ],
+            )
+            .map_err(PersistenceError::internal)?;
+        }
+        Ok(())
+    }
+
+    /// Test-only: read the project asset-reference index rows.
+    #[doc(hidden)]
+    pub fn project_asset_ref_rows(
+        &self,
+        project_id: &str,
+    ) -> Result<Vec<(String, String, String)>, PersistenceError> {
+        let guard = self.lock();
+        let conn = guard.conn();
+        let mut stmt = conn
+            .prepare(
+                "SELECT part_id, role, asset_id FROM project_asset_refs
+                 WHERE project_id = ?1 ORDER BY part_id, role",
+            )
+            .map_err(PersistenceError::internal)?;
+        let rows = stmt
+            .query_map(params![project_id], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            })
+            .map_err(PersistenceError::internal)?;
+        rows.collect::<Result<Vec<_>, _>>()
+            .map_err(PersistenceError::internal)
     }
 
     /// Test-only: remove non-genesis snapshots so replay must start at revision 0.

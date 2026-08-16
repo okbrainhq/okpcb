@@ -1,4 +1,4 @@
-//! A precompiled bundle of validators for every frozen schema the Phase 2
+//! A precompiled bundle of validators for every frozen schema the Phase 3
 //! implementation reads or writes. Compile once at startup and share.
 
 use crate::catalog::Catalog;
@@ -15,6 +15,11 @@ pub struct Validators {
     pub lease_request: Validator,
     pub lease_state: Validator,
     pub error_envelope: Validator,
+    pub footprint: Validator,
+    pub part_type: Validator,
+    pub checks_envelope: Validator,
+    pub parts_response: Validator,
+    pub nets_response: Validator,
 }
 
 impl Validators {
@@ -52,6 +57,15 @@ impl Validators {
                 schema_ids::API_LIFECYCLE,
                 "ErrorEnvelope",
             )?,
+            footprint: Validator::for_def(catalog, schema_ids::FOOTPRINT, "Footprint")?,
+            part_type: Validator::for_def(catalog, schema_ids::PART_TYPE, "PartType")?,
+            checks_envelope: Validator::for_def(
+                catalog,
+                schema_ids::CHECKS_ENVELOPE,
+                "ChecksEnvelope",
+            )?,
+            parts_response: Validator::for_def(catalog, schema_ids::READ_MODELS, "PartsResponse")?,
+            nets_response: Validator::for_def(catalog, schema_ids::READ_MODELS, "NetsResponse")?,
         })
     }
 }

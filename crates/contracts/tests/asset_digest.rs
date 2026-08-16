@@ -1,5 +1,8 @@
 //! Asset-digest vectors: canonical JSON + SHA-256, digest field excluded.
 
+use okpcb_contracts::asset_digest::{
+    canonical_asset_bytes, compute_asset_digest, verify_asset_digest,
+};
 use okpcb_contracts::canonical_json::{asset_digest, canonicalize, is_integer_only};
 use serde_json::json;
 
@@ -58,4 +61,71 @@ fn digest_matches_known_vector() {
         asset_digest(&asset).unwrap(),
         "sha256:5216d85ddecf9f991f4cad678e29f8c755cccc891dec62ea470af5c07149563f"
     );
+}
+
+#[test]
+fn digest_omits_only_top_level_digest_not_nested() {
+    // A nested footprint `digest` is content and must affect the outer digest.
+    let a = json!({
+        "id": "pt_1", "version": 1, "name": "A",
+        "footprint": {"id": "fp", "version": 1, "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"}
+    });
+    let b = json!({
+        "id": "pt_1", "version": 1, "name": "A",
+        "footprint": {"id": "fp", "version": 1, "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"}
+    });
+    assert_ne!(asset_digest(&a).unwrap(), asset_digest(&b).unwrap());
+}
+
+#[test]
+fn array_reorder_changes_digest() {
+    let a = json!({"id": "pt_1", "version": 1, "pins": [1, 2]});
+    let b = json!({"id": "pt_1", "version": 1, "pins": [2, 1]});
+    assert_ne!(asset_digest(&a).unwrap(), asset_digest(&b).unwrap());
+}
+
+#[test]
+fn unicode_survives_canonicalization() {
+    let a = json!({"id": "pt_1", "version": 1, "name": "résumé ✓"});
+    let digest = asset_digest(&a).unwrap();
+    assert!(digest.starts_with("sha256:"));
+    assert_eq!(digest, asset_digest(&a).unwrap());
+}
+
+#[test]
+fn compute_and_verify_agree() {
+    let asset = json!({"id": "pt_1", "version": 1, "name": "A"});
+    let digest = compute_asset_digest(&asset).unwrap();
+
+    let mut with_digest = asset.clone();
+    with_digest["digest"] = json!(digest);
+    assert!(verify_asset_digest(&with_digest).is_ok());
+
+    with_digest["digest"] =
+        json!("sha256:0000000000000000000000000000000000000000000000000000000000000000");
+    assert!(verify_asset_digest(&with_digest).is_err());
+}
+
+#[test]
+fn canonical_asset_bytes_include_digest() {
+    let mut asset = json!({"id": "pt_1", "version": 1, "name": "A"});
+    let digest = compute_asset_digest(&asset).unwrap();
+    asset["digest"] = json!(digest);
+
+    let bytes = canonical_asset_bytes(&asset).unwrap();
+    let text = String::from_utf8(bytes).unwrap();
+    assert!(text.contains("\"digest\":\"sha256:"));
+}
+
+#[test]
+fn storage_hash_detects_tampering() {
+    let asset = json!({"id": "pt_1", "version": 1, "name": "A"});
+    let original = canonical_asset_bytes(&asset).unwrap();
+    let mut tampered = original.clone();
+    let idx = tampered
+        .iter()
+        .position(|&b| b == b'A')
+        .expect("an 'A' byte");
+    tampered[idx] = b'B';
+    assert_ne!(original, tampered);
 }

@@ -1,6 +1,6 @@
 //! `okpcb-api` — the OKPCB v1 project HTTP API.
 //!
-//! Builds the Axum router for the frozen Phase 2 endpoint matrix. Every
+//! Builds the Axum router for the frozen Phase 3 endpoint matrix. Every
 //! database call runs through `spawn_blocking`; no mutex is held across an
 //! `.await`. Every JSON response is canonical and every domain failure maps to
 //! the frozen status/code/path taxonomy.
@@ -17,7 +17,7 @@ use axum::routing::{get, post};
 
 use state::AppState;
 
-/// The full Phase 2 router, mounted under `/api/v1`.
+/// The full Phase 3 router, mounted under `/api/v1`.
 pub fn app(state: AppState) -> Router {
     Router::new()
         .route("/api/v1/projects", post(handlers::projects::create_project))
@@ -42,6 +42,32 @@ pub fn app(state: AppState) -> Router {
             post(handlers::leases::lease_acquire)
                 .get(handlers::leases::lease_get)
                 .delete(handlers::leases::lease_release),
+        )
+        .route(
+            "/api/v1/projects/{id}/parts",
+            get(handlers::circuit::get_parts),
+        )
+        .route(
+            "/api/v1/projects/{id}/nets",
+            get(handlers::circuit::get_nets),
+        )
+        .route(
+            "/api/v1/projects/{id}/checks",
+            get(handlers::checks::get_checks),
+        )
+        .route(
+            "/api/v1/projects/{id}/render/wiring.svg",
+            get(handlers::render::get_wiring),
+        )
+        .route("/api/v1/footprints", post(handlers::assets::post_footprint))
+        .route(
+            "/api/v1/footprints/{id}/versions/{version}",
+            get(handlers::assets::get_footprint),
+        )
+        .route("/api/v1/part-types", post(handlers::assets::post_part_type))
+        .route(
+            "/api/v1/part-types/{id}/versions/{version}",
+            get(handlers::assets::get_part_type),
         )
         .with_state(state)
 }

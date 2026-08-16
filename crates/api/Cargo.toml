@@ -21,6 +21,7 @@ tracing-subscriber = { workspace = true }
 okpcb-contracts = { path = "../contracts" }
 okpcb-core = { path = "../core" }
 okpcb-persistence = { path = "../persistence" }
+okpcb-projections = { path = "../projections" }
 
 [dev-dependencies]
 tower = { workspace = true }
