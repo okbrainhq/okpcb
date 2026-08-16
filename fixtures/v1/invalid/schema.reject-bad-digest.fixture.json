@@ -1,0 +1,28 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "schema.reject-bad-digest",
+  "description": "Malformed digest is rejected",
+  "capability": "schema_validation",
+  "required_by_build_item": 0,
+  "tags": [
+    "schema",
+    "reject"
+  ],
+  "input": {
+    "schema": "common.AssetRef",
+    "document": {
+      "id": "p",
+      "version": 1,
+      "digest": "SHA256:ABC"
+    }
+  },
+  "expect": {
+    "outcome": "error",
+    "error": {
+      "stage": "schema",
+      "code": "SCHEMA_INVALID",
+      "path": "/digest"
+    }
+  }
+}

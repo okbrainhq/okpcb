@@ -1,0 +1,124 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "pads.smd.expansions",
+  "description": "Mask +50 and paste -25 expansions",
+  "capability": "resolve_footprint",
+  "required_by_build_item": 4,
+  "tags": [
+    "pad",
+    "smd",
+    "expansion"
+  ],
+  "input": {
+    "footprint": {
+      "id": "fp_smd_exp",
+      "version": 1,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "smd_exp",
+      "origin": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "pads": [
+        {
+          "number": "1",
+          "kind": "smd",
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "w_um": 1000,
+              "h_um": 500
+            }
+          },
+          "copper": {
+            "mode": "surface",
+            "layer": "*.Cu"
+          },
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "mask_expansion_um": 50,
+          "paste_expansion_um": -25,
+          "layer_shape_overrides": [],
+          "drill": null,
+          "zone_connect": "inherit",
+          "thermal": null
+        }
+      ],
+      "graphics": [],
+      "courtyard": null
+    },
+    "placement": {
+      "part_id": "part_p",
+      "position": {
+        "x_um": 10000,
+        "y_um": 20000
+      },
+      "rotation_mdeg": 0,
+      "side": "F"
+    },
+    "stackup": {
+      "board_thickness_um": 1600,
+      "layers": [
+        {
+          "name": "F.Cu",
+          "kind": "copper",
+          "thickness_um": 35
+        },
+        {
+          "name": "B.Cu",
+          "kind": "copper",
+          "thickness_um": 35
+        }
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "pads": [
+        {
+          "number": "1",
+          "kind": "smd",
+          "copper_layers": [
+            "F.Cu"
+          ],
+          "mask_layers": [
+            "F.Mask"
+          ],
+          "paste_layers": [
+            "F.Paste"
+          ],
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "w_um": 1000,
+              "h_um": 500
+            }
+          },
+          "bounds": {
+            "min_x_um": 9500,
+            "min_y_um": 19750,
+            "max_x_um": 10500,
+            "max_y_um": 20250
+          },
+          "drill": null,
+          "plated": false,
+          "conductive": true
+        }
+      ],
+      "graphics": [],
+      "courtyard": null
+    },
+    "diagnostic_codes": []
+  }
+}

@@ -1,0 +1,135 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "pads.smd.all-shapes",
+  "description": "Five SMD pad shapes resolve to front copper/mask/paste",
+  "capability": "resolve_footprint",
+  "required_by_build_item": 4,
+  "tags": ["pad", "smd", "shape"],
+  "input": {
+    "footprint": {
+      "id": "fp_all_shapes",
+      "version": 1,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "All shapes",
+      "origin": { "x_um": 0, "y_um": 0 },
+      "pads": [
+        {
+          "number": "circle", "kind": "smd", "at": { "x_um": 0, "y_um": 0 }, "rotation_mdeg": 0,
+          "shape": { "kind": "circle", "diameter_um": 1000 },
+          "copper": { "mode": "surface", "layer": "*.Cu" },
+          "mask_layers": ["*.Mask"], "paste_layers": ["*.Paste"],
+          "mask_expansion_um": 0, "paste_expansion_um": 0, "layer_shape_overrides": [],
+          "drill": null, "zone_connect": "inherit", "thermal": null
+        },
+        {
+          "number": "rect", "kind": "smd", "at": { "x_um": 0, "y_um": 0 }, "rotation_mdeg": 0,
+          "shape": { "kind": "rect", "size": { "w_um": 1200, "h_um": 800 } },
+          "copper": { "mode": "surface", "layer": "*.Cu" },
+          "mask_layers": ["*.Mask"], "paste_layers": ["*.Paste"],
+          "mask_expansion_um": 0, "paste_expansion_um": 0, "layer_shape_overrides": [],
+          "drill": null, "zone_connect": "inherit", "thermal": null
+        },
+        {
+          "number": "roundrect", "kind": "smd", "at": { "x_um": 0, "y_um": 0 }, "rotation_mdeg": 0,
+          "shape": { "kind": "roundrect", "size": { "w_um": 1200, "h_um": 800 }, "radius_um": 200 },
+          "copper": { "mode": "surface", "layer": "*.Cu" },
+          "mask_layers": ["*.Mask"], "paste_layers": ["*.Paste"],
+          "mask_expansion_um": 0, "paste_expansion_um": 0, "layer_shape_overrides": [],
+          "drill": null, "zone_connect": "inherit", "thermal": null
+        },
+        {
+          "number": "oval", "kind": "smd", "at": { "x_um": 0, "y_um": 0 }, "rotation_mdeg": 0,
+          "shape": { "kind": "oval", "size": { "w_um": 1600, "h_um": 600 } },
+          "copper": { "mode": "surface", "layer": "*.Cu" },
+          "mask_layers": ["*.Mask"], "paste_layers": ["*.Paste"],
+          "mask_expansion_um": 0, "paste_expansion_um": 0, "layer_shape_overrides": [],
+          "drill": null, "zone_connect": "inherit", "thermal": null
+        },
+        {
+          "number": "poly", "kind": "smd", "at": { "x_um": 0, "y_um": 0 }, "rotation_mdeg": 0,
+          "shape": {
+            "kind": "polygon",
+            "rings": [
+              [
+                { "x_um": -500, "y_um": -400 },
+                { "x_um": 600, "y_um": -300 },
+                { "x_um": 300, "y_um": 500 },
+                { "x_um": -400, "y_um": 400 }
+              ]
+            ]
+          },
+          "copper": { "mode": "surface", "layer": "*.Cu" },
+          "mask_layers": ["*.Mask"], "paste_layers": ["*.Paste"],
+          "mask_expansion_um": 0, "paste_expansion_um": 0, "layer_shape_overrides": [],
+          "drill": null, "zone_connect": "inherit", "thermal": null
+        }
+      ],
+      "graphics": [],
+      "courtyard": null
+    },
+    "placement": { "part_id": "part_p", "position": { "x_um": 10000, "y_um": 20000 }, "rotation_mdeg": 0, "side": "F" },
+    "stackup": {
+      "board_thickness_um": 1600,
+      "layers": [
+        { "name": "F.Cu", "kind": "copper", "thickness_um": 35 },
+        { "name": "B.Cu", "kind": "copper", "thickness_um": 35 }
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "pads": [
+        {
+          "number": "circle", "kind": "smd",
+          "copper_layers": ["F.Cu"], "mask_layers": ["F.Mask"], "paste_layers": ["F.Paste"],
+          "shape": { "kind": "circle", "diameter_um": 1000 },
+          "bounds": { "min_x_um": 9500, "min_y_um": 19500, "max_x_um": 10500, "max_y_um": 20500 },
+          "drill": null, "plated": false, "conductive": true
+        },
+        {
+          "number": "rect", "kind": "smd",
+          "copper_layers": ["F.Cu"], "mask_layers": ["F.Mask"], "paste_layers": ["F.Paste"],
+          "shape": { "kind": "rect", "size": { "w_um": 1200, "h_um": 800 } },
+          "bounds": { "min_x_um": 9400, "min_y_um": 19600, "max_x_um": 10600, "max_y_um": 20400 },
+          "drill": null, "plated": false, "conductive": true
+        },
+        {
+          "number": "roundrect", "kind": "smd",
+          "copper_layers": ["F.Cu"], "mask_layers": ["F.Mask"], "paste_layers": ["F.Paste"],
+          "shape": { "kind": "roundrect", "size": { "w_um": 1200, "h_um": 800 }, "radius_um": 200 },
+          "bounds": { "min_x_um": 9400, "min_y_um": 19600, "max_x_um": 10600, "max_y_um": 20400 },
+          "drill": null, "plated": false, "conductive": true
+        },
+        {
+          "number": "oval", "kind": "smd",
+          "copper_layers": ["F.Cu"], "mask_layers": ["F.Mask"], "paste_layers": ["F.Paste"],
+          "shape": { "kind": "oval", "size": { "w_um": 1600, "h_um": 600 } },
+          "bounds": { "min_x_um": 9200, "min_y_um": 19700, "max_x_um": 10800, "max_y_um": 20300 },
+          "drill": null, "plated": false, "conductive": true
+        },
+        {
+          "number": "poly", "kind": "smd",
+          "copper_layers": ["F.Cu"], "mask_layers": ["F.Mask"], "paste_layers": ["F.Paste"],
+          "shape": {
+            "kind": "polygon",
+            "rings": [
+              [
+                { "x_um": -500, "y_um": -400 },
+                { "x_um": 600, "y_um": -300 },
+                { "x_um": 300, "y_um": 500 },
+                { "x_um": -400, "y_um": 400 }
+              ]
+            ]
+          },
+          "bounds": { "min_x_um": 9500, "min_y_um": 19600, "max_x_um": 10600, "max_y_um": 20500 },
+          "drill": null, "plated": false, "conductive": true
+        }
+      ],
+      "graphics": [],
+      "courtyard": null
+    },
+    "diagnostic_codes": []
+  }
+}

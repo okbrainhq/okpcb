@@ -1,0 +1,185 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "outline.rectangle-with-cutout",
+  "description": "Rectangle with an internal cutout",
+  "capability": "normalize_outline",
+  "required_by_build_item": 4,
+  "tags": [
+    "outline",
+    "cutout"
+  ],
+  "input": {
+    "outline": {
+      "contours": [
+        {
+          "id": "outer_1",
+          "kind": "outer",
+          "start": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "segments": [
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 10000,
+                "y_um": 0
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 10000,
+                "y_um": 10000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 0,
+                "y_um": 10000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 0,
+                "y_um": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "cut_1",
+          "kind": "cutout",
+          "start": {
+            "x_um": 4000,
+            "y_um": 4000
+          },
+          "segments": [
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 6000,
+                "y_um": 4000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 6000,
+                "y_um": 6000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 4000,
+                "y_um": 6000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 4000,
+                "y_um": 4000
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "contours": [
+        {
+          "id": "outer_1",
+          "kind": "outer",
+          "start": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "segments": [
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 10000,
+                "y_um": 0
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 10000,
+                "y_um": 10000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 0,
+                "y_um": 10000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 0,
+                "y_um": 0
+              }
+            }
+          ]
+        },
+        {
+          "id": "cut_1",
+          "kind": "cutout",
+          "start": {
+            "x_um": 4000,
+            "y_um": 4000
+          },
+          "segments": [
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 6000,
+                "y_um": 4000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 6000,
+                "y_um": 6000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 4000,
+                "y_um": 6000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 4000,
+                "y_um": 4000
+              }
+            }
+          ]
+        }
+      ],
+      "bbox": {
+        "min_x_um": 0,
+        "min_y_um": 0,
+        "max_x_um": 10000,
+        "max_y_um": 10000
+      },
+      "area_um2": 96000000
+    },
+    "diagnostic_codes": []
+  }
+}

@@ -1,0 +1,18 @@
+[package]
+name = "okpcb-contracts"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "OKPCB v1 contract artifacts: schema catalog, offline validation, canonical JSON, asset digests"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+jsonschema = { workspace = true }
+sha2 = { workspace = true }
+serde_yaml = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

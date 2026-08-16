@@ -1,0 +1,48 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "roundtrip.drills-and-slots",
+  "description": "Plated/non-plated drill and slot inventory",
+  "capability": "export_roundtrip",
+  "required_by_build_item": 8,
+  "tags": [
+    "roundtrip",
+    "drill"
+  ],
+  "input": {
+    "name": "drills-and-slots",
+    "authored": {
+      "drills": [
+        "pth-round",
+        "npth-round",
+        "pth-slot"
+      ]
+    },
+    "parsed": {
+      "inventory": [
+        {
+          "kind": "round",
+          "plated": true
+        },
+        {
+          "kind": "round",
+          "plated": false
+        },
+        {
+          "kind": "slot",
+          "plated": true
+        }
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "equivalent": true,
+      "notes": [
+        "plated/non-plated inventory, diameter, length, width, rotation recovered"
+      ]
+    },
+    "diagnostic_codes": []
+  }
+}

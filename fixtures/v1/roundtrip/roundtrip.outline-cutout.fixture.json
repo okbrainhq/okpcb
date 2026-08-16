@@ -1,0 +1,35 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "roundtrip.outline-cutout",
+  "description": "One closed profile and one registered cutout",
+  "capability": "export_roundtrip",
+  "required_by_build_item": 8,
+  "tags": [
+    "roundtrip",
+    "outline"
+  ],
+  "input": {
+    "name": "outline-cutout",
+    "authored": {
+      "contours": [
+        "outer",
+        "cutout"
+      ]
+    },
+    "parsed": {
+      "profile": "closed",
+      "cutouts": 1
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "equivalent": true,
+      "notes": [
+        "one closed profile and one cutout recovered"
+      ]
+    },
+    "diagnostic_codes": []
+  }
+}

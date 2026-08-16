@@ -1,0 +1,25 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "transform.round-half-away",
+  "description": "Round-half-away-from-zero at 60 degrees on unit coordinates",
+  "capability": "transform_geometry",
+  "required_by_build_item": 1,
+  "tags": ["transform", "rounding"],
+  "input": {
+    "position": { "x_um": 0, "y_um": 0 },
+    "rotation": 60000,
+    "side": "F",
+    "points": [{ "x_um": 1, "y_um": 0 }, { "x_um": -1, "y_um": 0 }]
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "points": [
+        { "x_um": 1, "y_um": 1 },
+        { "x_um": -1, "y_um": -1 }
+      ]
+    },
+    "diagnostic_codes": []
+  }
+}

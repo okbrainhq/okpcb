@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/common.schema.json",
+  "title": "OKPCB v1 common scalar and reference types",
+  "type": "object",
+  "$defs": {
+    "StableId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    },
+    "PinNumber": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$"
+    },
+    "PadNumber": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,31}$"
+    },
+    "Reference": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z][A-Za-z0-9._-]{0,63}$"
+    },
+    "Name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "Digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "AssetVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "Revision": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9007199254740991
+    },
+    "CoordinateUm": {
+      "type": "integer",
+      "minimum": -1000000000,
+      "maximum": 1000000000
+    },
+    "PositiveLengthUm": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "NonNegativeLengthUm": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "ExpansionUm": {
+      "type": "integer",
+      "minimum": -1000000000,
+      "maximum": 1000000000
+    },
+    "NormalizedAngleMdeg": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 359999
+    },
+    "SignedOffsetMdeg": {
+      "type": "integer",
+      "minimum": -180000,
+      "maximum": 179999
+    },
+    "RawAngleMdeg": {
+      "type": "integer",
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
+    "PointUm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x_um", "y_um"],
+      "properties": {
+        "x_um": { "$ref": "#/$defs/CoordinateUm" },
+        "y_um": { "$ref": "#/$defs/CoordinateUm" }
+      }
+    },
+    "SizeUm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["w_um", "h_um"],
+      "properties": {
+        "w_um": { "$ref": "#/$defs/PositiveLengthUm" },
+        "h_um": { "$ref": "#/$defs/PositiveLengthUm" }
+      }
+    },
+    "BoundsUm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_x_um", "min_y_um", "max_x_um", "max_y_um"],
+      "properties": {
+        "min_x_um": { "$ref": "#/$defs/CoordinateUm" },
+        "min_y_um": { "$ref": "#/$defs/CoordinateUm" },
+        "max_x_um": { "$ref": "#/$defs/CoordinateUm" },
+        "max_y_um": { "$ref": "#/$defs/CoordinateUm" }
+      }
+    },
+    "AssetRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "digest"],
+      "properties": {
+        "id": { "$ref": "#/$defs/StableId" },
+        "version": { "$ref": "#/$defs/AssetVersion" },
+        "digest": { "$ref": "#/$defs/Digest" }
+      }
+    },
+    "PinRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part_id", "pin_number"],
+      "properties": {
+        "part_id": { "$ref": "#/$defs/StableId" },
+        "pin_number": { "$ref": "#/$defs/PinNumber" }
+      }
+    },
+    "ObjectRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 192,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,191}$"
+    },
+    "DiagnosticId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$"
+    }
+  }
+}

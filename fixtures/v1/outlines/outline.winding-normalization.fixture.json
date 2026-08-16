@@ -1,0 +1,109 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "outline.winding-normalization",
+  "description": "CW outer is rewound to CCW",
+  "capability": "normalize_outline",
+  "required_by_build_item": 4,
+  "tags": [
+    "outline",
+    "winding"
+  ],
+  "input": {
+    "outline": {
+      "contours": [
+        {
+          "id": "outer_1",
+          "kind": "outer",
+          "start": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "segments": [
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 0,
+                "y_um": 1000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 1000,
+                "y_um": 1000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 1000,
+                "y_um": 0
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 0,
+                "y_um": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "contours": [
+        {
+          "id": "outer_1",
+          "kind": "outer",
+          "start": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "segments": [
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 0,
+                "y_um": 1000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 1000,
+                "y_um": 1000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 1000,
+                "y_um": 0
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 0,
+                "y_um": 0
+              }
+            }
+          ]
+        }
+      ],
+      "bbox": {
+        "min_x_um": 0,
+        "min_y_um": 0,
+        "max_x_um": 1000,
+        "max_y_um": 1000
+      },
+      "area_um2": 1000000
+    },
+    "diagnostic_codes": []
+  }
+}

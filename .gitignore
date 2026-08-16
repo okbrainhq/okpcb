@@ -1,1 +1,20 @@
+# Preserve the pre-existing `dist` ignore.
 dist
+
+# Rust build artifacts.
+/target
+
+# Local conformance reports (never golden inputs).
+conformance-report*.json
+*.report.json
+
+# Editor/OS files.
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# NOTE: Cargo.lock, specifications, fixtures, and expected output are all
+# intentionally committed — do not add them here.

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/rules.schema.json",
+  "title": "OKPCB v1 rule set",
+  "type": "object",
+  "$defs": {
+    "CopperRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_track_width_um", "min_clearance_um", "min_edge_clearance_um", "min_region_width_um"
+      ],
+      "properties": {
+        "min_track_width_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "min_clearance_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "min_edge_clearance_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "min_region_width_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        }
+      }
+    },
+    "ViaRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_diameter_um", "min_drill_um", "min_annular_ring_um"],
+      "properties": {
+        "min_diameter_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "min_drill_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "min_annular_ring_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        }
+      }
+    },
+    "DrillRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min_pth_drill_um", "min_npth_drill_um", "min_slot_width_um",
+        "min_hole_to_hole_um", "min_copper_to_hole_um", "min_hole_to_edge_um"
+      ],
+      "properties": {
+        "min_pth_drill_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "min_npth_drill_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "min_slot_width_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "min_hole_to_hole_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "min_copper_to_hole_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "min_hole_to_edge_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        }
+      }
+    },
+    "MaskRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_sliver_um", "min_expansion_um"],
+      "properties": {
+        "min_sliver_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "min_expansion_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ExpansionUm"
+        }
+      }
+    },
+    "SilkRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["min_width_um", "min_clearance_to_mask_um"],
+      "properties": {
+        "min_width_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "min_clearance_to_mask_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        }
+      }
+    },
+    "PlacementRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["courtyard_clearance_um", "component_to_edge_um"],
+      "properties": {
+        "courtyard_clearance_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "component_to_edge_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        }
+      }
+    },
+    "RuleSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["copper", "vias", "drills", "mask", "silk", "placement"],
+      "properties": {
+        "copper": { "$ref": "#/$defs/CopperRules" },
+        "vias": { "$ref": "#/$defs/ViaRules" },
+        "drills": { "$ref": "#/$defs/DrillRules" },
+        "mask": { "$ref": "#/$defs/MaskRules" },
+        "silk": { "$ref": "#/$defs/SilkRules" },
+        "placement": { "$ref": "#/$defs/PlacementRules" }
+      }
+    }
+  }
+}

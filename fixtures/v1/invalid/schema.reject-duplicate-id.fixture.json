@@ -1,0 +1,103 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "schema.reject-duplicate-id",
+  "description": "Duplicate copper IDs are rejected",
+  "capability": "schema_validation",
+  "required_by_build_item": 0,
+  "tags": [
+    "schema",
+    "reject"
+  ],
+  "input": {
+    "schema": "project-snapshot",
+    "document": {
+      "id": "proj",
+      "schema_version": 2,
+      "revision": 0,
+      "name": "Dup",
+      "coordinate_system": {
+        "linear_unit": "um",
+        "angle_unit": "mdeg",
+        "x_axis": "right",
+        "y_axis": "up",
+        "positive_rotation": "counter_clockwise_front_view",
+        "bottom_transform": "mirror_local_x_then_rotate"
+      },
+      "circuit": {
+        "parts": [],
+        "nets": [],
+        "no_connects": [],
+        "net_classes": []
+      },
+      "board": {
+        "outline": {
+          "contours": []
+        },
+        "stackup": {
+          "board_thickness_um": 1600,
+          "layers": []
+        },
+        "placements": [],
+        "copper": {
+          "traces": [
+            {
+              "id": "t1",
+              "net_id": "net_x",
+              "layer": "F.Cu",
+              "width_um": 200,
+              "start": {
+                "x_um": 0,
+                "y_um": 0
+              },
+              "path": [
+                {
+                  "kind": "line",
+                  "to": {
+                    "x_um": 100,
+                    "y_um": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "t1",
+              "net_id": "net_x",
+              "layer": "F.Cu",
+              "width_um": 200,
+              "start": {
+                "x_um": 0,
+                "y_um": 0
+              },
+              "path": [
+                {
+                  "kind": "line",
+                  "to": {
+                    "x_um": 100,
+                    "y_um": 0
+                  }
+                }
+              ]
+            }
+          ],
+          "vias": [],
+          "zone_intents": [],
+          "regions": []
+        },
+        "rules": null
+      },
+      "fab": {
+        "parts": [],
+        "profile": "jlcpcb"
+      }
+    }
+  },
+  "expect": {
+    "outcome": "error",
+    "error": {
+      "stage": "semantic",
+      "code": "SEMANTIC_INVALID",
+      "path": "/board/copper/traces/1/id"
+    }
+  }
+}

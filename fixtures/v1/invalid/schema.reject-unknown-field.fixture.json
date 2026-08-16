@@ -1,0 +1,33 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "schema.reject-unknown-field",
+  "description": "Unknown field is rejected",
+  "capability": "schema_validation",
+  "required_by_build_item": 0,
+  "tags": [
+    "schema",
+    "reject"
+  ],
+  "input": {
+    "schema": "board.Placement",
+    "document": {
+      "part_id": "p",
+      "position": {
+        "x_um": 0,
+        "y_um": 0,
+        "colour": "red"
+      },
+      "rotation_mdeg": 0,
+      "side": "F"
+    }
+  },
+  "expect": {
+    "outcome": "error",
+    "error": {
+      "stage": "schema",
+      "code": "SCHEMA_INVALID",
+      "path": "/position"
+    }
+  }
+}

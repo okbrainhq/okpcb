@@ -1,0 +1,33 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "roundtrip.region-connectivity",
+  "description": "Pads joined only by an authored region",
+  "capability": "export_roundtrip",
+  "required_by_build_item": 8,
+  "tags": [
+    "roundtrip",
+    "region"
+  ],
+  "input": {
+    "name": "region-connectivity",
+    "authored": {
+      "regions": 1,
+      "zone_intents": 0
+    },
+    "parsed": {
+      "components": 1,
+      "zone_metadata_present": false
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "equivalent": true,
+      "notes": [
+        "one conductive component; zone metadata alone is absent"
+      ]
+    },
+    "diagnostic_codes": []
+  }
+}

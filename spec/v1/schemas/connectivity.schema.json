@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/connectivity.schema.json",
+  "title": "OKPCB v1 connectivity response",
+  "type": "object",
+  "$defs": {
+    "ConductiveComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "objects", "pins", "pads"],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "objects": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ObjectRef" }
+        },
+        "pins": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PinRef" }
+        },
+        "pads": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ObjectRef" }
+        }
+      }
+    },
+    "ShortRecord": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["component_id", "net_ids", "objects", "locations"],
+      "properties": {
+        "component_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "net_ids": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" }
+        },
+        "objects": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ObjectRef" }
+        },
+        "locations": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" }
+        }
+      }
+    },
+    "ConnectivityResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id", "revision", "net_id", "complete", "components",
+        "remaining_endpoints", "shorts"
+      ],
+      "properties": {
+        "project_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "revision": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+        "net_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "complete": { "type": "boolean" },
+        "components": { "type": "array", "items": { "$ref": "#/$defs/ConductiveComponent" } },
+        "remaining_endpoints": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PinRef" }
+        },
+        "shorts": { "type": "array", "items": { "$ref": "#/$defs/ShortRecord" } }
+      }
+    }
+  }
+}

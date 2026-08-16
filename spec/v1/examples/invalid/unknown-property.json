@@ -1,0 +1,6 @@
+{
+  "part_id": "part_u1",
+  "position": { "x_um": 20000, "y_um": 30000, "colour": "red" },
+  "rotation_mdeg": 0,
+  "side": "F"
+}

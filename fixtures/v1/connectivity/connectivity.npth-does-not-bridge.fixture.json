@@ -1,0 +1,182 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "connectivity.npth-does-not-bridge",
+  "description": "An NPTH hole between copper does not bridge",
+  "capability": "connectivity",
+  "required_by_build_item": 5,
+  "tags": [
+    "connectivity",
+    "npth"
+  ],
+  "input": {
+    "net_id": "net_1",
+    "project": {
+      "id": "proj_conn",
+      "schema_version": 2,
+      "revision": 1,
+      "name": "Connectivity",
+      "coordinate_system": {
+        "linear_unit": "um",
+        "angle_unit": "mdeg",
+        "x_axis": "right",
+        "y_axis": "up",
+        "positive_rotation": "counter_clockwise_front_view",
+        "bottom_transform": "mirror_local_x_then_rotate"
+      },
+      "circuit": {
+        "parts": [
+          {
+            "id": "part_a",
+            "reference": "R1",
+            "value": "1k",
+            "part_type": {
+              "id": "pt_1",
+              "version": 1,
+              "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+            },
+            "package_variant_id": "v"
+          }
+        ],
+        "nets": [
+          {
+            "id": "net_1",
+            "name": "NET_1",
+            "net_class_id": "nc",
+            "pins": [
+              {
+                "part_id": "part_a",
+                "pin_number": "1"
+              }
+            ]
+          }
+        ],
+        "no_connects": [],
+        "net_classes": [
+          {
+            "id": "nc",
+            "track_width_um": 200,
+            "clearance_um": 200,
+            "via_diameter_um": 600,
+            "via_drill_um": 300,
+            "layer_preference": [
+              "F.Cu",
+              "B.Cu"
+            ]
+          }
+        ]
+      },
+      "board": {
+        "outline": {
+          "contours": []
+        },
+        "stackup": {
+          "board_thickness_um": 1600,
+          "layers": [
+            {
+              "name": "F.Cu",
+              "kind": "copper",
+              "thickness_um": 35
+            },
+            {
+              "name": "B.Cu",
+              "kind": "copper",
+              "thickness_um": 35
+            }
+          ]
+        },
+        "placements": [
+          {
+            "part_id": "part_a",
+            "position": {
+              "x_um": 0,
+              "y_um": 0
+            },
+            "rotation_mdeg": 0,
+            "side": "F"
+          }
+        ],
+        "copper": {
+          "traces": [
+            {
+              "id": "trace_1",
+              "net_id": "net_1",
+              "layer": "F.Cu",
+              "width_um": 200,
+              "start": {
+                "x_um": 1000,
+                "y_um": 0
+              },
+              "path": [
+                {
+                  "kind": "line",
+                  "to": {
+                    "x_um": 1900,
+                    "y_um": 0
+                  }
+                }
+              ]
+            },
+            {
+              "id": "trace_2",
+              "net_id": "net_1",
+              "layer": "F.Cu",
+              "width_um": 200,
+              "start": {
+                "x_um": 2100,
+                "y_um": 0
+              },
+              "path": [
+                {
+                  "kind": "line",
+                  "to": {
+                    "x_um": 3000,
+                    "y_um": 0
+                  }
+                }
+              ]
+            }
+          ],
+          "vias": [],
+          "zone_intents": [],
+          "regions": []
+        },
+        "rules": null
+      },
+      "fab": {
+        "parts": [],
+        "profile": "jlcpcb"
+      }
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "project_id": "proj_conn",
+      "revision": 1,
+      "net_id": "net_1",
+      "complete": false,
+      "components": [
+        {
+          "id": "cc_0001",
+          "objects": [
+            "trace_1"
+          ],
+          "pins": [],
+          "pads": []
+        },
+        {
+          "id": "cc_0002",
+          "objects": [
+            "trace_2"
+          ],
+          "pins": [],
+          "pads": []
+        }
+      ],
+      "remaining_endpoints": [],
+      "shorts": []
+    },
+    "diagnostic_codes": []
+  }
+}

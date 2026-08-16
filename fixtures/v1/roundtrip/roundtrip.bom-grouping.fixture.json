@@ -1,0 +1,53 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "roundtrip.bom-grouping",
+  "description": "BOM groups equal value/package/LCSC parts",
+  "capability": "export_roundtrip",
+  "required_by_build_item": 7,
+  "tags": [
+    "roundtrip",
+    "bom"
+  ],
+  "input": {
+    "name": "bom-grouping",
+    "authored": {
+      "parts": [
+        {
+          "ref": "R1"
+        },
+        {
+          "ref": "R2"
+        },
+        {
+          "ref": "R3",
+          "dnp": true
+        }
+      ]
+    },
+    "parsed": {
+      "groups": [
+        {
+          "quantity": 2,
+          "references": [
+            "R1",
+            "R2"
+          ]
+        }
+      ],
+      "dnp": [
+        "R3"
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "equivalent": true,
+      "notes": [
+        "one group of quantity 2 with R1,R2; R3 omitted and reported DNP"
+      ]
+    },
+    "diagnostic_codes": []
+  }
+}

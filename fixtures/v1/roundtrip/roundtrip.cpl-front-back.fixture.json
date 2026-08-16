@@ -1,0 +1,45 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "roundtrip.cpl-front-back",
+  "description": "CPL recovers front and back placements",
+  "capability": "export_roundtrip",
+  "required_by_build_item": 7,
+  "tags": [
+    "roundtrip",
+    "cpl"
+  ],
+  "input": {
+    "name": "cpl-front-back",
+    "authored": {
+      "placements": [
+        {
+          "side": "F"
+        },
+        {
+          "side": "B"
+        }
+      ]
+    },
+    "parsed": {
+      "placements": [
+        {
+          "side": "F"
+        },
+        {
+          "side": "B"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "equivalent": true,
+      "notes": [
+        "canonical part id, side, board position, and normalized rotation recovered"
+      ]
+    },
+    "diagnostic_codes": []
+  }
+}

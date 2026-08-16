@@ -1,0 +1,19 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "transform.angle-normalization",
+  "description": "Euclidean angle normalization vectors",
+  "capability": "normalize_angle",
+  "required_by_build_item": 1,
+  "tags": ["angle", "normalize"],
+  "input": {
+    "angles": [-1, 0, 359999, 360000, 720001]
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "angles": [359999, 0, 359999, 0, 1]
+    },
+    "diagnostic_codes": []
+  }
+}

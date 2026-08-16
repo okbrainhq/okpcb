@@ -1,0 +1,32 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "schema.reject-noncanonical-angle",
+  "description": "Non-canonical snapshot angle is rejected",
+  "capability": "schema_validation",
+  "required_by_build_item": 0,
+  "tags": [
+    "schema",
+    "reject"
+  ],
+  "input": {
+    "schema": "board.Placement",
+    "document": {
+      "part_id": "p",
+      "position": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "rotation_mdeg": 360000,
+      "side": "F"
+    }
+  },
+  "expect": {
+    "outcome": "error",
+    "error": {
+      "stage": "schema",
+      "code": "SCHEMA_INVALID",
+      "path": "/rotation_mdeg"
+    }
+  }
+}

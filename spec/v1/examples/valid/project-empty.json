@@ -1,0 +1,28 @@
+{
+  "id": "proj_empty",
+  "schema_version": 2,
+  "revision": 0,
+  "name": "Empty project",
+  "coordinate_system": {
+    "linear_unit": "um",
+    "angle_unit": "mdeg",
+    "x_axis": "right",
+    "y_axis": "up",
+    "positive_rotation": "counter_clockwise_front_view",
+    "bottom_transform": "mirror_local_x_then_rotate"
+  },
+  "circuit": {
+    "parts": [],
+    "nets": [],
+    "no_connects": [],
+    "net_classes": []
+  },
+  "board": {
+    "outline": { "contours": [] },
+    "stackup": { "board_thickness_um": 1600, "layers": [] },
+    "placements": [],
+    "copper": { "traces": [], "vias": [], "zone_intents": [], "regions": [] },
+    "rules": null
+  },
+  "fab": { "parts": [], "profile": "jlcpcb" }
+}

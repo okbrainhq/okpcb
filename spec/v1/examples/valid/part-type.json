@@ -1,0 +1,34 @@
+{
+  "id": "pt_mcp6002",
+  "version": 1,
+  "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "name": "MCP6002 dual op-amp",
+  "manufacturer": "Microchip",
+  "pins": [
+    { "number": "1", "name": "OUTA", "type": "output" },
+    { "number": "2", "name": "INA-", "type": "input" },
+    { "number": "3", "name": "INA+", "type": "input" },
+    { "number": "4", "name": "V-", "type": "power_in" }
+  ],
+  "symbol_units": [
+    { "id": "A", "name": null, "pin_numbers": ["1", "2", "3"] },
+    { "id": "POWER", "name": null, "pin_numbers": ["4"] }
+  ],
+  "package_variants": [
+    {
+      "id": "soic8_ep",
+      "name": "SOIC-8 EP",
+      "footprint": {
+        "id": "fp_soic8_ep",
+        "version": 1,
+        "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "pin_pad_map": [
+        { "pin_number": "1", "pad_numbers": ["1"] },
+        { "pin_number": "2", "pad_numbers": ["2"] },
+        { "pin_number": "3", "pad_numbers": ["3"] },
+        { "pin_number": "4", "pad_numbers": ["4"] }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/operation-result.schema.json",
+  "title": "OKPCB v1 operation result",
+  "type": "object",
+  "$defs": {
+    "OperationItemResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["index", "type", "object_ids"],
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "type": { "type": "string" },
+        "object_ids": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ObjectRef" }
+        }
+      }
+    },
+    "DiagnosticDelta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["added", "removed"],
+      "properties": {
+        "added": {
+          "type": "array",
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/checks-envelope.schema.json#/$defs/Diagnostic"
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/DiagnosticId" }
+        }
+      }
+    },
+    "OperationResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id", "op_id", "previous_revision", "revision", "persisted",
+        "replayed", "results", "diagnostic_delta"
+      ],
+      "properties": {
+        "project_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "op_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "previous_revision": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision"
+        },
+        "revision": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+        "persisted": { "type": "boolean" },
+        "replayed": { "type": "boolean" },
+        "results": { "type": "array", "items": { "$ref": "#/$defs/OperationItemResult" } },
+        "diagnostic_delta": { "$ref": "#/$defs/DiagnosticDelta" }
+      }
+    }
+  }
+}

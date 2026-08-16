@@ -1,0 +1,27 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "transform.front.cardinals",
+  "description": "Front placement at all cardinal rotations",
+  "capability": "transform_geometry",
+  "required_by_build_item": 1,
+  "tags": ["transform", "front"],
+  "input": {
+    "position": { "x_um": 10000, "y_um": 20000 },
+    "rotations": [0, 90000, 180000, 270000],
+    "side": "F",
+    "points": [{ "x_um": 1000, "y_um": 2000 }]
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "points": [
+        { "x_um": 11000, "y_um": 22000 },
+        { "x_um": 8000, "y_um": 21000 },
+        { "x_um": 9000, "y_um": 18000 },
+        { "x_um": 12000, "y_um": 19000 }
+      ]
+    },
+    "diagnostic_codes": []
+  }
+}

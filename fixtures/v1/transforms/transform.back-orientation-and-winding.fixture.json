@@ -1,0 +1,38 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "transform.back-orientation-and-winding",
+  "description": "Back placement resolves orientation, rewinds ring, reverses arc",
+  "capability": "transform_geometry",
+  "required_by_build_item": 1,
+  "tags": ["transform", "back", "orientation", "winding"],
+  "input": {
+    "position": { "x_um": 0, "y_um": 0 },
+    "rotation": 90000,
+    "side": "B",
+    "orientations": [30000],
+    "rings": [
+      [
+        { "x_um": 0, "y_um": 0 },
+        { "x_um": 1000, "y_um": 0 },
+        { "x_um": 0, "y_um": 1000 }
+      ]
+    ],
+    "arcs": ["ccw"]
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "orientations": [240000],
+      "rings": [
+        [
+          { "x_um": -1000, "y_um": 0 },
+          { "x_um": 0, "y_um": -1000 },
+          { "x_um": 0, "y_um": 0 }
+        ]
+      ],
+      "arcs": ["cw"]
+    },
+    "diagnostic_codes": []
+  }
+}

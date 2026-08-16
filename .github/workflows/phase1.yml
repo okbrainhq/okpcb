@@ -1,0 +1,58 @@
+name: phase1
+
+on:
+  push:
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  phase1:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned Rust toolchain
+        uses: dtolnay/rust-toolchain@1.97.0
+        with:
+          components: rustfmt, clippy
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Format check
+        run: cargo fmt --all -- --check
+
+      - name: Clippy (deny warnings)
+        run: >
+          cargo clippy --locked --workspace --all-targets --all-features
+          -- -D warnings
+
+      - name: Workspace tests
+        run: cargo test --locked --workspace --all-targets --all-features
+
+      - name: Doc tests
+        run: cargo test --locked --workspace --doc
+
+      - name: Conformance validate
+        run: >
+          cargo run --locked -p okpcb-conformance -- validate --fixtures fixtures/v1
+
+      - name: Conformance self-test
+        run: >
+          cargo run --locked -p okpcb-conformance -- self-test --fixtures fixtures/v1
+
+      - name: Conformance run (Phase 1 core capabilities)
+        run: >
+          cargo run --locked -p okpcb-conformance -- run --target core
+          --fixtures fixtures/v1
+          --require-capability normalize_angle
+          --require-capability transform_geometry
+          --require-capability resolve_layers

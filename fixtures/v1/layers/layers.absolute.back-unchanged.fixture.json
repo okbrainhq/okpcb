@@ -1,0 +1,21 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "layers.absolute.back-unchanged",
+  "description": "Absolute front/back/inner/user layers never rename on a back placement",
+  "capability": "resolve_layers",
+  "required_by_build_item": 1,
+  "tags": ["layers", "absolute", "back"],
+  "input": {
+    "side": "B",
+    "stackup": ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"],
+    "selectors": ["F.Cu", "B.Mask", "In1.Cu", "Edge.Cuts", "User.Drawings"]
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "resolved": ["F.Cu", "B.Mask", "In1.Cu", "Edge.Cuts", "User.Drawings"]
+    },
+    "diagnostic_codes": []
+  }
+}

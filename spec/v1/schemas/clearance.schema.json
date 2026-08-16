@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/clearance.schema.json",
+  "title": "OKPCB v1 clearance query and response",
+  "type": "object",
+  "$defs": {
+    "ClearanceProbe": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "at"],
+          "properties": {
+            "kind": { "const": "point" },
+            "at": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "points", "width_um"],
+          "properties": {
+            "kind": { "const": "path" },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" }
+            },
+            "width_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+            }
+          }
+        }
+      ]
+    },
+    "ClearanceQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["probe", "layers", "required_clearance_um", "net_id", "ignore_objects"],
+      "properties": {
+        "probe": { "$ref": "#/$defs/ClearanceProbe" },
+        "layers": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" }
+        },
+        "required_clearance_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "net_id": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+            { "type": "null" }
+          ]
+        },
+        "ignore_objects": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ObjectRef" }
+        }
+      }
+    },
+    "NearestObstacle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "object_ref", "layer", "probe_point", "obstacle_point", "actual_clearance_um", "overlap"
+      ],
+      "properties": {
+        "object_ref": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ObjectRef" },
+        "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" },
+        "probe_point": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "obstacle_point": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "actual_clearance_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "overlap": { "type": "boolean" }
+      }
+    },
+    "Collision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_ref", "layer", "point"],
+      "properties": {
+        "object_ref": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ObjectRef" },
+        "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" },
+        "point": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" }
+      }
+    },
+    "ClearanceResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "project_id", "revision", "legal", "required_clearance_um",
+        "actual_clearance_um", "nearest", "collisions"
+      ],
+      "properties": {
+        "project_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "revision": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+        "legal": { "type": "boolean" },
+        "required_clearance_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "actual_clearance_um": { "type": ["integer", "null"] },
+        "nearest": {
+          "oneOf": [
+            { "$ref": "#/$defs/NearestObstacle" },
+            { "type": "null" }
+          ]
+        },
+        "collisions": { "type": "array", "items": { "$ref": "#/$defs/Collision" } }
+      }
+    }
+  }
+}

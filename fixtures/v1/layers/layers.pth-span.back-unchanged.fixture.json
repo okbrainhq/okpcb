@@ -1,0 +1,23 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "layers.pth-span.back-unchanged",
+  "description": "PTH copper span stays physical and expands through the stackup on back placement",
+  "capability": "resolve_layers",
+  "required_by_build_item": 1,
+  "tags": ["layers", "pth", "span", "back"],
+  "input": {
+    "side": "B",
+    "stackup": ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"],
+    "selectors": ["F.Mask", "B.Mask"],
+    "span": { "from": "F.Cu", "to": "B.Cu" }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "resolved": ["F.Mask", "B.Mask"],
+      "span": ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]
+    },
+    "diagnostic_codes": []
+  }
+}

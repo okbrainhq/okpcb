@@ -1,0 +1,11 @@
+{
+  "project_id": "proj_8f3a2c",
+  "revision": 42,
+  "query": {
+    "bbox": { "min_x_um": 0, "min_y_um": 0, "max_x_um": 1000, "max_y_um": 1000 },
+    "layers": ["F.Cu", "B.Cu"],
+    "kinds": ["pad", "trace"],
+    "include_geometry": false
+  },
+  "objects": []
+}

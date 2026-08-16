@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/project-snapshot.schema.json",
+  "title": "OKPCB v1 project snapshot",
+  "type": "object",
+  "$defs": {
+    "CoordinateSystem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "linear_unit", "angle_unit", "x_axis", "y_axis",
+        "positive_rotation", "bottom_transform"
+      ],
+      "properties": {
+        "linear_unit": { "const": "um" },
+        "angle_unit": { "const": "mdeg" },
+        "x_axis": { "const": "right" },
+        "y_axis": { "const": "up" },
+        "positive_rotation": { "const": "counter_clockwise_front_view" },
+        "bottom_transform": { "const": "mirror_local_x_then_rotate" }
+      }
+    },
+    "ProjectSnapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "schema_version", "revision", "name", "coordinate_system",
+        "circuit", "board", "fab"
+      ],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "schema_version": { "const": 2 },
+        "revision": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+        "name": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Name" },
+        "coordinate_system": { "$ref": "#/$defs/CoordinateSystem" },
+        "circuit": { "$ref": "https://okpcb.dev/spec/v1/schemas/circuit.schema.json#/$defs/Circuit" },
+        "board": { "$ref": "https://okpcb.dev/spec/v1/schemas/board.schema.json#/$defs/Board" },
+        "fab": { "$ref": "https://okpcb.dev/spec/v1/schemas/fab.schema.json#/$defs/Fab" }
+      }
+    }
+  }
+}

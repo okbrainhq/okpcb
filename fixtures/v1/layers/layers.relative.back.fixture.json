@@ -1,0 +1,21 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "layers.relative.back",
+  "description": "All six side-relative selectors resolve to back equivalents",
+  "capability": "resolve_layers",
+  "required_by_build_item": 1,
+  "tags": ["layers", "relative", "back"],
+  "input": {
+    "side": "B",
+    "stackup": ["F.Cu", "B.Cu"],
+    "selectors": ["*.Cu", "*.Mask", "*.Paste", "*.SilkS", "*.Fab", "*.CrtYd"]
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "resolved": ["B.Cu", "B.Mask", "B.Paste", "B.SilkS", "B.Fab", "B.CrtYd"]
+    },
+    "diagnostic_codes": []
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/checks-envelope.schema.json",
+  "title": "OKPCB v1 checks envelope and diagnostics",
+  "type": "object",
+  "$defs": {
+    "Measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "unit"],
+      "properties": {
+        "name": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "value": { "type": "integer" },
+        "unit": { "type": "string", "enum": ["um", "um2", "mdeg", "count"] }
+      }
+    },
+    "DiagnosticLocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x_um", "y_um", "layer"],
+      "properties": {
+        "x_um": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/CoordinateUm" },
+        "y_um": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/CoordinateUm" },
+        "layer": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "Diagnostic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "code", "objects", "location", "measurements", "message"],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/DiagnosticId" },
+        "code": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{2,63}$" },
+        "objects": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ObjectRef" }
+        },
+        "location": {
+          "oneOf": [
+            { "$ref": "#/$defs/DiagnosticLocation" },
+            { "type": "null" }
+          ]
+        },
+        "measurements": { "type": "array", "items": { "$ref": "#/$defs/Measurement" } },
+        "message": { "type": "string" }
+      }
+    },
+    "CheckSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "errors", "warnings"],
+      "properties": {
+        "status": { "type": "string", "enum": ["pass", "warn", "fail"] },
+        "errors": { "type": "array", "items": { "$ref": "#/$defs/Diagnostic" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/Diagnostic" } }
+      }
+    },
+    "RouteSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status", "errors", "warnings", "unrouted_nets", "disconnected_components",
+        "airwires", "via_count", "total_trace_um"
+      ],
+      "properties": {
+        "status": { "type": "string", "enum": ["complete", "incomplete", "fail"] },
+        "errors": { "type": "array", "items": { "$ref": "#/$defs/Diagnostic" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/Diagnostic" } },
+        "unrouted_nets": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" }
+        },
+        "disconnected_components": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 2 }
+        },
+        "airwires": { "type": "integer", "minimum": 0 },
+        "via_count": { "type": "integer", "minimum": 0 },
+        "total_trace_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        }
+      }
+    },
+    "FabSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "errors", "warnings", "missing_lcsc", "dnp_parts"],
+      "properties": {
+        "status": { "type": "string", "enum": ["pass", "warn", "fail"] },
+        "errors": { "type": "array", "items": { "$ref": "#/$defs/Diagnostic" } },
+        "warnings": { "type": "array", "items": { "$ref": "#/$defs/Diagnostic" } },
+        "missing_lcsc": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Reference" }
+        },
+        "dnp_parts": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Reference" }
+        }
+      }
+    },
+    "ChecksEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "revision", "erc", "placement", "drc", "route", "fab"],
+      "properties": {
+        "project_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "revision": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+        "erc": { "$ref": "#/$defs/CheckSection" },
+        "placement": { "$ref": "#/$defs/CheckSection" },
+        "drc": { "$ref": "#/$defs/CheckSection" },
+        "route": { "$ref": "#/$defs/RouteSection" },
+        "fab": { "$ref": "#/$defs/FabSection" }
+      }
+    }
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json",
+  "title": "OKPCB v1 geometry primitives",
+  "type": "object",
+  "$defs": {
+    "ArcDirection": {
+      "type": "string",
+      "enum": ["cw", "ccw"]
+    },
+    "LineSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "to"],
+      "properties": {
+        "kind": { "const": "line" },
+        "to": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" }
+      }
+    },
+    "ArcSegment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "to", "center", "direction"],
+      "properties": {
+        "kind": { "const": "arc" },
+        "to": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "center": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "direction": { "$ref": "#/$defs/ArcDirection" }
+      }
+    },
+    "LineOrArcSegment": {
+      "oneOf": [
+        { "$ref": "#/$defs/LineSegment" },
+        { "$ref": "#/$defs/ArcSegment" }
+      ]
+    },
+    "RingUm": {
+      "type": "array",
+      "minItems": 3,
+      "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" }
+    },
+    "PolygonUm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rings"],
+      "properties": {
+        "rings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/RingUm" }
+        }
+      }
+    },
+    "PadShape": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "diameter_um"],
+          "properties": {
+            "kind": { "const": "circle" },
+            "diameter_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "size"],
+          "properties": {
+            "kind": { "const": "rect" },
+            "size": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/SizeUm" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "size", "radius_um"],
+          "properties": {
+            "kind": { "const": "roundrect" },
+            "size": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/SizeUm" },
+            "radius_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "size"],
+          "properties": {
+            "kind": { "const": "oval" },
+            "size": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/SizeUm" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "rings"],
+          "properties": {
+            "kind": { "const": "polygon" },
+            "rings": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/RingUm" }
+            }
+          }
+        }
+      ]
+    },
+    "HorizontalJustify": {
+      "type": "string",
+      "enum": ["left", "center", "right"]
+    },
+    "VerticalJustify": {
+      "type": "string",
+      "enum": ["bottom", "middle", "top"]
+    },
+    "Graphic": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "layer", "from", "to", "width_um"],
+          "properties": {
+            "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+            "kind": { "const": "line" },
+            "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" },
+            "from": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+            "to": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+            "width_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "layer", "from", "to", "center", "direction", "width_um"],
+          "properties": {
+            "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+            "kind": { "const": "arc" },
+            "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" },
+            "from": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+            "to": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+            "center": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+            "direction": { "$ref": "#/$defs/ArcDirection" },
+            "width_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "layer", "rings", "filled", "width_um"],
+          "properties": {
+            "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+            "kind": { "const": "polygon" },
+            "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" },
+            "rings": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "$ref": "#/$defs/RingUm" }
+            },
+            "filled": { "type": "boolean" },
+            "width_um": {
+              "type": ["integer", "null"],
+              "minimum": 1,
+              "maximum": 1000000000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "layer", "center", "size", "rotation_mdeg", "filled", "width_um"],
+          "properties": {
+            "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+            "kind": { "const": "rect" },
+            "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" },
+            "center": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+            "size": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/SizeUm" },
+            "rotation_mdeg": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+            },
+            "filled": { "type": "boolean" },
+            "width_um": {
+              "type": ["integer", "null"],
+              "minimum": 1,
+              "maximum": 1000000000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "layer", "center", "radius_um", "filled", "width_um"],
+          "properties": {
+            "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+            "kind": { "const": "circle" },
+            "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" },
+            "center": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+            "radius_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+            },
+            "filled": { "type": "boolean" },
+            "width_um": {
+              "type": ["integer", "null"],
+              "minimum": 1,
+              "maximum": 1000000000
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id", "kind", "layer", "at", "text", "font_size", "stroke_width_um",
+            "rotation_mdeg", "mirrored", "horizontal_justify", "vertical_justify"
+          ],
+          "properties": {
+            "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+            "kind": { "const": "text" },
+            "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" },
+            "at": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+            "text": { "type": "string", "maxLength": 1024 },
+            "font_size": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/SizeUm" },
+            "stroke_width_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+            },
+            "rotation_mdeg": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+            },
+            "mirrored": { "type": "boolean" },
+            "horizontal_justify": { "$ref": "#/$defs/HorizontalJustify" },
+            "vertical_justify": { "$ref": "#/$defs/VerticalJustify" }
+          }
+        }
+      ]
+    },
+    "OutlineContour": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "start", "segments"],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "kind": { "type": "string", "enum": ["outer", "cutout"] },
+        "start": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "segments": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/LineOrArcSegment" }
+        }
+      }
+    },
+    "BoardOutline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contours"],
+      "properties": {
+        "contours": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/OutlineContour" }
+        }
+      }
+    }
+  }
+}

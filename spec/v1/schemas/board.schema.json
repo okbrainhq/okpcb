@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/board.schema.json",
+  "title": "OKPCB v1 board document",
+  "type": "object",
+  "$defs": {
+    "Placement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part_id", "position", "rotation_mdeg", "side"],
+      "properties": {
+        "part_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "position": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "rotation_mdeg": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+        },
+        "side": { "type": "string", "enum": ["F", "B"] }
+      }
+    },
+    "Board": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outline", "stackup", "placements", "copper", "rules"],
+      "properties": {
+        "outline": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/BoardOutline" },
+        "stackup": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/Stackup" },
+        "placements": { "type": "array", "items": { "$ref": "#/$defs/Placement" } },
+        "copper": { "$ref": "https://okpcb.dev/spec/v1/schemas/copper.schema.json#/$defs/Copper" },
+        "rules": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/rules.schema.json#/$defs/RuleSet" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}

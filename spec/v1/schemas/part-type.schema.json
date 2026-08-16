@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/part-type.schema.json",
+  "title": "OKPCB v1 immutable part type",
+  "type": "object",
+  "$defs": {
+    "Pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["number", "name", "type"],
+      "properties": {
+        "number": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PinNumber" },
+        "name": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "passive", "input", "output", "bidirectional", "tri_state",
+            "power_in", "power_out", "open_collector", "open_emitter", "unspecified"
+          ]
+        }
+      }
+    },
+    "SymbolUnit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "pin_numbers"],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "name": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Name" },
+            { "type": "null" }
+          ]
+        },
+        "pin_numbers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PinNumber" }
+        }
+      }
+    },
+    "PartType": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "version", "digest", "name", "manufacturer", "pins",
+        "symbol_units", "package_variants"
+      ],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "version": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/AssetVersion"
+        },
+        "digest": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Digest" },
+        "name": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Name" },
+        "manufacturer": {
+          "oneOf": [
+            { "type": "string", "maxLength": 256 },
+            { "type": "null" }
+          ]
+        },
+        "pins": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/Pin" } },
+        "symbol_units": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/SymbolUnit" }
+        },
+        "package_variants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/package-binding.schema.json#/$defs/PackageBinding"
+          }
+        }
+      }
+    }
+  }
+}

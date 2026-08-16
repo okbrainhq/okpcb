@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/read-models.schema.json",
+  "title": "OKPCB v1 read-model response wrappers",
+  "type": "object",
+  "$defs": {
+    "PartsResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "revision", "parts"],
+      "properties": {
+        "project_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "revision": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+        "parts": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/circuit.schema.json#/$defs/CircuitPart" }
+        }
+      }
+    },
+    "NetsResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "revision", "nets", "net_classes"],
+      "properties": {
+        "project_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "revision": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+        "nets": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/circuit.schema.json#/$defs/Net" }
+        },
+        "net_classes": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/circuit.schema.json#/$defs/NetClass" }
+        }
+      }
+    },
+    "BoardResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "revision", "board"],
+      "properties": {
+        "project_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "revision": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+        "board": { "$ref": "https://okpcb.dev/spec/v1/schemas/board.schema.json#/$defs/Board" }
+      }
+    },
+    "CopperResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "revision", "copper"],
+      "properties": {
+        "project_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "revision": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+        "copper": { "$ref": "https://okpcb.dev/spec/v1/schemas/copper.schema.json#/$defs/Copper" }
+      }
+    }
+  }
+}

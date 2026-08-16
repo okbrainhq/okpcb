@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/footprint.schema.json",
+  "title": "OKPCB v1 footprint and pad contracts",
+  "type": "object",
+  "$defs": {
+    "PadCopper": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "layer"],
+          "properties": {
+            "mode": { "const": "surface" },
+            "layer": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/FootprintCopperLayer"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "from_layer", "to_layer"],
+          "properties": {
+            "mode": { "const": "span" },
+            "from_layer": { "const": "F.Cu" },
+            "to_layer": { "const": "B.Cu" }
+          }
+        }
+      ]
+    },
+    "Drill": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "diameter_um", "offset"],
+          "properties": {
+            "kind": { "const": "round" },
+            "diameter_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+            },
+            "offset": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "length_um", "width_um", "rotation_mdeg", "offset"],
+          "properties": {
+            "kind": { "const": "slot" },
+            "length_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+            },
+            "width_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+            },
+            "rotation_mdeg": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+            },
+            "offset": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" }
+          }
+        }
+      ]
+    },
+    "ThermalOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spoke_count", "spoke_width_um", "gap_um", "angle_offset_mdeg"],
+      "properties": {
+        "spoke_count": { "type": "integer", "minimum": 2, "maximum": 8 },
+        "spoke_width_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "gap_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "angle_offset_mdeg": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+        }
+      }
+    },
+    "LayerShapeOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["layer", "shape"],
+      "properties": {
+        "layer": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/FootprintLayerSelector"
+        },
+        "shape": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/PadShape" }
+      }
+    },
+    "Pad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number", "kind", "at", "rotation_mdeg", "shape", "copper",
+        "mask_layers", "paste_layers", "mask_expansion_um", "paste_expansion_um",
+        "layer_shape_overrides", "drill", "zone_connect", "thermal"
+      ],
+      "properties": {
+        "number": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PadNumber" },
+        "kind": { "type": "string", "enum": ["smd", "pth", "npth"] },
+        "at": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "rotation_mdeg": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+        },
+        "shape": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/PadShape" },
+        "copper": { "oneOf": [{ "$ref": "#/$defs/PadCopper" }, { "type": "null" }] },
+        "mask_layers": {
+          "type": "array",
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/FootprintMaskLayer"
+          }
+        },
+        "paste_layers": {
+          "type": "array",
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/FootprintPasteLayer"
+          }
+        },
+        "mask_expansion_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ExpansionUm"
+        },
+        "paste_expansion_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ExpansionUm"
+        },
+        "layer_shape_overrides": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/LayerShapeOverride" }
+        },
+        "drill": { "oneOf": [{ "$ref": "#/$defs/Drill" }, { "type": "null" }] },
+        "zone_connect": { "type": "string", "enum": ["inherit", "solid", "thermal", "none"] },
+        "thermal": { "oneOf": [{ "$ref": "#/$defs/ThermalOverride" }, { "type": "null" }] }
+      }
+    },
+    "Footprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "digest", "name", "origin", "pads", "graphics", "courtyard"],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "version": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/AssetVersion"
+        },
+        "digest": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Digest" },
+        "name": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Name" },
+        "origin": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "pads": { "type": "array", "items": { "$ref": "#/$defs/Pad" } },
+        "graphics": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/Graphic" }
+        },
+        "courtyard": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/PolygonUm" },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  }
+}

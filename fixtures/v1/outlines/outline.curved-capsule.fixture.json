@@ -1,0 +1,129 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "outline.curved-capsule",
+  "description": "Curved capsule outline from lines and 180-degree arcs",
+  "capability": "normalize_outline",
+  "required_by_build_item": 4,
+  "tags": [
+    "outline",
+    "arc"
+  ],
+  "input": {
+    "outline": {
+      "contours": [
+        {
+          "id": "outer_1",
+          "kind": "outer",
+          "start": {
+            "x_um": 2000,
+            "y_um": 0
+          },
+          "segments": [
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 8000,
+                "y_um": 0
+              }
+            },
+            {
+              "kind": "arc",
+              "to": {
+                "x_um": 8000,
+                "y_um": 4000
+              },
+              "center": {
+                "x_um": 8000,
+                "y_um": 2000
+              },
+              "direction": "ccw"
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 2000,
+                "y_um": 4000
+              }
+            },
+            {
+              "kind": "arc",
+              "to": {
+                "x_um": 2000,
+                "y_um": 0
+              },
+              "center": {
+                "x_um": 2000,
+                "y_um": 2000
+              },
+              "direction": "ccw"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "contours": [
+        {
+          "id": "outer_1",
+          "kind": "outer",
+          "start": {
+            "x_um": 2000,
+            "y_um": 0
+          },
+          "segments": [
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 8000,
+                "y_um": 0
+              }
+            },
+            {
+              "kind": "arc",
+              "to": {
+                "x_um": 8000,
+                "y_um": 4000
+              },
+              "center": {
+                "x_um": 8000,
+                "y_um": 2000
+              },
+              "direction": "ccw"
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 2000,
+                "y_um": 4000
+              }
+            },
+            {
+              "kind": "arc",
+              "to": {
+                "x_um": 2000,
+                "y_um": 0
+              },
+              "center": {
+                "x_um": 2000,
+                "y_um": 2000
+              },
+              "direction": "ccw"
+            }
+          ]
+        }
+      ],
+      "bbox": {
+        "min_x_um": 0,
+        "min_y_um": 0,
+        "max_x_um": 10000,
+        "max_y_um": 4000
+      },
+      "area_um2": 32000000
+    },
+    "diagnostic_codes": []
+  }
+}

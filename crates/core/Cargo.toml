@@ -1,0 +1,14 @@
+[package]
+name = "okpcb-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "OKPCB deterministic geometry kernel primitives (units, angle, transform, layers)"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

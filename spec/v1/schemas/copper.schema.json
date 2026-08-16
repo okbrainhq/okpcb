@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/copper.schema.json",
+  "title": "OKPCB v1 copper geometry",
+  "type": "object",
+  "$defs": {
+    "Trace": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "net_id", "layer", "width_um", "start", "path"],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "net_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalCopperLayer" },
+        "width_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "start": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "path": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/LineOrArcSegment"
+          }
+        }
+      }
+    },
+    "Via": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "net_id", "position", "diameter_um", "drill_um", "span"],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "net_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "position": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "diameter_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "drill_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "span": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "prefixItems": [
+            { "const": "F.Cu" },
+            { "const": "B.Cu" }
+          ]
+        }
+      }
+    },
+    "ZoneThermal": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode"],
+          "properties": {
+            "mode": { "const": "solid" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "spoke_count", "spoke_width_um", "gap_um", "angle_offset_mdeg"],
+          "properties": {
+            "mode": { "const": "thermal" },
+            "spoke_count": { "type": "integer", "minimum": 2, "maximum": 8 },
+            "spoke_width_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+            },
+            "gap_um": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+            },
+            "angle_offset_mdeg": {
+              "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+            }
+          }
+        }
+      ]
+    },
+    "ZoneIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "net_id", "layer", "boundary", "clearance_um", "priority", "thermal"],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "net_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalCopperLayer" },
+        "boundary": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/PolygonUm" },
+        "clearance_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NonNegativeLengthUm"
+        },
+        "priority": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+        "thermal": { "$ref": "#/$defs/ZoneThermal" }
+      }
+    },
+    "ConductiveRegion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "zone_intent_id", "net_id", "layer", "rings"],
+      "properties": {
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "zone_intent_id": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+            { "type": "null" }
+          ]
+        },
+        "net_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "layer": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalCopperLayer" },
+        "rings": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/RingUm" }
+        }
+      }
+    },
+    "Copper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["traces", "vias", "zone_intents", "regions"],
+      "properties": {
+        "traces": { "type": "array", "items": { "$ref": "#/$defs/Trace" } },
+        "vias": { "type": "array", "items": { "$ref": "#/$defs/Via" } },
+        "zone_intents": { "type": "array", "items": { "$ref": "#/$defs/ZoneIntent" } },
+        "regions": { "type": "array", "items": { "$ref": "#/$defs/ConductiveRegion" } }
+      }
+    }
+  }
+}

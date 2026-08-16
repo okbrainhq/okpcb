@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/fab.schema.json",
+  "title": "OKPCB v1 fabrication/assembly metadata",
+  "type": "object",
+  "$defs": {
+    "FabPart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part_id", "lcsc_part", "dnp", "rotation_offset_mdeg"],
+      "properties": {
+        "part_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "lcsc_part": {
+          "oneOf": [
+            { "type": "string", "pattern": "^C[1-9][0-9]*$" },
+            { "type": "null" }
+          ]
+        },
+        "dnp": { "type": "boolean" },
+        "rotation_offset_mdeg": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/SignedOffsetMdeg"
+        }
+      }
+    },
+    "Fab": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["parts", "profile"],
+      "properties": {
+        "parts": { "type": "array", "items": { "$ref": "#/$defs/FabPart" } },
+        "profile": { "const": "jlcpcb" }
+      }
+    }
+  }
+}

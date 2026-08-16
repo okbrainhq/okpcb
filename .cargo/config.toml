@@ -1,0 +1,7 @@
+# Cargo aliases for the Phase 1 conformance workflow. No platform-specific
+# linker configuration lives here; the pinned toolchain and a host C toolchain
+# (for linking) are expected to be present.
+[alias]
+phase1-test = "test --locked --workspace --all-targets --all-features"
+conformance-validate = "run --locked -p okpcb-conformance -- validate --fixtures fixtures/v1"
+conformance-self-test = "run --locked -p okpcb-conformance -- self-test --fixtures fixtures/v1"

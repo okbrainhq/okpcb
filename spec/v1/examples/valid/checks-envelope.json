@@ -1,0 +1,40 @@
+{
+  "project_id": "proj_8f3a2c",
+  "revision": 42,
+  "erc": { "status": "pass", "errors": [], "warnings": [] },
+  "placement": { "status": "pass", "errors": [], "warnings": [] },
+  "drc": {
+    "status": "fail",
+    "errors": [
+      {
+        "id": "diag_0001",
+        "code": "DRC_CLEARANCE",
+        "objects": ["trace_001", "part_r1:pad:2"],
+        "location": { "x_um": 24120, "y_um": 30000, "layer": "F.Cu" },
+        "measurements": [
+          { "name": "actual_um", "value": 180, "unit": "um" },
+          { "name": "required_um", "value": 200, "unit": "um" }
+        ],
+        "message": "copper clearance violation"
+      }
+    ],
+    "warnings": []
+  },
+  "route": {
+    "status": "incomplete",
+    "errors": [],
+    "warnings": [],
+    "unrouted_nets": ["net_in_2"],
+    "disconnected_components": { "net_in_2": 2 },
+    "airwires": 1,
+    "via_count": 0,
+    "total_trace_um": 5000
+  },
+  "fab": {
+    "status": "warn",
+    "errors": [],
+    "warnings": [],
+    "missing_lcsc": ["C2"],
+    "dnp_parts": []
+  }
+}

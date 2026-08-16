@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/candidate-check.schema.json",
+  "title": "OKPCB v1 candidate copper check",
+  "type": "object",
+  "$defs": {
+    "CandidateCopper": {
+      "oneOf": [
+        { "$ref": "https://okpcb.dev/spec/v1/schemas/copper.schema.json#/$defs/Trace" },
+        { "$ref": "https://okpcb.dev/spec/v1/schemas/copper.schema.json#/$defs/Via" },
+        { "$ref": "https://okpcb.dev/spec/v1/schemas/copper.schema.json#/$defs/ConductiveRegion" }
+      ]
+    },
+    "CandidateCheckRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidates", "ignore_objects", "strict_rules"],
+      "properties": {
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/CandidateCopper" }
+        },
+        "ignore_objects": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ObjectRef" }
+        },
+        "strict_rules": { "type": "boolean" }
+      }
+    },
+    "ConnectivityDelta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["joined", "split"],
+      "properties": {
+        "joined": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" }
+          }
+        },
+        "split": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" }
+          }
+        }
+      }
+    },
+    "CandidateCheckResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["legal", "collisions", "diagnostics", "connectivity_delta"],
+      "properties": {
+        "legal": { "type": "boolean" },
+        "collisions": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/clearance.schema.json#/$defs/Collision" }
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/checks-envelope.schema.json#/$defs/Diagnostic"
+          }
+        },
+        "connectivity_delta": { "$ref": "#/$defs/ConnectivityDelta" }
+      }
+    }
+  }
+}

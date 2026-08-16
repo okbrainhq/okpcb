@@ -1,0 +1,52 @@
+{
+  "id": "fp_soic8_ep",
+  "version": 1,
+  "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "name": "SOIC-8-1EP",
+  "origin": { "x_um": 0, "y_um": 0 },
+  "pads": [
+    {
+      "number": "1",
+      "kind": "smd",
+      "at": { "x_um": -2475, "y_um": 1905 },
+      "rotation_mdeg": 0,
+      "shape": { "kind": "roundrect", "size": { "w_um": 1950, "h_um": 600 }, "radius_um": 150 },
+      "copper": { "mode": "surface", "layer": "*.Cu" },
+      "mask_layers": ["*.Mask"],
+      "paste_layers": ["*.Paste"],
+      "mask_expansion_um": 0,
+      "paste_expansion_um": 0,
+      "layer_shape_overrides": [],
+      "drill": null,
+      "zone_connect": "inherit",
+      "thermal": null
+    },
+    {
+      "number": "9",
+      "kind": "pth",
+      "at": { "x_um": 0, "y_um": 0 },
+      "rotation_mdeg": 0,
+      "shape": { "kind": "circle", "diameter_um": 600 },
+      "copper": { "mode": "span", "from_layer": "F.Cu", "to_layer": "B.Cu" },
+      "mask_layers": ["F.Mask", "B.Mask"],
+      "paste_layers": [],
+      "mask_expansion_um": 0,
+      "paste_expansion_um": 0,
+      "layer_shape_overrides": [],
+      "drill": { "kind": "round", "diameter_um": 300, "offset": { "x_um": 0, "y_um": 0 } },
+      "zone_connect": "solid",
+      "thermal": null
+    }
+  ],
+  "graphics": [],
+  "courtyard": {
+    "rings": [
+      [
+        { "x_um": -4500, "y_um": -3300 },
+        { "x_um": 4500, "y_um": -3300 },
+        { "x_um": 4500, "y_um": 3300 },
+        { "x_um": -4500, "y_um": 3300 }
+      ]
+    ]
+  }
+}

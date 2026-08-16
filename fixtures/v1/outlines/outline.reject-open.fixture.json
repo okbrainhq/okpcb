@@ -1,0 +1,64 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "outline.reject-open",
+  "description": "Open contour whose last endpoint misses the start",
+  "capability": "normalize_outline",
+  "required_by_build_item": 4,
+  "tags": [
+    "outline",
+    "reject"
+  ],
+  "input": {
+    "outline": {
+      "contours": [
+        {
+          "id": "outer_1",
+          "kind": "outer",
+          "start": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "segments": [
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 10000,
+                "y_um": 0
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 10000,
+                "y_um": 8000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 0,
+                "y_um": 8000
+              }
+            },
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 0,
+                "y_um": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "error",
+    "error": {
+      "stage": "semantic",
+      "code": "GEOMETRY_CONTOUR_OPEN",
+      "path": "/outline/contours/0"
+    }
+  }
+}

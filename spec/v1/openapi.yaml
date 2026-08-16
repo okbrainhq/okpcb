@@ -1,0 +1,362 @@
+openapi: 3.1.0
+info:
+  title: OKPCB v1 API
+  version: "1.0.0"
+  description: Agent-first PCB design API. JSON Schemas are authoritative for payload structure.
+servers:
+  - url: http://localhost:8080/api/v1
+
+paths:
+  /projects:
+    post:
+      summary: Create an empty project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/CreateProjectRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/project-snapshot.schema.json#/$defs/ProjectSnapshot'
+
+  /projects/{id}:
+    get:
+      summary: Read materialized project snapshot
+      responses:
+        '200':
+          description: OK
+          headers:
+            ETag:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/project-snapshot.schema.json#/$defs/ProjectSnapshot'
+
+  /projects/{id}/ops:
+    post:
+      summary: Apply one atomic operation batch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'https://okpcb.dev/spec/v1/schemas/operation-envelope.schema.json#/$defs/OperationEnvelope'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/operation-result.schema.json#/$defs/OperationResult'
+
+  /projects/{id}/ops/validate:
+    post:
+      summary: Dry-run an operation batch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'https://okpcb.dev/spec/v1/schemas/operation-envelope.schema.json#/$defs/OperationEnvelope'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/operation-result.schema.json#/$defs/OperationResult'
+
+  /projects/{id}/history:
+    get:
+      summary: Read operation envelopes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/HistoryResponse'
+
+  /part-types:
+    post:
+      summary: Create immutable part-type version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'https://okpcb.dev/spec/v1/schemas/part-type.schema.json#/$defs/PartType'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/part-type.schema.json#/$defs/PartType'
+
+  /part-types/{id}/versions/{version}:
+    get:
+      summary: Read exact part-type version
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/part-type.schema.json#/$defs/PartType'
+
+  /footprints:
+    post:
+      summary: Create immutable footprint version
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'https://okpcb.dev/spec/v1/schemas/footprint.schema.json#/$defs/Footprint'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/footprint.schema.json#/$defs/Footprint'
+
+  /footprints/{id}/versions/{version}:
+    get:
+      summary: Read exact footprint version
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/footprint.schema.json#/$defs/Footprint'
+
+  /projects/{id}/parts:
+    get:
+      summary: Parts, resolved assets, placements, and fab state
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/read-models.schema.json#/$defs/PartsResponse'
+
+  /projects/{id}/nets:
+    get:
+      summary: Nets, classes, endpoints, and summary connectivity
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/read-models.schema.json#/$defs/NetsResponse'
+
+  /projects/{id}/nets/{netId}/connectivity:
+    get:
+      summary: Connected components and remaining endpoints
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/connectivity.schema.json#/$defs/ConnectivityResponse'
+
+  /projects/{id}/board:
+    get:
+      summary: Outline, stackup, placements, and rules
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/read-models.schema.json#/$defs/BoardResponse'
+
+  /projects/{id}/copper:
+    get:
+      summary: Traces, vias, zone intents, and regions
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/read-models.schema.json#/$defs/CopperResponse'
+
+  /projects/{id}/ratsnest:
+    get:
+      summary: Airwires derived from disconnected components
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/ratsnest.schema.json#/$defs/RatsnestResponse'
+
+  /projects/{id}/checks:
+    get:
+      summary: ERC/DRC/route/fab envelopes
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/checks-envelope.schema.json#/$defs/ChecksEnvelope'
+
+  /projects/{id}/spatial:
+    get:
+      summary: Exact objects and bounds in a region
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/spatial.schema.json#/$defs/SpatialResponse'
+
+  /projects/{id}/clearance:
+    get:
+      summary: Nearest obstacle and legal clearance
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/clearance.schema.json#/$defs/ClearanceResponse'
+
+  /projects/{id}/copper/candidates/check:
+    post:
+      summary: Dry-run proposed copper geometry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'https://okpcb.dev/spec/v1/schemas/candidate-check.schema.json#/$defs/CandidateCheckRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/candidate-check.schema.json#/$defs/CandidateCheckResponse'
+
+  /projects/{id}/render/wiring.svg:
+    get:
+      summary: Wiring projection
+      responses:
+        '200':
+          description: OK
+          content:
+            image/svg+xml:
+              schema: { type: string }
+
+  /projects/{id}/render/board.svg:
+    get:
+      summary: Board projection
+      responses:
+        '200':
+          description: OK
+          content:
+            image/svg+xml:
+              schema: { type: string }
+
+  /projects/{id}/render/board.png:
+    get:
+      summary: Board raster
+      responses:
+        '200':
+          description: OK
+          content:
+            image/png:
+              schema: { type: string, format: binary }
+
+  /projects/{id}/render/occupancy.txt:
+    get:
+      summary: Occupancy debugging aid
+      responses:
+        '200':
+          description: OK
+          content:
+            text/plain:
+              schema: { type: string }
+
+  /projects/{id}/export/gerber.zip:
+    get:
+      summary: Gerber + Excellon archive
+      responses:
+        '200':
+          description: OK
+          content:
+            application/zip:
+              schema: { type: string, format: binary }
+
+  /projects/{id}/export/bom.csv:
+    get:
+      summary: BOM export
+      responses:
+        '200':
+          description: OK
+          content:
+            text/csv:
+              schema: { type: string }
+
+  /projects/{id}/export/cpl.csv:
+    get:
+      summary: CPL export
+      responses:
+        '200':
+          description: OK
+          content:
+            text/csv:
+              schema: { type: string }
+
+  /projects/{id}/lease:
+    post:
+      summary: Acquire or renew project lease
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/LeaseRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/LeaseState'
+    get:
+      summary: Read active lease state
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/LeaseState'
+    delete:
+      summary: Release the caller-labelled lease
+      responses:
+        '204':
+          description: No content
+
+components:
+  schemas:
+    ErrorEnvelope:
+      $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'

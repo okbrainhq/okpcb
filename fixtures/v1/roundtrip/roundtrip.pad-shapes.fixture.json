@@ -1,0 +1,40 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "roundtrip.pad-shapes",
+  "description": "Parsed apertures recover every pad shape",
+  "capability": "export_roundtrip",
+  "required_by_build_item": 8,
+  "tags": [
+    "roundtrip",
+    "pad"
+  ],
+  "input": {
+    "name": "pad-shapes",
+    "authored": {
+      "kinds": [
+        "smd",
+        "pth"
+      ]
+    },
+    "parsed": {
+      "apertures": [
+        "circle",
+        "rect",
+        "roundrect",
+        "oval",
+        "polygon"
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "equivalent": true,
+      "notes": [
+        "every pad aperture is present by layer"
+      ]
+    },
+    "diagnostic_codes": []
+  }
+}

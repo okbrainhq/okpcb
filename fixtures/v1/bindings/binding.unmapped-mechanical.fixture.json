@@ -1,0 +1,173 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "binding.unmapped-mechanical",
+  "description": "Unmapped NPTH pad is mechanical only",
+  "capability": "resolve_binding",
+  "required_by_build_item": 3,
+  "tags": [
+    "binding"
+  ],
+  "input": {
+    "part_type": {
+      "id": "pt_bind3",
+      "version": 1,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "bind3",
+      "manufacturer": null,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "passive"
+        }
+      ],
+      "symbol_units": [
+        {
+          "id": "unit",
+          "name": null,
+          "pin_numbers": [
+            "1"
+          ]
+        }
+      ],
+      "package_variants": [
+        {
+          "id": "v",
+          "name": null,
+          "footprint": {
+            "id": "fp_bind3",
+            "version": 1,
+            "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "pin_pad_map": [
+            {
+              "pin_number": "1",
+              "pad_numbers": [
+                "1"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "footprint": {
+      "id": "fp_bind3",
+      "version": 1,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "bind3",
+      "origin": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "pads": [
+        {
+          "number": "1",
+          "kind": "smd",
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "rect",
+            "size": {
+              "w_um": 1200,
+              "h_um": 800
+            }
+          },
+          "copper": {
+            "mode": "surface",
+            "layer": "*.Cu"
+          },
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "mask_expansion_um": 0,
+          "paste_expansion_um": 0,
+          "layer_shape_overrides": [],
+          "drill": null,
+          "zone_connect": "inherit",
+          "thermal": null
+        },
+        {
+          "number": "MH1",
+          "kind": "npth",
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "circle",
+            "diameter_um": 1000
+          },
+          "copper": null,
+          "mask_layers": [
+            "F.Mask",
+            "B.Mask"
+          ],
+          "paste_layers": [],
+          "mask_expansion_um": 0,
+          "paste_expansion_um": 0,
+          "layer_shape_overrides": [],
+          "drill": {
+            "kind": "round",
+            "diameter_um": 800,
+            "offset": {
+              "x_um": 0,
+              "y_um": 0
+            }
+          },
+          "zone_connect": "inherit",
+          "thermal": null
+        }
+      ],
+      "graphics": [],
+      "courtyard": null
+    },
+    "circuit_part": {
+      "id": "part_u",
+      "reference": "R1",
+      "value": "1k",
+      "part_type": {
+        "id": "pt_bind3",
+        "version": 1,
+        "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "package_variant_id": "v"
+    },
+    "net": {
+      "id": "net_1",
+      "name": "N1",
+      "net_class_id": "nc",
+      "pins": [
+        {
+          "part_id": "part_u",
+          "pin_number": "1"
+        }
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "endpoints": [
+        {
+          "pin_number": "1",
+          "pad_numbers": [
+            "1"
+          ],
+          "net_id": "net_1"
+        }
+      ],
+      "mechanical_pads": [
+        "MH1"
+      ]
+    },
+    "diagnostic_codes": []
+  }
+}

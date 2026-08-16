@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json",
+  "title": "OKPCB v1 lifecycle, lease, and error payloads",
+  "type": "object",
+  "$defs": {
+    "CreateProjectRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Name" }
+      }
+    },
+    "HistoryResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "envelopes"],
+      "properties": {
+        "project_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "envelopes": {
+          "type": "array",
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/operation-envelope.schema.json#/$defs/OperationEnvelope"
+          }
+        }
+      }
+    },
+    "LeaseRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["author"],
+      "properties": {
+        "author": { "type": "string", "minLength": 1, "maxLength": 128 }
+      }
+    },
+    "LeaseState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["author", "acquired_at", "expires_at"],
+      "properties": {
+        "author": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "acquired_at": { "type": "integer", "minimum": 0 },
+        "expires_at": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "ErrorBody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "message", "path", "current_revision", "diagnostics"],
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "path": { "type": ["string", "null"] },
+        "current_revision": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+            { "type": "null" }
+          ]
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/checks-envelope.schema.json#/$defs/Diagnostic"
+          }
+        }
+      }
+    },
+    "ErrorEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["error"],
+      "properties": {
+        "error": { "$ref": "#/$defs/ErrorBody" }
+      }
+    }
+  }
+}

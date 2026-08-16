@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/spatial.schema.json",
+  "title": "OKPCB v1 spatial query and response",
+  "type": "object",
+  "$defs": {
+    "SpatialKind": {
+      "type": "string",
+      "enum": [
+        "pad", "drill", "trace", "via", "region", "zone_intent",
+        "outline", "placement", "courtyard", "graphic"
+      ]
+    },
+    "SpatialQuery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["bbox", "layers", "kinds", "include_geometry"],
+      "properties": {
+        "bbox": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/BoundsUm" },
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" }
+        },
+        "kinds": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/SpatialKind" }
+        },
+        "include_geometry": { "type": "boolean" }
+      }
+    },
+    "SpatialObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["object_ref", "kind", "bounds", "layers", "net_id", "geometry"],
+      "properties": {
+        "object_ref": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/ObjectRef" },
+        "kind": { "$ref": "#/$defs/SpatialKind" },
+        "bounds": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/BoundsUm" },
+        "layers": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" }
+        },
+        "net_id": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+            { "type": "null" }
+          ]
+        },
+        "geometry": { "type": ["object", "null"] }
+      }
+    },
+    "SpatialResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["project_id", "revision", "query", "objects"],
+      "properties": {
+        "project_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "revision": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/Revision" },
+        "query": { "$ref": "#/$defs/SpatialQuery" },
+        "objects": { "type": "array", "items": { "$ref": "#/$defs/SpatialObject" } }
+      }
+    }
+  }
+}

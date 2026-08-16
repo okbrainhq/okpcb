@@ -1,0 +1,363 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "title": "OKPCB v1 conformance fixture envelope and capability contracts",
+  "type": "object",
+  "$defs": {
+    "Capability": {
+      "type": "string",
+      "enum": [
+        "normalize_angle", "transform_geometry", "resolve_layers",
+        "resolve_footprint", "resolve_binding", "connectivity",
+        "normalize_outline", "schema_validation", "export_roundtrip"
+      ]
+    },
+    "rejection_error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "code", "path"],
+      "properties": {
+        "stage": { "type": "string" },
+        "code": { "type": "string" },
+        "path": { "type": ["string", "null"] }
+      }
+    },
+    "Expectation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outcome", "value", "diagnostic_codes"],
+          "properties": {
+            "outcome": { "const": "ok" },
+            "value": { "type": "object" },
+            "diagnostic_codes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["outcome", "error"],
+          "properties": {
+            "outcome": { "const": "error" },
+            "error": { "$ref": "#/$defs/rejection_error" }
+          }
+        }
+      ]
+    },
+    "FixtureEnvelope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$schema", "fixture_version", "id", "description", "capability",
+        "required_by_build_item", "tags", "input", "expect"
+      ],
+      "properties": {
+        "$schema": { "const": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json" },
+        "fixture_version": { "const": 1 },
+        "id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "description": { "type": "string" },
+        "capability": { "$ref": "#/$defs/Capability" },
+        "required_by_build_item": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "input": { "type": "object" },
+        "expect": { "$ref": "#/$defs/Expectation" }
+      }
+    },
+    "normalize_angle_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["angles"],
+      "properties": {
+        "angles": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/RawAngleMdeg" }
+        }
+      }
+    },
+    "normalize_angle_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["angles"],
+      "properties": {
+        "angles": {
+          "type": "array",
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+          }
+        }
+      }
+    },
+    "transform_geometry_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["position", "side"],
+      "properties": {
+        "origin": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "position": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" },
+        "rotation": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+        },
+        "rotations": {
+          "type": "array",
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+          }
+        },
+        "side": { "type": "string", "enum": ["F", "B"] },
+        "points": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" }
+        },
+        "orientations": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/RawAngleMdeg" }
+        },
+        "rings": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/RingUm" }
+        },
+        "arcs": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/ArcDirection" }
+        }
+      }
+    },
+    "transform_geometry_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "points": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PointUm" }
+        },
+        "orientations": {
+          "type": "array",
+          "items": {
+            "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/NormalizedAngleMdeg"
+          }
+        },
+        "rings": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/RingUm" }
+        },
+        "arcs": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/ArcDirection" }
+        }
+      }
+    },
+    "resolve_layers_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["side", "stackup", "selectors"],
+      "properties": {
+        "side": { "type": "string", "enum": ["F", "B"] },
+        "stackup": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalCopperLayer" }
+        },
+        "selectors": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "span": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["from", "to"],
+          "properties": {
+            "from": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalCopperLayer" },
+            "to": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalCopperLayer" }
+          }
+        }
+      }
+    },
+    "resolve_layers_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolved"],
+      "properties": {
+        "resolved": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "span": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalCopperLayer" }
+        }
+      }
+    },
+    "ResolvedPad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "number", "kind", "copper_layers", "mask_layers", "paste_layers",
+        "shape", "bounds", "drill", "plated", "conductive"
+      ],
+      "properties": {
+        "number": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PadNumber" },
+        "kind": { "type": "string", "enum": ["smd", "pth", "npth"] },
+        "copper_layers": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalCopperLayer" }
+        },
+        "mask_layers": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" }
+        },
+        "paste_layers": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/PhysicalLayer" }
+        },
+        "shape": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/PadShape" },
+        "bounds": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/BoundsUm" },
+        "drill": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/footprint.schema.json#/$defs/Drill" },
+            { "type": "null" }
+          ]
+        },
+        "plated": { "type": "boolean" },
+        "conductive": { "type": "boolean" }
+      }
+    },
+    "resolve_footprint_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["footprint", "placement", "stackup"],
+      "properties": {
+        "footprint": { "$ref": "https://okpcb.dev/spec/v1/schemas/footprint.schema.json#/$defs/Footprint" },
+        "placement": { "$ref": "https://okpcb.dev/spec/v1/schemas/board.schema.json#/$defs/Placement" },
+        "stackup": { "$ref": "https://okpcb.dev/spec/v1/schemas/layers.schema.json#/$defs/Stackup" }
+      }
+    },
+    "resolve_footprint_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pads", "graphics", "courtyard"],
+      "properties": {
+        "pads": { "type": "array", "items": { "$ref": "#/$defs/ResolvedPad" } },
+        "graphics": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/Graphic" }
+        },
+        "courtyard": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/PolygonUm" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "ResolvedEndpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pin_number", "pad_numbers", "net_id"],
+      "properties": {
+        "pin_number": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PinNumber" },
+        "pad_numbers": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PadNumber" }
+        },
+        "net_id": {
+          "oneOf": [
+            { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "resolve_binding_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["part_type", "footprint", "circuit_part", "net"],
+      "properties": {
+        "part_type": { "$ref": "https://okpcb.dev/spec/v1/schemas/part-type.schema.json#/$defs/PartType" },
+        "footprint": { "$ref": "https://okpcb.dev/spec/v1/schemas/footprint.schema.json#/$defs/Footprint" },
+        "circuit_part": { "$ref": "https://okpcb.dev/spec/v1/schemas/circuit.schema.json#/$defs/CircuitPart" },
+        "net": { "$ref": "https://okpcb.dev/spec/v1/schemas/circuit.schema.json#/$defs/Net" }
+      }
+    },
+    "resolve_binding_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["endpoints", "mechanical_pads"],
+      "properties": {
+        "endpoints": { "type": "array", "items": { "$ref": "#/$defs/ResolvedEndpoint" } },
+        "mechanical_pads": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PadNumber" }
+        }
+      }
+    },
+    "connectivity_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["net_id", "project"],
+      "properties": {
+        "net_id": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/StableId" },
+        "project": { "$ref": "https://okpcb.dev/spec/v1/schemas/project-snapshot.schema.json#/$defs/ProjectSnapshot" }
+      }
+    },
+    "connectivity_output": {
+      "$ref": "https://okpcb.dev/spec/v1/schemas/connectivity.schema.json#/$defs/ConnectivityResponse"
+    },
+    "normalize_outline_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["outline"],
+      "properties": {
+        "outline": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/BoardOutline" }
+      }
+    },
+    "normalize_outline_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["contours", "bbox", "area_um2"],
+      "properties": {
+        "contours": {
+          "type": "array",
+          "items": { "$ref": "https://okpcb.dev/spec/v1/schemas/geometry.schema.json#/$defs/OutlineContour" }
+        },
+        "bbox": { "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/BoundsUm" },
+        "area_um2": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "schema_validation_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "document"],
+      "properties": {
+        "schema": { "type": "string" },
+        "document": { "type": "object" }
+      }
+    },
+    "schema_validation_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["valid"],
+      "properties": {
+        "valid": { "type": "boolean" }
+      }
+    },
+    "export_roundtrip_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "authored", "parsed"],
+      "properties": {
+        "name": { "type": "string" },
+        "authored": { "type": "object" },
+        "parsed": { "type": "object" }
+      }
+    },
+    "export_roundtrip_output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["equivalent", "notes"],
+      "properties": {
+        "equivalent": { "type": "boolean" },
+        "notes": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  }
+}

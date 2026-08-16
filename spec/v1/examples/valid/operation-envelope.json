@@ -1,0 +1,26 @@
+{
+  "op_id": "op_01J5abcd",
+  "author": "agent:board-layout-v3",
+  "expected_revision": 41,
+  "strict_drc": false,
+  "operations": [
+    {
+      "type": "place_part",
+      "part_id": "part_u1",
+      "position": { "x_um": 20000, "y_um": 30000 },
+      "rotation_mdeg": 0,
+      "side": "F"
+    },
+    {
+      "type": "add_trace",
+      "trace": {
+        "id": "trace_001",
+        "net_id": "net_in_1",
+        "layer": "F.Cu",
+        "width_um": 200,
+        "start": { "x_um": 20000, "y_um": 30000 },
+        "path": [{ "kind": "line", "to": { "x_um": 25000, "y_um": 30000 } }]
+      }
+    }
+  ]
+}

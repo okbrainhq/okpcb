@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://okpcb.dev/spec/v1/schemas/layers.schema.json",
+  "title": "OKPCB v1 physical and side-relative layers",
+  "type": "object",
+  "$defs": {
+    "PhysicalCopperLayer": {
+      "type": "string",
+      "enum": ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]
+    },
+    "SurfaceLayer": {
+      "type": "string",
+      "enum": [
+        "F.Mask", "B.Mask", "F.Paste", "B.Paste", "F.SilkS", "B.SilkS",
+        "F.Fab", "B.Fab", "F.CrtYd", "B.CrtYd"
+      ]
+    },
+    "NonSideLayer": {
+      "type": "string",
+      "enum": ["Edge.Cuts", "User.Drawings", "User.Comments"]
+    },
+    "PhysicalLayer": {
+      "type": "string",
+      "enum": [
+        "F.Cu", "In1.Cu", "In2.Cu", "B.Cu",
+        "F.Mask", "B.Mask", "F.Paste", "B.Paste", "F.SilkS", "B.SilkS",
+        "F.Fab", "B.Fab", "F.CrtYd", "B.CrtYd",
+        "Edge.Cuts", "User.Drawings", "User.Comments"
+      ]
+    },
+    "SideRelativeSelector": {
+      "type": "string",
+      "enum": ["*.Cu", "*.Mask", "*.Paste", "*.SilkS", "*.Fab", "*.CrtYd"]
+    },
+    "FootprintCopperLayer": {
+      "type": "string",
+      "enum": ["*.Cu", "F.Cu", "B.Cu"]
+    },
+    "FootprintMaskLayer": {
+      "type": "string",
+      "enum": ["*.Mask", "F.Mask", "B.Mask"]
+    },
+    "FootprintPasteLayer": {
+      "type": "string",
+      "enum": ["*.Paste", "F.Paste", "B.Paste"]
+    },
+    "FootprintLayerSelector": {
+      "type": "string",
+      "enum": [
+        "*.Cu", "F.Cu", "B.Cu",
+        "*.Mask", "F.Mask", "B.Mask",
+        "*.Paste", "F.Paste", "B.Paste"
+      ]
+    },
+    "StackupLayer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "kind", "thickness_um"],
+      "properties": {
+        "name": { "$ref": "#/$defs/PhysicalCopperLayer" },
+        "kind": { "const": "copper" },
+        "thickness_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        }
+      }
+    },
+    "Stackup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["board_thickness_um", "layers"],
+      "properties": {
+        "board_thickness_um": {
+          "$ref": "https://okpcb.dev/spec/v1/schemas/common.schema.json#/$defs/PositiveLengthUm"
+        },
+        "layers": {
+          "type": "array",
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/StackupLayer" }
+        }
+      }
+    }
+  }
+}

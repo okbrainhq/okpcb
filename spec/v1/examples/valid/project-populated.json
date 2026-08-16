@@ -1,0 +1,110 @@
+{
+  "id": "proj_8f3a2c",
+  "schema_version": 2,
+  "revision": 42,
+  "name": "IMIX independent rebuild",
+  "coordinate_system": {
+    "linear_unit": "um",
+    "angle_unit": "mdeg",
+    "x_axis": "right",
+    "y_axis": "up",
+    "positive_rotation": "counter_clockwise_front_view",
+    "bottom_transform": "mirror_local_x_then_rotate"
+  },
+  "circuit": {
+    "parts": [
+      {
+        "id": "part_u1",
+        "reference": "U1",
+        "value": "MCP6002-xSN",
+        "part_type": {
+          "id": "pt_mcp6002",
+          "version": 1,
+          "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "package_variant_id": "soic8_ep"
+      }
+    ],
+    "nets": [
+      {
+        "id": "net_in_1",
+        "name": "IN_1",
+        "net_class_id": "audio",
+        "pins": [
+          { "part_id": "part_u1", "pin_number": "1" },
+          { "part_id": "part_u1", "pin_number": "2" }
+        ]
+      }
+    ],
+    "no_connects": [],
+    "net_classes": [
+      {
+        "id": "audio",
+        "track_width_um": 200,
+        "clearance_um": 200,
+        "via_diameter_um": 600,
+        "via_drill_um": 300,
+        "layer_preference": ["F.Cu", "B.Cu"]
+      }
+    ]
+  },
+  "board": {
+    "outline": {
+      "contours": [
+        {
+          "id": "outline_outer",
+          "kind": "outer",
+          "start": { "x_um": 0, "y_um": 0 },
+          "segments": [
+            { "kind": "line", "to": { "x_um": 30480, "y_um": 0 } },
+            { "kind": "line", "to": { "x_um": 30480, "y_um": 68580 } },
+            { "kind": "line", "to": { "x_um": 0, "y_um": 68580 } },
+            { "kind": "line", "to": { "x_um": 0, "y_um": 0 } }
+          ]
+        }
+      ]
+    },
+    "stackup": {
+      "board_thickness_um": 1600,
+      "layers": [
+        { "name": "F.Cu", "kind": "copper", "thickness_um": 35 },
+        { "name": "B.Cu", "kind": "copper", "thickness_um": 35 }
+      ]
+    },
+    "placements": [
+      {
+        "part_id": "part_u1",
+        "position": { "x_um": 20000, "y_um": 30000 },
+        "rotation_mdeg": 0,
+        "side": "F"
+      }
+    ],
+    "copper": {
+      "traces": [
+        {
+          "id": "trace_001",
+          "net_id": "net_in_1",
+          "layer": "F.Cu",
+          "width_um": 200,
+          "start": { "x_um": 20000, "y_um": 30000 },
+          "path": [{ "kind": "line", "to": { "x_um": 25000, "y_um": 30000 } }]
+        }
+      ],
+      "vias": [],
+      "zone_intents": [],
+      "regions": []
+    },
+    "rules": null
+  },
+  "fab": {
+    "parts": [
+      {
+        "part_id": "part_u1",
+        "lcsc_part": null,
+        "dnp": false,
+        "rotation_offset_mdeg": 0
+      }
+    ],
+    "profile": "jlcpcb"
+  }
+}

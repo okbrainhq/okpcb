@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/contracts",
+    "crates/core",
+    "crates/conformance",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.97.0"
+license = "MIT OR Apache-2.0"
+
+[workspace.dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+jsonschema = "0.49"
+sha2 = "0.10"
+serde_yaml = "0.9"
+thiserror = "2"
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+# Keep the default clippy set; add workspace-wide denials only where they
+# carry real signal for this codebase. The acceptance chain runs clippy with
+# `-D warnings`, so any remaining lint triggers a build failure.
+dbg_macro = "deny"
+
+[profile.release]
+lto = true

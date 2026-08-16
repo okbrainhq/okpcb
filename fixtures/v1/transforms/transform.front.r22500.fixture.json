@@ -1,0 +1,22 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "transform.front.r22500",
+  "description": "Front placement at 22.5 degrees exercises Q32 rounding",
+  "capability": "transform_geometry",
+  "required_by_build_item": 1,
+  "tags": ["transform", "front", "q32"],
+  "input": {
+    "position": { "x_um": 10000, "y_um": 20000 },
+    "rotation": 22500,
+    "side": "F",
+    "points": [{ "x_um": 1000, "y_um": 0 }]
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "points": [{ "x_um": 10924, "y_um": 20383 }]
+    },
+    "diagnostic_codes": []
+  }
+}

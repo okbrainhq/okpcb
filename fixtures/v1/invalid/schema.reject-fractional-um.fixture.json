@@ -1,0 +1,27 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "schema.reject-fractional-um",
+  "description": "Fractional coordinate is rejected",
+  "capability": "schema_validation",
+  "required_by_build_item": 0,
+  "tags": [
+    "schema",
+    "reject"
+  ],
+  "input": {
+    "schema": "common.PointUm",
+    "document": {
+      "x_um": 1.5,
+      "y_um": 0
+    }
+  },
+  "expect": {
+    "outcome": "error",
+    "error": {
+      "stage": "schema",
+      "code": "SCHEMA_INVALID",
+      "path": "/x_um"
+    }
+  }
+}

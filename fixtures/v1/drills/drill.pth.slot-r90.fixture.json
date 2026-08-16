@@ -1,0 +1,146 @@
+{
+  "$schema": "https://okpcb.dev/spec/v1/schemas/conformance-fixture.schema.json",
+  "fixture_version": 1,
+  "id": "drill.pth.slot-r90",
+  "description": "PTH slot at 90 degrees has vertical centerline",
+  "capability": "resolve_footprint",
+  "required_by_build_item": 4,
+  "tags": [
+    "drill"
+  ],
+  "input": {
+    "footprint": {
+      "id": "fp_fp_drill.pth.slot-r90",
+      "version": 1,
+      "digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "name": "fp_drill.pth.slot-r90",
+      "origin": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "pads": [
+        {
+          "number": "1",
+          "kind": "pth",
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "circle",
+            "diameter_um": 1000
+          },
+          "copper": {
+            "mode": "span",
+            "from_layer": "F.Cu",
+            "to_layer": "B.Cu"
+          },
+          "mask_layers": [
+            "F.Mask",
+            "B.Mask"
+          ],
+          "paste_layers": [],
+          "mask_expansion_um": 0,
+          "paste_expansion_um": 0,
+          "layer_shape_overrides": [],
+          "drill": {
+            "kind": "slot",
+            "length_um": 1200,
+            "width_um": 600,
+            "rotation_mdeg": 90000,
+            "offset": {
+              "x_um": 0,
+              "y_um": 0
+            }
+          },
+          "zone_connect": "inherit",
+          "thermal": null
+        }
+      ],
+      "graphics": [],
+      "courtyard": null
+    },
+    "placement": {
+      "part_id": "part_p",
+      "position": {
+        "x_um": 10000,
+        "y_um": 20000
+      },
+      "rotation_mdeg": 0,
+      "side": "F"
+    },
+    "stackup": {
+      "board_thickness_um": 1600,
+      "layers": [
+        {
+          "name": "F.Cu",
+          "kind": "copper",
+          "thickness_um": 35
+        },
+        {
+          "name": "In1.Cu",
+          "kind": "copper",
+          "thickness_um": 35
+        },
+        {
+          "name": "In2.Cu",
+          "kind": "copper",
+          "thickness_um": 35
+        },
+        {
+          "name": "B.Cu",
+          "kind": "copper",
+          "thickness_um": 35
+        }
+      ]
+    }
+  },
+  "expect": {
+    "outcome": "ok",
+    "value": {
+      "pads": [
+        {
+          "number": "1",
+          "kind": "pth",
+          "copper_layers": [
+            "F.Cu",
+            "In1.Cu",
+            "In2.Cu",
+            "B.Cu"
+          ],
+          "mask_layers": [
+            "F.Mask",
+            "B.Mask"
+          ],
+          "paste_layers": [],
+          "shape": {
+            "kind": "circle",
+            "diameter_um": 1000
+          },
+          "bounds": {
+            "min_x_um": 9700,
+            "min_y_um": 19400,
+            "max_x_um": 10300,
+            "max_y_um": 20600
+          },
+          "drill": {
+            "kind": "slot",
+            "length_um": 1200,
+            "width_um": 600,
+            "rotation_mdeg": 90000,
+            "offset": {
+              "x_um": 0,
+              "y_um": 0
+            }
+          },
+          "plated": true,
+          "conductive": true
+        }
+      ],
+      "graphics": [],
+      "courtyard": null
+    },
+    "diagnostic_codes": []
+  }
+}

@@ -1,0 +1,517 @@
+{
+  "fixture_version": 1,
+  "fixtures": [
+    {
+      "id": "binding.non-identical-numbers",
+      "path": "bindings/binding.non-identical-numbers.fixture.json",
+      "capability": "resolve_binding",
+      "required_by_build_item": 3,
+      "kind": "positive",
+      "result_schema": "resolve_binding_output"
+    },
+    {
+      "id": "binding.one-to-many",
+      "path": "bindings/binding.one-to-many.fixture.json",
+      "capability": "resolve_binding",
+      "required_by_build_item": 3,
+      "kind": "positive",
+      "result_schema": "resolve_binding_output"
+    },
+    {
+      "id": "binding.reject-pad-mapped-twice",
+      "path": "bindings/binding.reject-pad-mapped-twice.fixture.json",
+      "capability": "resolve_binding",
+      "required_by_build_item": 3,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "binding.reject-unresolved-net-pin",
+      "path": "bindings/binding.reject-unresolved-net-pin.fixture.json",
+      "capability": "resolve_binding",
+      "required_by_build_item": 3,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "binding.unmapped-mechanical",
+      "path": "bindings/binding.unmapped-mechanical.fixture.json",
+      "capability": "resolve_binding",
+      "required_by_build_item": 3,
+      "kind": "positive",
+      "result_schema": "resolve_binding_output"
+    },
+    {
+      "id": "connectivity.boundary-touch",
+      "path": "connectivity/connectivity.boundary-touch.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 5,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.cross-layer-no-via",
+      "path": "connectivity/connectivity.cross-layer-no-via.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 5,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.npth-does-not-bridge",
+      "path": "connectivity/connectivity.npth-does-not-bridge.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 5,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.one-um-gap",
+      "path": "connectivity/connectivity.one-um-gap.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 5,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.region-bridge",
+      "path": "connectivity/connectivity.region-bridge.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 6,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.region-hole-excludes-pad",
+      "path": "connectivity/connectivity.region-hole-excludes-pad.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 6,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.same-layer-crossing",
+      "path": "connectivity/connectivity.same-layer-crossing.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 5,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.same-net-separated",
+      "path": "connectivity/connectivity.same-net-separated.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 5,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.short-different-nets",
+      "path": "connectivity/connectivity.short-different-nets.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 5,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.through-via-front-back",
+      "path": "connectivity/connectivity.through-via-front-back.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 5,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.trace-pad-chain",
+      "path": "connectivity/connectivity.trace-pad-chain.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 5,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.zone-intent-only",
+      "path": "connectivity/connectivity.zone-intent-only.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 6,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "connectivity.zone-with-region",
+      "path": "connectivity/connectivity.zone-with-region.fixture.json",
+      "capability": "connectivity",
+      "required_by_build_item": 6,
+      "kind": "positive",
+      "result_schema": "connectivity_output"
+    },
+    {
+      "id": "drill.npth.round",
+      "path": "drills/drill.npth.round.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "drill.npth.slot",
+      "path": "drills/drill.npth.slot.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "drill.pth.round",
+      "path": "drills/drill.pth.round.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "drill.pth.slot-back",
+      "path": "drills/drill.pth.slot-back.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "drill.pth.slot-r0",
+      "path": "drills/drill.pth.slot-r0.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "drill.pth.slot-r90",
+      "path": "drills/drill.pth.slot-r90.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "drill.reject-pth-missing",
+      "path": "drills/drill.reject-pth-missing.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "drill.reject-slot-length",
+      "path": "drills/drill.reject-slot-length.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "drill.reject-smd-drill",
+      "path": "drills/drill.reject-smd-drill.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "schema.reject-bad-digest",
+      "path": "invalid/schema.reject-bad-digest.fixture.json",
+      "capability": "schema_validation",
+      "required_by_build_item": 0,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "schema.reject-duplicate-id",
+      "path": "invalid/schema.reject-duplicate-id.fixture.json",
+      "capability": "schema_validation",
+      "required_by_build_item": 0,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "schema.reject-fractional-um",
+      "path": "invalid/schema.reject-fractional-um.fixture.json",
+      "capability": "schema_validation",
+      "required_by_build_item": 0,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "schema.reject-noncanonical-angle",
+      "path": "invalid/schema.reject-noncanonical-angle.fixture.json",
+      "capability": "schema_validation",
+      "required_by_build_item": 0,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "schema.reject-unknown-field",
+      "path": "invalid/schema.reject-unknown-field.fixture.json",
+      "capability": "schema_validation",
+      "required_by_build_item": 0,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "layers.absolute.back-unchanged",
+      "path": "layers/layers.absolute.back-unchanged.fixture.json",
+      "capability": "resolve_layers",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "resolve_layers_output"
+    },
+    {
+      "id": "layers.pth-span.back-unchanged",
+      "path": "layers/layers.pth-span.back-unchanged.fixture.json",
+      "capability": "resolve_layers",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "resolve_layers_output"
+    },
+    {
+      "id": "layers.relative.back",
+      "path": "layers/layers.relative.back.fixture.json",
+      "capability": "resolve_layers",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "resolve_layers_output"
+    },
+    {
+      "id": "layers.relative.front",
+      "path": "layers/layers.relative.front.fixture.json",
+      "capability": "resolve_layers",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "resolve_layers_output"
+    },
+    {
+      "id": "outline.curved-capsule",
+      "path": "outlines/outline.curved-capsule.fixture.json",
+      "capability": "normalize_outline",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "normalize_outline_output"
+    },
+    {
+      "id": "outline.rectangle-with-cutout",
+      "path": "outlines/outline.rectangle-with-cutout.fixture.json",
+      "capability": "normalize_outline",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "normalize_outline_output"
+    },
+    {
+      "id": "outline.rectangle",
+      "path": "outlines/outline.rectangle.fixture.json",
+      "capability": "normalize_outline",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "normalize_outline_output"
+    },
+    {
+      "id": "outline.reject-cutout-outside",
+      "path": "outlines/outline.reject-cutout-outside.fixture.json",
+      "capability": "normalize_outline",
+      "required_by_build_item": 4,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "outline.reject-multiple-outers",
+      "path": "outlines/outline.reject-multiple-outers.fixture.json",
+      "capability": "normalize_outline",
+      "required_by_build_item": 4,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "outline.reject-open",
+      "path": "outlines/outline.reject-open.fixture.json",
+      "capability": "normalize_outline",
+      "required_by_build_item": 4,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "outline.reject-self-intersection",
+      "path": "outlines/outline.reject-self-intersection.fixture.json",
+      "capability": "normalize_outline",
+      "required_by_build_item": 4,
+      "kind": "rejection",
+      "result_schema": "rejection_error"
+    },
+    {
+      "id": "outline.winding-normalization",
+      "path": "outlines/outline.winding-normalization.fixture.json",
+      "capability": "normalize_outline",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "normalize_outline_output"
+    },
+    {
+      "id": "pads.npth.all-shapes",
+      "path": "pads/pads.npth.all-shapes.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "pads.pth.all-shapes",
+      "path": "pads/pads.pth.all-shapes.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "pads.pth.per-layer-shape",
+      "path": "pads/pads.pth.per-layer-shape.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "pads.smd.all-shapes",
+      "path": "pads/pads.smd.all-shapes.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "pads.smd.back-roundrect",
+      "path": "pads/pads.smd.back-roundrect.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "pads.smd.expansions",
+      "path": "pads/pads.smd.expansions.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "pads.smd.no-paste",
+      "path": "pads/pads.smd.no-paste.fixture.json",
+      "capability": "resolve_footprint",
+      "required_by_build_item": 4,
+      "kind": "positive",
+      "result_schema": "resolve_footprint_output"
+    },
+    {
+      "id": "roundtrip.bom-grouping",
+      "path": "roundtrip/roundtrip.bom-grouping.fixture.json",
+      "capability": "export_roundtrip",
+      "required_by_build_item": 7,
+      "kind": "positive",
+      "result_schema": "export_roundtrip_output"
+    },
+    {
+      "id": "roundtrip.cpl-front-back",
+      "path": "roundtrip/roundtrip.cpl-front-back.fixture.json",
+      "capability": "export_roundtrip",
+      "required_by_build_item": 7,
+      "kind": "positive",
+      "result_schema": "export_roundtrip_output"
+    },
+    {
+      "id": "roundtrip.drills-and-slots",
+      "path": "roundtrip/roundtrip.drills-and-slots.fixture.json",
+      "capability": "export_roundtrip",
+      "required_by_build_item": 8,
+      "kind": "positive",
+      "result_schema": "export_roundtrip_output"
+    },
+    {
+      "id": "roundtrip.outline-cutout",
+      "path": "roundtrip/roundtrip.outline-cutout.fixture.json",
+      "capability": "export_roundtrip",
+      "required_by_build_item": 8,
+      "kind": "positive",
+      "result_schema": "export_roundtrip_output"
+    },
+    {
+      "id": "roundtrip.pad-shapes",
+      "path": "roundtrip/roundtrip.pad-shapes.fixture.json",
+      "capability": "export_roundtrip",
+      "required_by_build_item": 8,
+      "kind": "positive",
+      "result_schema": "export_roundtrip_output"
+    },
+    {
+      "id": "roundtrip.region-connectivity",
+      "path": "roundtrip/roundtrip.region-connectivity.fixture.json",
+      "capability": "export_roundtrip",
+      "required_by_build_item": 8,
+      "kind": "positive",
+      "result_schema": "export_roundtrip_output"
+    },
+    {
+      "id": "transform.angle-normalization",
+      "path": "transforms/transform.angle-normalization.fixture.json",
+      "capability": "normalize_angle",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "normalize_angle_output"
+    },
+    {
+      "id": "transform.back-orientation-and-winding",
+      "path": "transforms/transform.back-orientation-and-winding.fixture.json",
+      "capability": "transform_geometry",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "transform_geometry_output"
+    },
+    {
+      "id": "transform.back.cardinals",
+      "path": "transforms/transform.back.cardinals.fixture.json",
+      "capability": "transform_geometry",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "transform_geometry_output"
+    },
+    {
+      "id": "transform.front.cardinals",
+      "path": "transforms/transform.front.cardinals.fixture.json",
+      "capability": "transform_geometry",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "transform_geometry_output"
+    },
+    {
+      "id": "transform.front.r22500",
+      "path": "transforms/transform.front.r22500.fixture.json",
+      "capability": "transform_geometry",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "transform_geometry_output"
+    },
+    {
+      "id": "transform.nonzero-origin-order",
+      "path": "transforms/transform.nonzero-origin-order.fixture.json",
+      "capability": "transform_geometry",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "transform_geometry_output"
+    },
+    {
+      "id": "transform.round-half-away",
+      "path": "transforms/transform.round-half-away.fixture.json",
+      "capability": "transform_geometry",
+      "required_by_build_item": 1,
+      "kind": "positive",
+      "result_schema": "transform_geometry_output"
+    }
+  ]
+}
