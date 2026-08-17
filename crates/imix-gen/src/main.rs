@@ -478,63 +478,66 @@ fn placement() -> BTreeMap<&'static str, (i64, i64, i64, &'static str)> {
     let f = |m: &mut BTreeMap<&'static str, (i64, i64, i64, &'static str)>, id: &'static str, x: i64, y: i64| {
         m.insert(id, (x, y, 0, "F"));
     };
-    // ---- CH1 (top-right, U2A). y=35000..44400.
-    f(&mut m, "part_r11", 24000, 35000);
-    f(&mut m, "part_c3", 28000, 35000);
-    f(&mut m, "part_r8", 24000, 37400);
-    f(&mut m, "part_r4", 28000, 37400);
-    f(&mut m, "part_r19", 24000, 39800);
-    f(&mut m, "part_r15", 28000, 39800);
-    f(&mut m, "part_r21", 24000, 42200);
-    f(&mut m, "part_c5", 28000, 42200);
-    f(&mut m, "part_c7", 24000, 44400);
-    // ---- CH2 (top-left, U2B). y=35000..44400.
-    f(&mut m, "part_r12", 7000, 35000);
-    f(&mut m, "part_c4", 4000, 35000);
-    f(&mut m, "part_r7", 7000, 37400);
-    f(&mut m, "part_r3", 4000, 37400);
-    f(&mut m, "part_r20", 7000, 39800);
-    f(&mut m, "part_r16", 4000, 39800);
-    f(&mut m, "part_r22", 7000, 42200);
-    f(&mut m, "part_c6", 4000, 42200);
-    f(&mut m, "part_c10", 7000, 44400);
-    // ---- U3 summing (left, U3A) + VREF (right, U3B). y=31200..33600.
-    f(&mut m, "part_r25", 4000, 31200);
-    f(&mut m, "part_r26", 7000, 31200);
-    f(&mut m, "part_c13", 4000, 33600);
-    f(&mut m, "part_r29", 24000, 31200);
-    f(&mut m, "part_r27", 28000, 31200);
-    f(&mut m, "part_r28", 24000, 33600);
-    f(&mut m, "part_c15", 28000, 33600);
-    f(&mut m, "part_c18", 24000, 36000);
-    // ---- CH3 (bottom-right, U1A). y=22800..29400.
-    f(&mut m, "part_r9", 24000, 22800);
-    f(&mut m, "part_c1", 28000, 22800);
-    f(&mut m, "part_r6", 24000, 25000);
-    f(&mut m, "part_r1", 28000, 25000);
-    f(&mut m, "part_r17", 24000, 26000);
-    f(&mut m, "part_c9", 24000, 27200);
-    f(&mut m, "part_r13", 28000, 27200);
-    f(&mut m, "part_r24", 24000, 29400);
-    f(&mut m, "part_c12", 28000, 29400);
-    // ---- CH4 (bottom-left, U1B). y=22800..29400. c11 is CH4's midrail decouple
-    // cap and belongs here (bottom-left).
-    f(&mut m, "part_r10", 7000, 22800);
-    f(&mut m, "part_c2", 4000, 22800);
-    f(&mut m, "part_r5", 7000, 25000);
-    f(&mut m, "part_r2", 4000, 25000);
-    f(&mut m, "part_c11", 7000, 26000);
-    f(&mut m, "part_c8", 7000, 27200);
-    f(&mut m, "part_r18", 4000, 27200);
-    f(&mut m, "part_r14", 7000, 29400);
-    f(&mut m, "part_r23", 4000, 29400);
-    // ---- VREF bulk cap (1206) + supply decoupling, in clear spots.
-    // c16 (100uF 1206) near VREF on the right.
-    f(&mut m, "part_c16", 28000, 44400);
-    // c14 = U2 supply decouple (near U2, y~39000), c17 = U1 supply decouple
-    // (near U1, y~25500).
-    f(&mut m, "part_c14", 28000, 38600);
-    f(&mut m, "part_c17", 4000, 26000);
+    // Three columns per side (left 2000/5000/8000, right 22500/25500/28500) so
+    // each channel spans ~3 rows and the board has breathing room. Feedback R+C
+    // are stacked in the same column (inv/out pads align vertically). Gain and
+    // wiper resistors sit nearest their pot terminal.
+    //
+    // ---- CH3 (bottom-right, U1A; op pins x=17715). RV3 terminals y=21018.
+    f(&mut m, "part_r9", 25500, 25000);  // fb R (inv/out)
+    f(&mut m, "part_c1", 25500, 27000);  // fb C (inv/out)
+    f(&mut m, "part_r6", 22500, 25000);  // in (in_3/inv)
+    f(&mut m, "part_r1", 22500, 27000);  // bias (v_mid_3/in_3)
+    f(&mut m, "part_r13", 28500, 23200); // gain (out/pot3)
+    f(&mut m, "part_r17", 28500, 25200); // wiper (pot2/sum)
+    f(&mut m, "part_r24", 25500, 29000); // mid (v_mid_3/v_mid)
+    f(&mut m, "part_c9", 22500, 29000);  // 10u decouple
+    f(&mut m, "part_c12", 28500, 27200); // 0.1u decouple
+    // ---- CH4 (bottom-left, U1B; op pins x=12765). RV4 terminals y=21018.
+    f(&mut m, "part_r10", 5000, 25000);
+    f(&mut m, "part_c2", 5000, 27000);
+    f(&mut m, "part_r5", 2000, 25000);
+    f(&mut m, "part_r2", 2000, 27000);
+    f(&mut m, "part_r14", 8000, 23200);
+    f(&mut m, "part_r18", 8000, 25200);
+    f(&mut m, "part_r23", 5000, 29000);
+    f(&mut m, "part_c8", 2000, 29000);
+    f(&mut m, "part_c11", 8000, 27200);
+    // ---- U3 summing (left, U3A) + VREF (right, U3B).
+    f(&mut m, "part_r25", 8000, 31800);
+    f(&mut m, "part_r26", 5000, 31800);
+    f(&mut m, "part_c13", 2000, 31800);
+    f(&mut m, "part_r29", 22500, 31800);
+    f(&mut m, "part_r27", 25500, 31800);
+    f(&mut m, "part_r28", 28500, 31800);
+    f(&mut m, "part_c15", 22500, 34000);
+    f(&mut m, "part_c18", 25500, 34000);
+    f(&mut m, "part_c16", 28500, 36200); // 1206 VREF bulk
+    // ---- CH1 (top-right, U2A; op pins x=17715). RV1 terminals y=49720.
+    f(&mut m, "part_r11", 25500, 37200); // fb R (inv/out)
+    f(&mut m, "part_c3", 25500, 39200);  // fb C (inv/out)
+    f(&mut m, "part_r8", 22500, 37200);  // in (in_1/inv)
+    f(&mut m, "part_r4", 22500, 39200);  // bias (v_mid_1/in_1)
+    f(&mut m, "part_r15", 28500, 44000); // gain (out/pot3)
+    f(&mut m, "part_r19", 28500, 41600); // wiper (pot2/sum)
+    f(&mut m, "part_r21", 25500, 41600); // mid (v_mid_1/v_mid)
+    f(&mut m, "part_c5", 22500, 41600);  // 10u decouple
+    f(&mut m, "part_c7", 28500, 39200);  // 0.1u decouple
+    // ---- CH2 (top-left, U2B; op pins x=12765). RV2 terminals y=49720.
+    f(&mut m, "part_r12", 5000, 37200);
+    f(&mut m, "part_c4", 5000, 39200);
+    f(&mut m, "part_r7", 2000, 37200);
+    f(&mut m, "part_r3", 2000, 39200);
+    f(&mut m, "part_r16", 8000, 44000);
+    f(&mut m, "part_r20", 8000, 41600);
+    f(&mut m, "part_r22", 5000, 41600);
+    f(&mut m, "part_c6", 2000, 41600);
+    f(&mut m, "part_c10", 8000, 39200);
+    // ---- Supply decoupling + VREF bulk cap, in pot-clear spots.
+    // c16 (1206) top-right between the RV1 support holes; c14 (U2) / c17 (U1).
+    f(&mut m, "part_c14", 22500, 47200);
+    f(&mut m, "part_c17", 8000, 34000);
+    f(&mut m, "part_c16", 24000, 45200);
     m
 }
 
