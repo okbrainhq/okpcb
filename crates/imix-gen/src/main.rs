@@ -555,6 +555,39 @@ fn via_pos(p: &PadInfo) -> (i64, i64) {
     (p.x + p.fan_x * off, p.y + p.fan_y * off)
 }
 
+/// Whether a candidate via disk is clear of the current grid's obstacles.
+fn via_clear(vx: i64, vy: i64, g: &Grid) -> bool {
+    if vx < CLEARANCE || vx > BOARD_W - CLEARANCE || vy < CLEARANCE || vy > BOARD_H - CLEARANCE {
+        return false;
+    }
+    for (i, j) in disk_cells(vx, vy, VIA_ANNULUS) {
+        if g.cost[j * g.gw + i] == BLOCKED {
+            return false;
+        }
+    }
+    true
+}
+
+/// Pick a via position for an SMD pad, trying the outward direction first then
+/// the two perpendiculars and inward, choosing the first clear candidate.
+fn choose_via(p: &PadInfo, g: &Grid) -> (i64, i64) {
+    let half_fan = if p.fan_x != 0 { p.hx } else { p.hy };
+    let off = half_fan + CLEARANCE + VIA_ANNULUS;
+    let dirs: [(i64, i64); 4] = if p.fan_x != 0 {
+        [(p.fan_x, 0), (0, 1), (0, -1), (-p.fan_x, 0)]
+    } else {
+        [(0, p.fan_y), (1, 0), (-1, 0), (0, -p.fan_y)]
+    };
+    for (dx, dy) in dirs {
+        let vx = p.x + dx * off;
+        let vy = p.y + dy * off;
+        if via_clear(vx, vy, g) {
+            return (vx, vy);
+        }
+    }
+    via_pos(p)
+}
+
 #[derive(Clone)]
 struct PadInfo {
     object_ref: String,
@@ -671,9 +704,9 @@ fn is_b_net(n: &str) -> bool {
 /// straight shot across the op-amp↔passive corridor), local R↔pot gain nets
 /// second, the rest last.
 fn f_phase(n: &str) -> u8 {
-    if n.contains("preamp") || n.starts_with("net_v_mid_") || n.contains("vref") {
+    if n.contains("preamp") || n.contains("vref") || n.contains("mix_sum_out") {
         0
-    } else if n.contains("gain") {
+    } else if n.contains("gain") || n.starts_with("net_v_mid_") {
         1
     } else {
         2
@@ -1062,6 +1095,10 @@ fn route_net(
     let on_b = layer == "B.Cu";
     let th = width / 2;
 
+    // Build the obstacle grid up front so via fanout candidates can be tested
+    // against actual obstacles instead of fanning blindly outward.
+    let g = build_grid(pads, holes, if on_b { prev_b } else { prev_f }, vias, reserved, net_id, th, on_b);
+
     // Connection points + reachable cells for the MST.
     let n = ps.len();
     let mut conn: Vec<(i64, i64)> = Vec::with_capacity(n);
@@ -1071,8 +1108,8 @@ fn route_net(
     let mut stub_pts: Vec<(i64, i64, i64)> = Vec::new();
     for p in ps {
         if on_b && p.drill_radius.is_none() {
-            // SMD pad: add an outward-fanned via and an F.Cu stub to its center.
-            let (vx, vy) = via_pos(p);
+            // SMD pad: add a clear outward/compass via and an F.Cu stub to it.
+            let (vx, vy) = choose_via(p, &g);
             let (cx, cy) = (vx, vy);
             *via_seq += 1;
             let vid = format!("via_{via_seq:04}");
@@ -1101,15 +1138,16 @@ fn route_net(
             new_vias.push((vx, vy));
             conn.push((cx, cy));
             cells.push(disk_cells(cx, cy, VIA_ANNULUS));
-            // Rasterize the F.Cu stub so later F.Cu routes cannot cross it.
-            let steps = if p.fan_x != 0 {
+            // Rasterize the F.Cu stub (axis-aligned) so later F.Cu routes avoid it.
+            let (sdx, sdy) = ((vx - p.x).signum(), (vy - p.y).signum());
+            let steps = if sdx != 0 {
                 ((vx - p.x).abs() / CELL) as usize
             } else {
                 ((vy - p.y).abs() / CELL) as usize
             };
             for k in 0..=steps {
-                let sx = p.x + p.fan_x * (k as i64) * CELL;
-                let sy = p.y + p.fan_y * (k as i64) * CELL;
+                let sx = p.x + sdx * (k as i64) * CELL;
+                let sy = p.y + sdy * (k as i64) * CELL;
                 stub_pts.push((sx, sy, th));
             }
         } else if p.drill_radius.is_some() {
@@ -1151,7 +1189,6 @@ fn route_net(
         }
     }
 
-    let g = build_grid(pads, holes, if on_b { prev_b } else { prev_f }, vias, reserved, net_id, th, on_b);
     let mut ops = stub_ops;
     let mut f_pts: Vec<(i64, i64, i64)> = stub_pts;
     let mut b_pts: Vec<(i64, i64, i64)> = Vec::new();
