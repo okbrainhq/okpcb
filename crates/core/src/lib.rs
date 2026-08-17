@@ -16,6 +16,7 @@ pub mod circuit;
 pub mod connectivity;
 pub mod copper;
 pub mod empty_project;
+pub mod fab;
 pub mod footprint;
 pub mod geometry;
 pub mod layer;

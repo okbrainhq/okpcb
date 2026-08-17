@@ -6,40 +6,18 @@ use crate::analysis::build::build_model;
 use crate::assets::catalog::AssetCatalog;
 use crate::checks::drc::evaluate_drc;
 use crate::checks::erc::evaluate_erc_full;
-use crate::circuit::index::find_part;
+use crate::fab::evaluate_fab_source;
 use crate::routing::summary::compute_route;
 
-/// Compute the fabrication summary for the admitted Phase 3 state space.
-fn compute_fab(snapshot: &ProjectSnapshot) -> FabSection {
-    let mut missing_lcsc: Vec<String> = Vec::new();
-    let mut dnp_parts: Vec<String> = Vec::new();
-
-    for fab in &snapshot.fab.parts {
-        let reference = find_part(snapshot, &fab.part_id)
-            .map(|p| p.reference.clone())
-            .unwrap_or_else(|| fab.part_id.clone());
-        if fab.dnp {
-            dnp_parts.push(reference);
-        } else if fab.lcsc_part.is_none() {
-            missing_lcsc.push(reference);
-        }
-    }
-    missing_lcsc.sort();
-    missing_lcsc.dedup();
-    dnp_parts.sort();
-    dnp_parts.dedup();
-
-    let status = if missing_lcsc.is_empty() {
-        "pass"
-    } else {
-        "warn"
-    };
+/// Compute the fabrication summary (source-state readiness diagnostics).
+fn compute_fab(snapshot: &ProjectSnapshot, assets: &AssetCatalog) -> FabSection {
+    let source = evaluate_fab_source(snapshot, assets);
     FabSection {
-        status: status.to_string(),
-        errors: Vec::new(),
-        warnings: Vec::new(),
-        missing_lcsc,
-        dnp_parts,
+        status: source.status().to_string(),
+        errors: source.errors,
+        warnings: source.warnings,
+        missing_lcsc: source.missing_lcsc,
+        dnp_parts: source.dnp_parts,
     }
 }
 
@@ -56,7 +34,7 @@ pub fn compute_checks(snapshot: &ProjectSnapshot, assets: &AssetCatalog) -> Chec
         Err(_) => (CheckSection::pass(), empty_route(snapshot)),
     };
 
-    let fab = compute_fab(snapshot);
+    let fab = compute_fab(snapshot, assets);
 
     ChecksEnvelope {
         project_id: snapshot.id.clone(),

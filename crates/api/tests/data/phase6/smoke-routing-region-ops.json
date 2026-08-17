@@ -1,0 +1,76 @@
+{
+  "op_id": "op_smoke_routing",
+  "author": "a",
+  "expected_revision": 1,
+  "strict_drc": false,
+  "operations": [
+    {
+      "type": "add_trace",
+      "trace": {
+        "id": "t1",
+        "net_id": "net_1",
+        "layer": "F.Cu",
+        "width_um": 200,
+        "start": {
+          "x_um": 23000,
+          "y_um": 40000
+        },
+        "path": [
+          {
+            "kind": "line",
+            "to": {
+              "x_um": 57000,
+              "y_um": 40000
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "add_via",
+      "via": {
+        "id": "v1",
+        "net_id": "net_1",
+        "position": {
+          "x_um": 40000,
+          "y_um": 40000
+        },
+        "diameter_um": 600,
+        "drill_um": 300,
+        "span": [
+          "F.Cu",
+          "B.Cu"
+        ]
+      }
+    },
+    {
+      "type": "add_region",
+      "region": {
+        "id": "r1",
+        "zone_intent_id": null,
+        "net_id": "net_1",
+        "layer": "F.Cu",
+        "rings": [
+          [
+            {
+              "x_um": 30000,
+              "y_um": 35000
+            },
+            {
+              "x_um": 50000,
+              "y_um": 35000
+            },
+            {
+              "x_um": 50000,
+              "y_um": 45000
+            },
+            {
+              "x_um": 30000,
+              "y_um": 45000
+            }
+          ]
+        ]
+      }
+    }
+  ]
+}

@@ -8,6 +8,7 @@
 pub mod config;
 pub mod error;
 pub mod extract;
+pub mod fab_service;
 pub mod handlers;
 pub mod query;
 pub mod response;
@@ -91,6 +92,18 @@ pub fn app(state: AppState) -> Router {
         .route(
             "/api/v1/projects/{id}/render/board.svg",
             get(handlers::render::get_board),
+        )
+        .route(
+            "/api/v1/projects/{id}/export/bom.csv",
+            get(handlers::export::get_bom),
+        )
+        .route(
+            "/api/v1/projects/{id}/export/cpl.csv",
+            get(handlers::export::get_cpl),
+        )
+        .route(
+            "/api/v1/projects/{id}/export/gerber.zip",
+            get(handlers::export::get_gerber),
         )
         .route("/api/v1/footprints", post(handlers::assets::post_footprint))
         .route(

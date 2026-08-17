@@ -1,0 +1,55 @@
+{
+  "fixture_version": 1,
+  "cases": [
+    {
+      "id": "bom-csv-grouping",
+      "path": "primitives/bom-csv-grouping.json",
+      "kind": "bom_csv"
+    },
+    {
+      "id": "cpl-csv-sides",
+      "path": "primitives/cpl-csv-sides.json",
+      "kind": "cpl_csv"
+    },
+    {
+      "id": "jlcpcb-transform",
+      "path": "primitives/jlcpcb-transform.json",
+      "kind": "jlcpcb_transform"
+    },
+    {
+      "id": "gerber-x2-headers",
+      "path": "primitives/gerber-x2-headers.json",
+      "kind": "gerber_x2"
+    },
+    {
+      "id": "excellon2-split",
+      "path": "primitives/excellon2-split.json",
+      "kind": "excellon2"
+    },
+    {
+      "id": "fab-parse-back",
+      "path": "primitives/fab-parse-back.json",
+      "kind": "fab_parse_back"
+    },
+    {
+      "id": "fab-connectivity",
+      "path": "primitives/fab-connectivity.json",
+      "kind": "fab_connectivity"
+    },
+    {
+      "id": "fab-rules",
+      "path": "primitives/fab-rules.json",
+      "kind": "fab_rules"
+    },
+    {
+      "id": "fab-determinism",
+      "path": "primitives/fab-determinism.json",
+      "kind": "fab_determinism"
+    },
+    {
+      "id": "malformed-truncated-zip",
+      "path": "malformed/malformed-truncated-zip.json",
+      "kind": "malformed_rejection"
+    }
+  ]
+}

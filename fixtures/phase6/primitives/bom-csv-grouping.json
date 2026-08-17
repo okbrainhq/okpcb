@@ -1,0 +1,547 @@
+{
+  "case_version": 1,
+  "footprints": [
+    {
+      "id": "fp_asm_demo",
+      "version": 1,
+      "digest": "sha256:03830be6fbada8d58ab0b585cb255c6558a7fd0edc1fde58d17145b5e503df3b",
+      "name": "AsmDemo-4Pad",
+      "origin": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "pads": [
+        {
+          "number": "1",
+          "kind": "smd",
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "roundrect",
+            "size": {
+              "w_um": 1200,
+              "h_um": 600
+            },
+            "radius_um": 150
+          },
+          "copper": {
+            "mode": "surface",
+            "layer": "*.Cu"
+          },
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "paste_layers": [
+            "*.Paste"
+          ],
+          "mask_expansion_um": 0,
+          "paste_expansion_um": 0,
+          "layer_shape_overrides": [],
+          "drill": null,
+          "zone_connect": "inherit",
+          "thermal": null
+        },
+        {
+          "number": "2",
+          "kind": "pth",
+          "at": {
+            "x_um": 3000,
+            "y_um": 0
+          },
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "circle",
+            "diameter_um": 600
+          },
+          "copper": {
+            "mode": "span",
+            "from_layer": "F.Cu",
+            "to_layer": "B.Cu"
+          },
+          "mask_layers": [
+            "F.Mask",
+            "B.Mask"
+          ],
+          "paste_layers": [],
+          "mask_expansion_um": 0,
+          "paste_expansion_um": 0,
+          "layer_shape_overrides": [],
+          "drill": {
+            "kind": "round",
+            "diameter_um": 300,
+            "offset": {
+              "x_um": 0,
+              "y_um": 0
+            }
+          },
+          "zone_connect": "solid",
+          "thermal": null
+        },
+        {
+          "number": "3",
+          "kind": "npth",
+          "at": {
+            "x_um": 6000,
+            "y_um": 0
+          },
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "circle",
+            "diameter_um": 800
+          },
+          "copper": null,
+          "mask_layers": [],
+          "paste_layers": [],
+          "mask_expansion_um": 0,
+          "paste_expansion_um": 0,
+          "layer_shape_overrides": [],
+          "drill": {
+            "kind": "round",
+            "diameter_um": 400,
+            "offset": {
+              "x_um": 0,
+              "y_um": 0
+            }
+          },
+          "zone_connect": "inherit",
+          "thermal": null
+        },
+        {
+          "number": "4",
+          "kind": "pth",
+          "at": {
+            "x_um": 9000,
+            "y_um": 0
+          },
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "oval",
+            "size": {
+              "w_um": 2000,
+              "h_um": 800
+            }
+          },
+          "copper": {
+            "mode": "span",
+            "from_layer": "F.Cu",
+            "to_layer": "B.Cu"
+          },
+          "mask_layers": [
+            "F.Mask",
+            "B.Mask"
+          ],
+          "paste_layers": [],
+          "mask_expansion_um": 0,
+          "paste_expansion_um": 0,
+          "layer_shape_overrides": [],
+          "drill": {
+            "kind": "slot",
+            "length_um": 1500,
+            "width_um": 500,
+            "rotation_mdeg": 0,
+            "offset": {
+              "x_um": 0,
+              "y_um": 0
+            }
+          },
+          "zone_connect": "solid",
+          "thermal": null
+        }
+      ],
+      "graphics": [],
+      "courtyard": null
+    }
+  ],
+  "part_types": [
+    {
+      "id": "pt_asm_demo",
+      "version": 1,
+      "digest": "sha256:4bbd2ef455e5ca9b9812dfc7b13fd56659aef290dce3ef4a07fc7f386804ab34",
+      "name": "AsmDemo",
+      "manufacturer": null,
+      "pins": [
+        {
+          "number": "1",
+          "name": "A",
+          "type": "passive"
+        },
+        {
+          "number": "2",
+          "name": "B",
+          "type": "passive"
+        }
+      ],
+      "symbol_units": [
+        {
+          "id": "A",
+          "name": null,
+          "pin_numbers": [
+            "1",
+            "2"
+          ]
+        }
+      ],
+      "package_variants": [
+        {
+          "id": "pkg",
+          "name": "Demo",
+          "footprint": {
+            "id": "fp_asm_demo",
+            "version": 1,
+            "digest": "sha256:03830be6fbada8d58ab0b585cb255c6558a7fd0edc1fde58d17145b5e503df3b"
+          },
+          "pin_pad_map": [
+            {
+              "pin_number": "1",
+              "pad_numbers": [
+                "1"
+              ]
+            },
+            {
+              "pin_number": "2",
+              "pad_numbers": [
+                "2"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "operations": [
+    {
+      "op_id": "op_smoke_setup",
+      "author": "a",
+      "expected_revision": 0,
+      "strict_drc": false,
+      "operations": [
+        {
+          "type": "set_outline",
+          "outline": {
+            "contours": [
+              {
+                "id": "outline",
+                "kind": "outer",
+                "start": {
+                  "x_um": 0,
+                  "y_um": 0
+                },
+                "segments": [
+                  {
+                    "kind": "line",
+                    "to": {
+                      "x_um": 100000,
+                      "y_um": 0
+                    }
+                  },
+                  {
+                    "kind": "line",
+                    "to": {
+                      "x_um": 100000,
+                      "y_um": 80000
+                    }
+                  },
+                  {
+                    "kind": "line",
+                    "to": {
+                      "x_um": 0,
+                      "y_um": 80000
+                    }
+                  },
+                  {
+                    "kind": "line",
+                    "to": {
+                      "x_um": 0,
+                      "y_um": 0
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "type": "set_stackup",
+          "stackup": {
+            "board_thickness_um": 1600,
+            "layers": [
+              {
+                "name": "F.Cu",
+                "kind": "copper",
+                "thickness_um": 35
+              },
+              {
+                "name": "B.Cu",
+                "kind": "copper",
+                "thickness_um": 35
+              }
+            ]
+          }
+        },
+        {
+          "type": "set_rules",
+          "rules": {
+            "copper": {
+              "min_track_width_um": 200,
+              "min_clearance_um": 200,
+              "min_edge_clearance_um": 200,
+              "min_region_width_um": 200
+            },
+            "vias": {
+              "min_diameter_um": 600,
+              "min_drill_um": 300,
+              "min_annular_ring_um": 150
+            },
+            "drills": {
+              "min_pth_drill_um": 300,
+              "min_npth_drill_um": 300,
+              "min_slot_width_um": 500,
+              "min_hole_to_hole_um": 500,
+              "min_copper_to_hole_um": 200,
+              "min_hole_to_edge_um": 300
+            },
+            "mask": {
+              "min_sliver_um": 100,
+              "min_expansion_um": 0
+            },
+            "silk": {
+              "min_width_um": 100,
+              "min_clearance_to_mask_um": 100
+            },
+            "placement": {
+              "courtyard_clearance_um": 0,
+              "component_to_edge_um": 0
+            }
+          }
+        },
+        {
+          "type": "add_net_class",
+          "net_class": {
+            "id": "nc",
+            "track_width_um": 200,
+            "clearance_um": 200,
+            "via_diameter_um": 600,
+            "via_drill_um": 300,
+            "layer_preference": [
+              "F.Cu",
+              "B.Cu"
+            ]
+          }
+        },
+        {
+          "type": "add_part",
+          "part": {
+            "id": "a",
+            "reference": "R1",
+            "value": "10k",
+            "part_type": {
+              "id": "pt_asm_demo",
+              "version": 1,
+              "digest": "sha256:4bbd2ef455e5ca9b9812dfc7b13fd56659aef290dce3ef4a07fc7f386804ab34"
+            },
+            "package_variant_id": "pkg"
+          }
+        },
+        {
+          "type": "add_part",
+          "part": {
+            "id": "b",
+            "reference": "R2",
+            "value": "10k",
+            "part_type": {
+              "id": "pt_asm_demo",
+              "version": 1,
+              "digest": "sha256:4bbd2ef455e5ca9b9812dfc7b13fd56659aef290dce3ef4a07fc7f386804ab34"
+            },
+            "package_variant_id": "pkg"
+          }
+        },
+        {
+          "type": "add_part",
+          "part": {
+            "id": "c",
+            "reference": "R3",
+            "value": "1k",
+            "part_type": {
+              "id": "pt_asm_demo",
+              "version": 1,
+              "digest": "sha256:4bbd2ef455e5ca9b9812dfc7b13fd56659aef290dce3ef4a07fc7f386804ab34"
+            },
+            "package_variant_id": "pkg"
+          }
+        },
+        {
+          "type": "add_net",
+          "net": {
+            "id": "net_1",
+            "name": "NET_1",
+            "net_class_id": "nc",
+            "pins": [
+              {
+                "part_id": "a",
+                "pin_number": "2"
+              },
+              {
+                "part_id": "b",
+                "pin_number": "2"
+              }
+            ]
+          }
+        },
+        {
+          "type": "place_part",
+          "part_id": "a",
+          "position": {
+            "x_um": 20000,
+            "y_um": 40000
+          },
+          "rotation_mdeg": 0,
+          "side": "F"
+        },
+        {
+          "type": "place_part",
+          "part_id": "b",
+          "position": {
+            "x_um": 60000,
+            "y_um": 40000
+          },
+          "rotation_mdeg": 0,
+          "side": "B"
+        },
+        {
+          "type": "place_part",
+          "part_id": "c",
+          "position": {
+            "x_um": 40000,
+            "y_um": 20000
+          },
+          "rotation_mdeg": 0,
+          "side": "F"
+        }
+      ]
+    },
+    {
+      "op_id": "op_smoke_routing",
+      "author": "a",
+      "expected_revision": 1,
+      "strict_drc": false,
+      "operations": [
+        {
+          "type": "add_trace",
+          "trace": {
+            "id": "t1",
+            "net_id": "net_1",
+            "layer": "F.Cu",
+            "width_um": 200,
+            "start": {
+              "x_um": 23000,
+              "y_um": 40000
+            },
+            "path": [
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 57000,
+                  "y_um": 40000
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "add_via",
+          "via": {
+            "id": "v1",
+            "net_id": "net_1",
+            "position": {
+              "x_um": 40000,
+              "y_um": 40000
+            },
+            "diameter_um": 600,
+            "drill_um": 300,
+            "span": [
+              "F.Cu",
+              "B.Cu"
+            ]
+          }
+        },
+        {
+          "type": "add_region",
+          "region": {
+            "id": "r1",
+            "zone_intent_id": null,
+            "net_id": "net_1",
+            "layer": "F.Cu",
+            "rings": [
+              [
+                {
+                  "x_um": 30000,
+                  "y_um": 35000
+                },
+                {
+                  "x_um": 50000,
+                  "y_um": 35000
+                },
+                {
+                  "x_um": 50000,
+                  "y_um": 45000
+                },
+                {
+                  "x_um": 30000,
+                  "y_um": 45000
+                }
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "op_id": "op_smoke_fab",
+      "author": "a",
+      "expected_revision": 2,
+      "strict_drc": false,
+      "operations": [
+        {
+          "type": "set_fab_part",
+          "fab_part": {
+            "part_id": "a",
+            "lcsc_part": "C11111",
+            "dnp": false,
+            "rotation_offset_mdeg": 0
+          }
+        },
+        {
+          "type": "set_fab_part",
+          "fab_part": {
+            "part_id": "b",
+            "lcsc_part": "C11111",
+            "dnp": false,
+            "rotation_offset_mdeg": 0
+          }
+        },
+        {
+          "type": "set_fab_part",
+          "fab_part": {
+            "part_id": "c",
+            "lcsc_part": "C22222",
+            "dnp": true,
+            "rotation_offset_mdeg": 0
+          }
+        }
+      ]
+    }
+  ],
+  "id": "bom-csv-grouping",
+  "kind": "bom_csv",
+  "description": "BOM grouping and DNP omission",
+  "expect": {
+    "groups": [
+      "R1, R2"
+    ],
+    "count": 1
+  }
+}

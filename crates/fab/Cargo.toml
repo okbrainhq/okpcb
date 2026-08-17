@@ -1,0 +1,18 @@
+[package]
+name = "okpcb-fab"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "OKPCB deterministic manufacturing exporters (BOM/CPL CSV, Gerber RS-274X/X2, Excellon 2)"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+okpcb-contracts = { path = "../contracts" }
+okpcb-core = { path = "../core" }
+
+[lints]
+workspace = true

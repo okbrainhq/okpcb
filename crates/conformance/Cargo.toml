@@ -11,9 +11,12 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 roxmltree = { workspace = true }
+base64 = { workspace = true }
 okpcb-contracts = { path = "../contracts" }
 okpcb-core = { path = "../core" }
 okpcb-projections = { path = "../projections" }
+okpcb-fab = { path = "../fab" }
+okpcb-fab-check = { path = "../fab-check" }
 
 [lints]
 workspace = true

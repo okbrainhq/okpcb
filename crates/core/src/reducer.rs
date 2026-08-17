@@ -345,11 +345,25 @@ pub fn reduce_batch(
                 changes.removed_regions.insert(region_id.clone());
                 ids
             }
-            other => {
-                return Err(ReduceError::UnsupportedOperation {
-                    index,
-                    op_type: other.kind().to_string(),
-                });
+            Operation::SetFabPart { fab_part } => {
+                let fab_part: okpcb_contracts::wire::FabPart =
+                    serde_json::from_value(fab_part.clone()).map_err(|e| {
+                        semantic(
+                            index,
+                            OpFailure {
+                                path: "/fab_part".to_string(),
+                                message: format!("invalid fab part payload: {e}"),
+                            },
+                        )
+                    })?;
+                let ids = crate::fab::set_fab_part(&mut snapshot, &fab_part)
+                    .map_err(|e| semantic(index, e))?;
+                changes.parts.insert(fab_part.part_id.clone());
+                ids
+            }
+            Operation::SetFabProfile { profile } => {
+                crate::fab::set_fab_profile(&mut snapshot, profile)
+                    .map_err(|e| semantic(index, e))?
             }
         };
 

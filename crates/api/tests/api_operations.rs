@@ -96,32 +96,31 @@ fn reused_op_id_with_changed_content_conflicts() {
 }
 
 #[test]
-fn deferred_operation_returns_semantic_invalid() {
+fn invalid_fab_profile_returns_schema_invalid() {
     let rt = tokio::runtime::Runtime::new().expect("runtime");
     let (router, _repo) = test_app();
     create(&rt, router.clone());
 
     rt.block_on(async {
-        let body = r#"{"op_id":"op_bad","author":"a","expected_revision":0,"strict_drc":false,"operations":[{"type":"set_fab_profile","profile":"jlcpcb"}]}"#;
+        let body = r#"{"op_id":"op_bad","author":"a","expected_revision":0,"strict_drc":false,"operations":[{"type":"set_fab_profile","profile":"pcbway"}]}"#;
         let resp = post(router, "/api/v1/projects/proj_000000/ops", body).await;
         assert_eq!(resp.status, StatusCode::UNPROCESSABLE_ENTITY);
         let err = resp.json()["error"].clone();
-        assert_eq!(err["code"], "SEMANTIC_INVALID");
-        assert_eq!(err["path"], "/operations/0/type");
+        assert_eq!(err["code"], "SCHEMA_INVALID");
     });
 }
 
 #[test]
-fn mixed_valid_deferred_batch_is_atomic() {
+fn mixed_valid_invalid_batch_is_atomic() {
     let rt = tokio::runtime::Runtime::new().expect("runtime");
     let (router, _repo) = test_app();
     create(&rt, router.clone());
 
     rt.block_on(async {
-        let body = r#"{"op_id":"op_mixed","author":"a","expected_revision":0,"strict_drc":false,"operations":[{"type":"set_project_name","name":"ShouldNotCommit"},{"type":"set_fab_profile","profile":"jlcpcb"}]}"#;
+        let body = r#"{"op_id":"op_mixed","author":"a","expected_revision":0,"strict_drc":false,"operations":[{"type":"set_project_name","name":"ShouldNotCommit"},{"type":"set_fab_profile","profile":"pcbway"}]}"#;
         let resp = post(router.clone(), "/api/v1/projects/proj_000000/ops", body).await;
         assert_eq!(resp.status, StatusCode::UNPROCESSABLE_ENTITY);
-        assert_eq!(resp.json()["error"]["path"], "/operations/1/type");
+        assert_eq!(resp.json()["error"]["code"], "SCHEMA_INVALID");
 
         // The valid leading item did not commit.
         let get = get(router, "/api/v1/projects/proj_000000").await;

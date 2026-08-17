@@ -1,0 +1,211 @@
+{
+  "op_id": "op_smoke_setup",
+  "author": "a",
+  "expected_revision": 0,
+  "strict_drc": false,
+  "operations": [
+    {
+      "type": "set_outline",
+      "outline": {
+        "contours": [
+          {
+            "id": "outline",
+            "kind": "outer",
+            "start": {
+              "x_um": 0,
+              "y_um": 0
+            },
+            "segments": [
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 100000,
+                  "y_um": 0
+                }
+              },
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 100000,
+                  "y_um": 80000
+                }
+              },
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 0,
+                  "y_um": 80000
+                }
+              },
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 0,
+                  "y_um": 0
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "type": "set_stackup",
+      "stackup": {
+        "board_thickness_um": 1600,
+        "layers": [
+          {
+            "name": "F.Cu",
+            "kind": "copper",
+            "thickness_um": 35
+          },
+          {
+            "name": "B.Cu",
+            "kind": "copper",
+            "thickness_um": 35
+          }
+        ]
+      }
+    },
+    {
+      "type": "set_rules",
+      "rules": {
+        "copper": {
+          "min_track_width_um": 200,
+          "min_clearance_um": 200,
+          "min_edge_clearance_um": 200,
+          "min_region_width_um": 200
+        },
+        "vias": {
+          "min_diameter_um": 600,
+          "min_drill_um": 300,
+          "min_annular_ring_um": 150
+        },
+        "drills": {
+          "min_pth_drill_um": 300,
+          "min_npth_drill_um": 300,
+          "min_slot_width_um": 500,
+          "min_hole_to_hole_um": 500,
+          "min_copper_to_hole_um": 200,
+          "min_hole_to_edge_um": 300
+        },
+        "mask": {
+          "min_sliver_um": 100,
+          "min_expansion_um": 0
+        },
+        "silk": {
+          "min_width_um": 100,
+          "min_clearance_to_mask_um": 100
+        },
+        "placement": {
+          "courtyard_clearance_um": 0,
+          "component_to_edge_um": 0
+        }
+      }
+    },
+    {
+      "type": "add_net_class",
+      "net_class": {
+        "id": "nc",
+        "track_width_um": 200,
+        "clearance_um": 200,
+        "via_diameter_um": 600,
+        "via_drill_um": 300,
+        "layer_preference": [
+          "F.Cu",
+          "B.Cu"
+        ]
+      }
+    },
+    {
+      "type": "add_part",
+      "part": {
+        "id": "a",
+        "reference": "R1",
+        "value": "10k",
+        "part_type": {
+          "id": "pt_asm_demo",
+          "version": 1,
+          "digest": "sha256:4bbd2ef455e5ca9b9812dfc7b13fd56659aef290dce3ef4a07fc7f386804ab34"
+        },
+        "package_variant_id": "pkg"
+      }
+    },
+    {
+      "type": "add_part",
+      "part": {
+        "id": "b",
+        "reference": "R2",
+        "value": "10k",
+        "part_type": {
+          "id": "pt_asm_demo",
+          "version": 1,
+          "digest": "sha256:4bbd2ef455e5ca9b9812dfc7b13fd56659aef290dce3ef4a07fc7f386804ab34"
+        },
+        "package_variant_id": "pkg"
+      }
+    },
+    {
+      "type": "add_part",
+      "part": {
+        "id": "c",
+        "reference": "R3",
+        "value": "1k",
+        "part_type": {
+          "id": "pt_asm_demo",
+          "version": 1,
+          "digest": "sha256:4bbd2ef455e5ca9b9812dfc7b13fd56659aef290dce3ef4a07fc7f386804ab34"
+        },
+        "package_variant_id": "pkg"
+      }
+    },
+    {
+      "type": "add_net",
+      "net": {
+        "id": "net_1",
+        "name": "NET_1",
+        "net_class_id": "nc",
+        "pins": [
+          {
+            "part_id": "a",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "b",
+            "pin_number": "2"
+          }
+        ]
+      }
+    },
+    {
+      "type": "place_part",
+      "part_id": "a",
+      "position": {
+        "x_um": 20000,
+        "y_um": 40000
+      },
+      "rotation_mdeg": 0,
+      "side": "F"
+    },
+    {
+      "type": "place_part",
+      "part_id": "b",
+      "position": {
+        "x_um": 60000,
+        "y_um": 40000
+      },
+      "rotation_mdeg": 0,
+      "side": "B"
+    },
+    {
+      "type": "place_part",
+      "part_id": "c",
+      "position": {
+        "x_um": 40000,
+        "y_um": 20000
+      },
+      "rotation_mdeg": 0,
+      "side": "F"
+    }
+  ]
+}

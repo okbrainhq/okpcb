@@ -8,6 +8,7 @@ pub mod circuit;
 pub mod clearance;
 pub mod connectivity;
 pub mod copper;
+pub mod export;
 pub mod history;
 pub mod leases;
 pub mod operations;

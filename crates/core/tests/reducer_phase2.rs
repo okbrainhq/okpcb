@@ -99,9 +99,9 @@ fn multiple_name_ops_execute_in_order_last_wins() {
 }
 
 #[test]
-fn deferred_operation_yields_unsupported_at_item_path() {
+fn set_fab_profile_is_enabled() {
     let base = empty_project::new("proj_a", "A");
-    let err = reduce_batch(
+    let reduced = reduce_batch(
         &base,
         &envelope(
             0,
@@ -112,19 +112,12 @@ fn deferred_operation_yields_unsupported_at_item_path() {
         ),
         &AssetCatalog::new(),
     )
-    .unwrap_err();
-
-    assert_eq!(
-        err,
-        ReduceError::UnsupportedOperation {
-            index: 0,
-            op_type: "set_fab_profile".to_string()
-        }
-    );
+    .expect("set_fab_profile is enabled in Phase 6");
+    assert_eq!(reduced.snapshot.fab.profile, "jlcpcb");
 }
 
 #[test]
-fn valid_then_deferred_rolls_back_whole_batch() {
+fn invalid_fab_operation_rolls_back_whole_batch() {
     let base = empty_project::new("proj_a", "A");
     let before = canonical(&base);
 
@@ -136,7 +129,7 @@ fn valid_then_deferred_rolls_back_whole_batch() {
             vec![
                 rename("New"),
                 Operation::SetFabProfile {
-                    profile: "jlcpcb".to_string(),
+                    profile: "pcbway".to_string(),
                 },
             ],
         ),
@@ -144,13 +137,10 @@ fn valid_then_deferred_rolls_back_whole_batch() {
     )
     .unwrap_err();
 
-    assert_eq!(
-        err,
-        ReduceError::UnsupportedOperation {
-            index: 1,
-            op_type: "set_fab_profile".to_string()
-        }
-    );
+    match err {
+        ReduceError::Semantic { index, .. } => assert_eq!(index, 1),
+        other => panic!("expected Semantic error, got {other:?}"),
+    }
     // No partial result is produced, and the base is untouched.
     assert_eq!(canonical(&base), before);
 }
@@ -249,7 +239,7 @@ fn support_matrix_enables_phase3_operations() {
         rotation_mdeg: 0,
         side: "F".to_string(),
     }));
-    assert!(!is_phase3_enabled(&Operation::SetFabProfile {
+    assert!(is_phase3_enabled(&Operation::SetFabProfile {
         profile: "jlcpcb".to_string()
     }));
 }

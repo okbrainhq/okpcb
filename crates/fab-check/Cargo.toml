@@ -1,0 +1,22 @@
+[package]
+name = "okpcb-fab-check"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "OKPCB independent manufacturing semantic checker (parse-back validation)"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+okpcb-contracts = { path = "../contracts" }
+
+[dev-dependencies]
+okpcb-fab = { path = "../fab" }
+okpcb-core = { path = "../core" }
+okpcb-contracts = { path = "../contracts" }
+
+[lints]
+workspace = true

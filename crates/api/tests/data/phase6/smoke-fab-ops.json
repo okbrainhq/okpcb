@@ -1,0 +1,35 @@
+{
+  "op_id": "op_smoke_fab",
+  "author": "a",
+  "expected_revision": 2,
+  "strict_drc": false,
+  "operations": [
+    {
+      "type": "set_fab_part",
+      "fab_part": {
+        "part_id": "a",
+        "lcsc_part": "C11111",
+        "dnp": false,
+        "rotation_offset_mdeg": 0
+      }
+    },
+    {
+      "type": "set_fab_part",
+      "fab_part": {
+        "part_id": "b",
+        "lcsc_part": "C11111",
+        "dnp": false,
+        "rotation_offset_mdeg": 0
+      }
+    },
+    {
+      "type": "set_fab_part",
+      "fab_part": {
+        "part_id": "c",
+        "lcsc_part": "C22222",
+        "dnp": true,
+        "rotation_offset_mdeg": 0
+      }
+    }
+  ]
+}

@@ -1084,6 +1084,8 @@ dependencies = [
  "http-body-util",
  "okpcb-contracts",
  "okpcb-core",
+ "okpcb-fab",
+ "okpcb-fab-check",
  "okpcb-persistence",
  "okpcb-projections",
  "serde",
@@ -1100,8 +1102,11 @@ dependencies = [
 name = "okpcb-conformance"
 version = "0.1.0"
 dependencies = [
+ "base64",
  "okpcb-contracts",
  "okpcb-core",
+ "okpcb-fab",
+ "okpcb-fab-check",
  "okpcb-projections",
  "roxmltree",
  "serde",
@@ -1129,6 +1134,31 @@ dependencies = [
  "okpcb-contracts",
  "serde",
  "serde_json",
+ "thiserror",
+]
+
+[[package]]
+name = "okpcb-fab"
+version = "0.1.0"
+dependencies = [
+ "okpcb-contracts",
+ "okpcb-core",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror",
+]
+
+[[package]]
+name = "okpcb-fab-check"
+version = "0.1.0"
+dependencies = [
+ "okpcb-contracts",
+ "okpcb-core",
+ "okpcb-fab",
+ "serde",
+ "serde_json",
+ "sha2",
  "thiserror",
 ]
 

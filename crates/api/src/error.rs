@@ -76,6 +76,26 @@ pub fn semantic_invalid(path: Option<String>, message: impl Into<String>) -> Res
     )
 }
 
+/// A `422 SEMANTIC_INVALID` response carrying structured diagnostics.
+pub fn semantic_invalid_with_diagnostics(
+    path: Option<String>,
+    message: impl Into<String>,
+    diagnostics: &[okpcb_contracts::wire::Diagnostic],
+) -> Response {
+    let diags = diagnostics
+        .iter()
+        .map(|d| serde_json::to_value(d).unwrap_or(Value::Null))
+        .collect();
+    error_response(
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "SEMANTIC_INVALID",
+        message.into(),
+        path,
+        None,
+        diags,
+    )
+}
+
 /// A `409 ASSET_VERSION_CONFLICT` response at `/version`.
 pub fn asset_version_conflict(message: impl Into<String>) -> Response {
     error_response(

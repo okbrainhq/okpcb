@@ -22,6 +22,8 @@ okpcb-contracts = { path = "../contracts" }
 okpcb-core = { path = "../core" }
 okpcb-persistence = { path = "../persistence" }
 okpcb-projections = { path = "../projections" }
+okpcb-fab = { path = "../fab" }
+okpcb-fab-check = { path = "../fab-check" }
 
 [dev-dependencies]
 tower = { workspace = true }

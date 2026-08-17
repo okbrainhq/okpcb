@@ -1,0 +1,153 @@
+{
+  "id": "fp_asm_demo",
+  "version": 1,
+  "digest": "sha256:03830be6fbada8d58ab0b585cb255c6558a7fd0edc1fde58d17145b5e503df3b",
+  "name": "AsmDemo-4Pad",
+  "origin": {
+    "x_um": 0,
+    "y_um": 0
+  },
+  "pads": [
+    {
+      "number": "1",
+      "kind": "smd",
+      "at": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "roundrect",
+        "size": {
+          "w_um": 1200,
+          "h_um": 600
+        },
+        "radius_um": 150
+      },
+      "copper": {
+        "mode": "surface",
+        "layer": "*.Cu"
+      },
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "mask_expansion_um": 0,
+      "paste_expansion_um": 0,
+      "layer_shape_overrides": [],
+      "drill": null,
+      "zone_connect": "inherit",
+      "thermal": null
+    },
+    {
+      "number": "2",
+      "kind": "pth",
+      "at": {
+        "x_um": 3000,
+        "y_um": 0
+      },
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "circle",
+        "diameter_um": 600
+      },
+      "copper": {
+        "mode": "span",
+        "from_layer": "F.Cu",
+        "to_layer": "B.Cu"
+      },
+      "mask_layers": [
+        "F.Mask",
+        "B.Mask"
+      ],
+      "paste_layers": [],
+      "mask_expansion_um": 0,
+      "paste_expansion_um": 0,
+      "layer_shape_overrides": [],
+      "drill": {
+        "kind": "round",
+        "diameter_um": 300,
+        "offset": {
+          "x_um": 0,
+          "y_um": 0
+        }
+      },
+      "zone_connect": "solid",
+      "thermal": null
+    },
+    {
+      "number": "3",
+      "kind": "npth",
+      "at": {
+        "x_um": 6000,
+        "y_um": 0
+      },
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "circle",
+        "diameter_um": 800
+      },
+      "copper": null,
+      "mask_layers": [],
+      "paste_layers": [],
+      "mask_expansion_um": 0,
+      "paste_expansion_um": 0,
+      "layer_shape_overrides": [],
+      "drill": {
+        "kind": "round",
+        "diameter_um": 400,
+        "offset": {
+          "x_um": 0,
+          "y_um": 0
+        }
+      },
+      "zone_connect": "inherit",
+      "thermal": null
+    },
+    {
+      "number": "4",
+      "kind": "pth",
+      "at": {
+        "x_um": 9000,
+        "y_um": 0
+      },
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "oval",
+        "size": {
+          "w_um": 2000,
+          "h_um": 800
+        }
+      },
+      "copper": {
+        "mode": "span",
+        "from_layer": "F.Cu",
+        "to_layer": "B.Cu"
+      },
+      "mask_layers": [
+        "F.Mask",
+        "B.Mask"
+      ],
+      "paste_layers": [],
+      "mask_expansion_um": 0,
+      "paste_expansion_um": 0,
+      "layer_shape_overrides": [],
+      "drill": {
+        "kind": "slot",
+        "length_um": 1500,
+        "width_um": 500,
+        "rotation_mdeg": 0,
+        "offset": {
+          "x_um": 0,
+          "y_um": 0
+        }
+      },
+      "zone_connect": "solid",
+      "thermal": null
+    }
+  ],
+  "graphics": [],
+  "courtyard": null
+}

@@ -176,13 +176,10 @@ impl Operation {
         }
     }
 
-    /// True when this operation is still deferred (Phase 5 does not implement
-    /// the `fab` domain operations yet).
+    /// True when this operation is still deferred to a later phase. Phase 6
+    /// activates the `fab` domain operations, so no v1 operation is deferred.
     pub fn is_deferred(&self) -> bool {
-        matches!(
-            self,
-            Operation::SetFabPart { .. } | Operation::SetFabProfile { .. }
-        )
+        false
     }
 }
 

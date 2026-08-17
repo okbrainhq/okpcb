@@ -97,15 +97,21 @@ fn reducer_failure_writes_nothing() {
     let repo = atomic_repo();
     repo.create_project("P").expect("create");
 
-    // A deferred operation fails reduction after the head snapshot is read.
+    // A semantically-invalid operation fails reduction after the head snapshot
+    // is read (set_fab_part references an unknown part).
     let env = envelope(
         "op_bad",
         0,
         true,
         vec![
             rename("One"),
-            okpcb_contracts::wire::Operation::SetFabProfile {
-                profile: "jlcpcb".to_string(),
+            okpcb_contracts::wire::Operation::SetFabPart {
+                fab_part: serde_json::json!({
+                    "part_id": "nope",
+                    "lcsc_part": null,
+                    "dnp": false,
+                    "rotation_offset_mdeg": 0,
+                }),
             },
         ],
     );

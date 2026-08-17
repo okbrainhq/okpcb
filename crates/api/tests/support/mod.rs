@@ -154,3 +154,33 @@ pub async fn create_routing_demo(router: Router) -> String {
     let _ = fp_digest;
     pid
 }
+
+/// Build the Phase 6 smoke board via the HTTP API (footprint/part-type/project
+/// plus circuit/board/routing/fab operations). Returns the project id.
+pub async fn create_phase6_smoke(router: Router) -> String {
+    let fp = include_str!("../data/phase6/footprint-assembly-demo-v1.json");
+    let pt = include_str!("../data/phase6/part-type-assembly-demo-v1.json");
+    let setup = include_str!("../data/phase6/smoke-circuit-board-ops.json");
+    let routing = include_str!("../data/phase6/smoke-routing-region-ops.json");
+    let fab = include_str!("../data/phase6/smoke-fab-ops.json");
+
+    let fp_resp = post(router.clone(), "/api/v1/footprints", fp).await;
+    assert_eq!(fp_resp.status, StatusCode::CREATED, "{fp_resp:?}");
+    let pt_resp = post(router.clone(), "/api/v1/part-types", pt).await;
+    assert_eq!(pt_resp.status, StatusCode::CREATED, "{pt_resp:?}");
+
+    let proj_resp = post(
+        router.clone(),
+        "/api/v1/projects",
+        r#"{"name":"phase6-smoke"}"#,
+    )
+    .await;
+    assert_eq!(proj_resp.status, StatusCode::CREATED);
+    let pid = proj_resp.json()["id"].as_str().unwrap().to_string();
+
+    for body in [setup, routing, fab] {
+        let resp = post(router.clone(), &format!("/api/v1/projects/{pid}/ops"), body).await;
+        assert_eq!(resp.status, StatusCode::OK, "{resp:?}");
+    }
+    pid
+}

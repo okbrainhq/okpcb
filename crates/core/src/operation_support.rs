@@ -1,15 +1,19 @@
-//! Phase 4 operation support matrix.
+//! Operation support matrix.
 //!
-//! Twenty operations are executable in Phase 4: `set_project_name` (Phase 2),
-//! the eleven circuit/asset operations (Phase 3), and the eight board-domain
-//! operations (`set_outline`, `set_stackup`, `set_rules`, `place_part`,
-//! `move_part`, `rotate_part`, `flip_part`, `unplace_part`). Every other
-//! discriminator is recognized by the wire enum but deferred to a later phase;
-//! the reducer rejects it as `SEMANTIC_INVALID` without persisting anything.
+//! Phase 6 enables every v1 operation: `set_project_name` (Phase 2), the eleven
+//! circuit/asset operations (Phase 3), the eight board-domain operations
+//! (Phase 4), the copper operations (Phase 5), and the two fab operations
+//! (`set_fab_part`, `set_fab_profile`). No discriminator is deferred.
 
 use okpcb_contracts::wire::Operation;
 
-/// True only for operations the Phase 4 reducer can apply.
+/// True only for operations the reducer can apply (all of them in Phase 6).
+pub fn is_phase6_enabled(op: &Operation) -> bool {
+    !op.is_deferred()
+}
+
+/// True only for operations the Phase 4 reducer can apply (Phase 5/6 are strict
+/// supersets, so this remains accurate for the Phase 4 suite).
 pub fn is_phase4_enabled(op: &Operation) -> bool {
     !op.is_deferred()
 }
