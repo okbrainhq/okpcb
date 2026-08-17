@@ -495,18 +495,22 @@ fn placement() -> BTreeMap<&'static str, (i64, i64, i64, &'static str)> {
     f(&mut m, "part_r1", 23000, 26100);  // bias (v_mid_3/in_3)
     f(&mut m, "part_c1", 25000, 26100);  // fb C (inv/out)
     f(&mut m, "part_c9", 25000, 27900);  // 10u decouple
-    // ---- U3 summing + wipers + mids (left of U3, U3A pins x=12765).
+    // ---- U3 summing + wipers (left of U3, U3A pins x=12765). The four wiper
+    // resistors (r17-r20) + summing feedback (r25/c13/r26) stay here; the four
+    // MID resistors (r21-r24) live between the VREF trunk and their channel per
+    // §7.2, which relieves the summing region of eight via fanouts.
     f(&mut m, "part_r25", 9800, 31600); // summing fb 22k
     f(&mut m, "part_c13", 9800, 33400); // summing fb 100p
     f(&mut m, "part_r26", 7200, 31600);  // output 1k
-    f(&mut m, "part_r17", 7200, 29600);  // CH3 wiper
-    f(&mut m, "part_r18", 9800, 29600); // CH4 wiper
-    f(&mut m, "part_r19", 7200, 35200);  // CH1 wiper
-    f(&mut m, "part_r20", 9800, 35200); // CH2 wiper
-    f(&mut m, "part_r21", 7200, 37200);  // CH1 mid
-    f(&mut m, "part_r22", 9800, 37200); // CH2 mid
-    f(&mut m, "part_r23", 7200, 27800);  // CH4 mid
-    f(&mut m, "part_r24", 9800, 27800); // CH3 mid
+    f(&mut m, "part_r17", 7200, 29600);  // CH3 wiper (pin1->rv3, pin2->mix_sum_inv)
+    f(&mut m, "part_r18", 9800, 29600); // CH4 wiper (pin1->rv4, pin2->mix_sum_inv)
+    f(&mut m, "part_r19", 7200, 35200);  // CH1 wiper (pin1->rv1, pin2->mix_sum_inv)
+    f(&mut m, "part_r20", 9800, 35200); // CH2 wiper (pin1->rv2, pin2->mix_sum_inv)
+    // ---- Mid resistors R21-R24 (between VREF trunk and each channel).
+    f(&mut m, "part_r21", 25000, 38000);  // CH1 mid (pin1->v_mid_1, pin2->net_v_mid)
+    f(&mut m, "part_r22", 4600, 37200);   // CH2 mid (pin1->v_mid_2, pin2->net_v_mid)
+    f(&mut m, "part_r23", 4600, 30000);   // CH4 mid (pin1->v_mid_4, pin2->net_v_mid)
+    f(&mut m, "part_r24", 24000, 28800);  // CH3 mid (pin1->v_mid_3, pin2->net_v_mid)
     // ---- U3 VREF (right of U3, U3B pins x=17715).
     f(&mut m, "part_r29", 20000, 30000);
     f(&mut m, "part_r27", 20000, 32000);
@@ -689,7 +693,6 @@ fn is_b_net(n: &str) -> bool {
             | "net_in_3"
             | "net_in_4"
             | "net_mixout"
-            | "net_mix_sum_inv"
             | "net_ch1_gain_top"
             | "net_ch1_gain_wiper"
             | "net_ch2_gain_top"
