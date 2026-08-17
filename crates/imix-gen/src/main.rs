@@ -159,17 +159,9 @@ fn build_footprints() -> Vec<Value> {
                 "layer_shape_overrides": [], "drill": null, "zone_connect": "inherit", "thermal": null
             }));
         }
-        pads.push(json!({
-            "number": "9", "kind": "smd",
-            "at": { "x_um": 0, "y_um": 0 }, "rotation_mdeg": 0,
-            "shape": { "kind": "rect", "size": { "w_um": 2290, "h_um": 3000 } },
-            "copper": { "mode": "surface", "layer": "*.Cu" },
-            "mask_layers": ["*.Mask"], "paste_layers": [],
-            "mask_expansion_um": 0, "paste_expansion_um": 0,
-            "layer_shape_overrides": [], "drill": null, "zone_connect": "solid", "thermal": null
-        }));
+        // MCP6002-xSN is a standard SOIC-8 (no exposed pad); no EP pad.
         out.push(finish_footprint(
-            "fp-soic8-ep-3p9x4p9-p127", "SOIC-8 EP 3.9x4.9mm 1.27mm pitch", pads,
+            "fp-soic8-ep-3p9x4p9-p127", "SOIC-8 3.9x4.9mm 1.27mm pitch", pads,
             courtyard(&[(-4500, -3300), (4500, -3300), (4500, 3300), (-4500, 3300)]),
         ));
     }
@@ -1143,11 +1135,18 @@ fn route_net(
             labels.push(p.object_ref.clone());
         }
 
-        // B.Cu trunk: MST over the shared via sites + PTH connection points.
-        let trunk = route_mst_on(&g, &conn, &cells, net_id, width, "B.Cu", tr_seq)?;
+        // B.Cu trunk: for power nets the inner planes (In1 = GND, In2 = V_SUPPLY)
+        // connect the via sites + PTH pads directly, so no B.Cu trunk is needed —
+        // the fanout vias reach the plane on their own. Everything else needs an
+        // explicit B.Cu trunk.
         let mut ops = stub_ops;
-        ops.extend(trunk.ops);
-        Ok(RouteOut { ops, f_pts: stub_pts, b_pts: trunk.pts, vias: new_vias })
+        let mut b_pts = Vec::new();
+        if net_id != "net_gnd" && net_id != "net_v_supply" {
+            let trunk = route_mst_on(&g, &conn, &cells, net_id, width, "B.Cu", tr_seq)?;
+            ops.extend(trunk.ops);
+            b_pts = trunk.pts;
+        }
+        Ok(RouteOut { ops, f_pts: stub_pts, b_pts, vias: new_vias })
     } else {
         // ---- F.Cu: plain MST over all pads. ----
         for p in ps {
