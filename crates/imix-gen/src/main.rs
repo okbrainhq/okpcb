@@ -466,7 +466,8 @@ fn placement() -> BTreeMap<&'static str, (i64, i64, i64, &'static str)> {
     m.insert("part_rv4", (7747, 17018, 0, "B"));
     // Op-amps (independent). U1/U2 rotated 180 so A-unit faces the right pots,
     // B-unit faces the left pots. U3 central, unit A (summing) left, B (VREF) right.
-    m.insert("part_u1", (15240, 23000, 180000, "F"));
+    // U1 is pushed up so its V+ via fanout clears the bottom-left pot (RV4).
+    m.insert("part_u1", (15240, 25500, 180000, "F"));
     m.insert("part_u2", (15240, 39000, 180000, "F"));
     m.insert("part_u3", (15240, 31000, 0, "F"));
     // Independent passive placement (functional blocks, 3500um columns, wide
@@ -484,7 +485,7 @@ fn placement() -> BTreeMap<&'static str, (i64, i64, i64, &'static str)> {
     f(&mut m, "part_r28", 21500, 30000);
     f(&mut m, "part_c15", 25000, 35600);
     f(&mut m, "part_c18", 25000, 32800);
-    f(&mut m, "part_c16", 28500, 35600);
+    f(&mut m, "part_c16", 5500, 34000);
     // CH1 (top-right).
     f(&mut m, "part_r11", 21500, 38400);
     f(&mut m, "part_c3", 25000, 38400);
@@ -540,23 +541,32 @@ const BOARD_W: i64 = 30480;
 const BOARD_H: i64 = 68580;
 const CLEARANCE: i64 = 200;
 const COPPER_TO_HOLE: i64 = 200;
-const VIA_DIAM: i64 = 1000;
+const VIA_DIAM: i64 = 600;
 const VIA_DRILL: i64 = 300;
-const VIA_OFFSET: i64 = 700;
 const VIA_ANNULUS: i64 = VIA_DIAM / 2;
-const VIA_CONN: i64 = VIA_OFFSET - VIA_ANNULUS;
+
+/// The via position for an SMD pad that must transition to B.Cu: fanned outward
+/// (away from the footprint origin) just beyond the pad edge + clearance. The
+/// connection point (for both the F.Cu stub and the B.Cu trace) is the via
+/// center, which sits inside the reserved-via exclusion zone.
+fn via_pos(p: &PadInfo) -> (i64, i64) {
+    let half_fan = if p.fan_x != 0 { p.hx } else { p.hy };
+    let off = half_fan + CLEARANCE + VIA_ANNULUS;
+    (p.x + p.fan_x * off, p.y + p.fan_y * off)
+}
 
 #[derive(Clone)]
 struct PadInfo {
     object_ref: String,
-    part_id: String,
-    pad_number: String,
     net_id: Option<String>,
     x: i64,
     y: i64,
     hx: i64,
     hy: i64,
     drill_radius: Option<i64>,
+    /// Unit fanout direction (away from the footprint origin) for SMD→via stubs.
+    fan_x: i64,
+    fan_y: i64,
 }
 
 fn shape_halfs(shape: &okpcb_core::geometry::ResolvedShape) -> (i64, i64) {
@@ -599,16 +609,25 @@ fn collect_pads(
             let Some((hx, hy)) = halfs else {
                 continue;
             };
+            // Fanout direction: dominant axis away from the placement (footprint)
+            // origin, so dense SMD pads fan outward instead of into each other.
+            let dx = pad.center.x_um - placement.position.x_um;
+            let dy = pad.center.y_um - placement.position.y_um;
+            let (fan_x, fan_y) = if dx.abs() >= dy.abs() {
+                (dx.signum(), 0)
+            } else {
+                (0, dy.signum())
+            };
             pads.push(PadInfo {
                 object_ref: okpcb_contracts::wire::pad_object_ref(&part.id, &pad.number),
-                part_id: part.id.clone(),
-                pad_number: pad.number.clone(),
                 net_id: pad_net.get(&pad.number).cloned(),
                 x: pad.center.x_um,
                 y: pad.center.y_um,
                 hx,
                 hy,
                 drill_radius,
+                fan_x,
+                fan_y,
             });
         }
     }
@@ -620,6 +639,45 @@ fn collect_pads(
 
 fn width_for(net_class: &str) -> i64 {
     if net_class == "power" { 400 } else { 200 }
+}
+
+/// Long/global nets that route on B.Cu with via fanout. Everything else stays
+/// on F.Cu. Explicit list (not a span heuristic) so the layer assignment is
+/// stable and matches the functional intent.
+fn is_b_net(n: &str) -> bool {
+    matches!(
+        n,
+        "net_gnd"
+            | "net_v_supply"
+            | "net_v_mid"
+            | "net_in_1"
+            | "net_in_2"
+            | "net_in_3"
+            | "net_in_4"
+            | "net_mixout"
+            | "net_mix_sum_inv"
+            | "net_ch1_gain_top"
+            | "net_ch1_gain_wiper"
+            | "net_ch2_gain_top"
+            | "net_ch2_gain_wiper"
+            | "net_ch3_gain_top"
+            | "net_ch3_gain_wiper"
+            | "net_ch4_gain_top"
+            | "net_ch4_gain_wiper"
+    )
+}
+
+/// F.Cu routing phase: gap-crossing feedback/midrail nets first (they need the
+/// straight shot across the op-amp↔passive corridor), local R↔pot gain nets
+/// second, the rest last.
+fn f_phase(n: &str) -> u8 {
+    if n.contains("preamp") || n.starts_with("net_v_mid_") || n.contains("vref") {
+        0
+    } else if n.contains("gain") {
+        1
+    } else {
+        2
+    }
 }
 
 /// Verify no two pads of different parts overlap or are within clearance.
@@ -828,6 +886,27 @@ fn cell_of(x: i64, y: i64) -> (usize, usize) {
     ((x / CELL) as usize, (y / CELL) as usize)
 }
 
+/// The grid cells covered by a disk (used as a via's reachable connection cells).
+fn disk_cells(cx: i64, cy: i64, r: i64) -> Vec<(usize, usize)> {
+    let mut cells = Vec::new();
+    let i0 = ((cx - r).max(0) / CELL) as usize;
+    let i1 = ((cx + r).min(BOARD_W) / CELL) as usize;
+    let j0 = ((cy - r).max(0) / CELL) as usize;
+    let j1 = ((cy + r).min(BOARD_H) / CELL) as usize;
+    for j in j0..=j1 {
+        for i in i0..=i1 {
+            let wx = (i as i64) * CELL + CELL / 2;
+            let wy = (j as i64) * CELL + CELL / 2;
+            let dx = wx - cx;
+            let dy = wy - cy;
+            if dx * dx + dy * dy <= r * r {
+                cells.push((i, j));
+            }
+        }
+    }
+    cells
+}
+
 fn simplify(points: &[(i64, i64)]) -> Vec<(i64, i64)> {
     let mut out: Vec<(i64, i64)> = Vec::new();
     for &p in points {
@@ -897,6 +976,67 @@ fn build_grid(
     g
 }
 
+/// Debug: report what blocks a pad's connection cell on the current layer.
+fn why_blocked(
+    pad: &PadInfo,
+    on_b: bool,
+    pads: &[PadInfo],
+    holes: &[(i64, i64, i64)],
+    vias: &[(i64, i64)],
+    reserved: &[(i64, i64, String)],
+    prev_traces: &[(i64, i64, i64)],
+    th: i64,
+) -> String {
+    let (cx, cy) = if pad.drill_radius.is_some() || !on_b {
+        (pad.x, pad.y)
+    } else {
+        via_pos(pad)
+    };
+    let mut out = Vec::new();
+    for &(hx, hy, hr) in holes {
+        let d = (hx - cx).abs() + (hy - cy).abs();
+        if d <= hr + COPPER_TO_HOLE + th + CELL {
+            out.push(format!("hole@({hx},{hy}) r={hr}"));
+        }
+    }
+    for &(vx, vy) in vias {
+        let d = (vx - cx).abs() + (vy - cy).abs();
+        if d <= VIA_ANNULUS + CLEARANCE + th + CELL {
+            out.push(format!("via@({vx},{vy})"));
+        }
+    }
+    for &(rx, ry, ref rn) in reserved {
+        let d = (rx - cx).abs() + (ry - cy).abs();
+        if d <= VIA_ANNULUS + CLEARANCE + th + CELL {
+            out.push(format!("reserved({rn})@({rx},{ry})"));
+        }
+    }
+    for p in pads {
+        if p.object_ref == pad.object_ref {
+            continue;
+        }
+        if on_b && p.drill_radius.is_none() {
+            continue;
+        }
+        let dx = (p.x - cx).abs();
+        let dy = (p.y - cy).abs();
+        if dx <= p.hx + CLEARANCE + th + CELL && dy <= p.hy + CLEARANCE + th + CELL {
+            out.push(format!("pad {}@({},{}) hx={} hy={}", p.object_ref, p.x, p.y, p.hx, p.hy));
+        }
+    }
+    for &(tx, ty, pt_th) in prev_traces {
+        let d = (tx - cx).abs() + (ty - cy).abs();
+        if d <= pt_th + CLEARANCE + th + CELL {
+            out.push(format!("trace@({tx},{ty})"));
+        }
+    }
+    if out.is_empty() {
+        "no obvious blocker".to_string()
+    } else {
+        out.join("; ")
+    }
+}
+
 struct RouteOut {
     ops: Vec<Operation>,
     f_pts: Vec<(i64, i64, i64)>,
@@ -918,7 +1058,7 @@ fn route_net(
     tr_seq: &mut u64,
     via_seq: &mut u64,
     layer: &str,
-) -> Option<RouteOut> {
+) -> Result<RouteOut, String> {
     let on_b = layer == "B.Cu";
     let th = width / 2;
 
@@ -928,11 +1068,12 @@ fn route_net(
     let mut cells: Vec<Vec<(usize, usize)>> = Vec::with_capacity(n);
     let mut stub_ops: Vec<Operation> = Vec::new();
     let mut new_vias: Vec<(i64, i64)> = Vec::new();
+    let mut stub_pts: Vec<(i64, i64, i64)> = Vec::new();
     for p in ps {
         if on_b && p.drill_radius.is_none() {
-            // SMD pad: add a via at +OFFSET and an F.Cu stub to the annulus.
-            let (vx, vy) = (p.x, p.y + VIA_OFFSET);
-            let (cx, cy) = (p.x, p.y + VIA_CONN);
+            // SMD pad: add an outward-fanned via and an F.Cu stub to its center.
+            let (vx, vy) = via_pos(p);
+            let (cx, cy) = (vx, vy);
             *via_seq += 1;
             let vid = format!("via_{via_seq:04}");
             stub_ops.push(Operation::AddVia {
@@ -959,7 +1100,18 @@ fn route_net(
             });
             new_vias.push((vx, vy));
             conn.push((cx, cy));
-            cells.push(vec![cell_of(cx, cy)]);
+            cells.push(disk_cells(cx, cy, VIA_ANNULUS));
+            // Rasterize the F.Cu stub so later F.Cu routes cannot cross it.
+            let steps = if p.fan_x != 0 {
+                ((vx - p.x).abs() / CELL) as usize
+            } else {
+                ((vy - p.y).abs() / CELL) as usize
+            };
+            for k in 0..=steps {
+                let sx = p.x + p.fan_x * (k as i64) * CELL;
+                let sy = p.y + p.fan_y * (k as i64) * CELL;
+                stub_pts.push((sx, sy, th));
+            }
         } else if p.drill_radius.is_some() {
             // PTH pad: connection on the annular ring (+X), cells exclude the drill.
             let (cx, cy) = (p.x + p.hx - 100, p.y);
@@ -999,9 +1151,9 @@ fn route_net(
         }
     }
 
-    let mut g = build_grid(pads, holes, if on_b { prev_b } else { prev_f }, vias, reserved, net_id, th, on_b);
+    let g = build_grid(pads, holes, if on_b { prev_b } else { prev_f }, vias, reserved, net_id, th, on_b);
     let mut ops = stub_ops;
-    let mut f_pts: Vec<(i64, i64, i64)> = Vec::new();
+    let mut f_pts: Vec<(i64, i64, i64)> = stub_pts;
     let mut b_pts: Vec<(i64, i64, i64)> = Vec::new();
     for (i, j) in &mst {
         let gw = g.gw;
@@ -1016,29 +1168,30 @@ fn route_net(
             .filter(|&(i, j)| g.cost[j * gw + i] != BLOCKED)
             .map(|(i, j)| j * gw + i)
             .collect();
+        if src_cells.is_empty() {
+            return Err(format!(
+                "{net_id} on {layer}: src pad `{}` fully blocked [{}]",
+                ps[*i].object_ref,
+                why_blocked(&ps[*i], on_b, pads, holes, vias, reserved, if on_b { prev_b } else { prev_f }, th)
+            ));
+        }
+        if goal_cells.is_empty() {
+            return Err(format!(
+                "{net_id} on {layer}: goal pad `{}` fully blocked [{}]",
+                ps[*j].object_ref,
+                why_blocked(&ps[*j], on_b, pads, holes, vias, reserved, if on_b { prev_b } else { prev_f }, th)
+            ));
+        }
         let path = match bfs_route(&g, &src_cells, &goal_cells) {
             Some(p) => p,
             None => {
-                eprintln!("FAIL {net_id} on {layer}: conn {:?} -> {:?} src={} goals={}", conn[*i], conn[*j], src_cells.len(), goal_cells.len());
-                let (cx, cy) = conn[*j];
-                let (gx, gy) = (cx / CELL, cy / CELL);
-                let gw = g.gw;
-                let goal_idx = (gy as usize) * gw + gx as usize;
-                eprintln!("goal cell cost = {}", g.cost[goal_idx]);
-                // Find closest reserved via and prev_b point.
-                let mut nearest = (i64::MAX, "none");
-                for &(rx, ry, ref rn) in reserved {
-                    let d = (rx - cx).abs() + (ry - cy).abs();
-                    if d < nearest.0 { nearest = (d, Box::leak(format!("reserved via {rn}").into_boxed_str())); }
-                }
-                eprintln!("nearest reserved via: {:?}", nearest);
-                let mut nearest_p = (i64::MAX, 0, 0);
-                for &(tx, ty, _) in prev_b {
-                    let d = (tx - cx).abs() + (ty - cy).abs();
-                    if d < nearest_p.0 { nearest_p = (d, tx, ty); }
-                }
-                eprintln!("nearest prev_b: {:?}", nearest_p);
-                return None;
+                return Err(format!(
+                    "{net_id} on {layer}: no path `{}` -> `{}` (src={} goals={})",
+                    ps[*i].object_ref,
+                    ps[*j].object_ref,
+                    src_cells.len(),
+                    goal_cells.len()
+                ));
             }
         };
         let pts: Vec<(i64, i64)> = path
@@ -1063,17 +1216,20 @@ fn route_net(
                 .collect(),
         };
         ops.push(Operation::AddTrace { trace });
+        // Mark the full routed path (every cell, not just simplified vertices) so
+        // later routes cannot cross a mid-segment.
         if on_b {
-            b_pts.extend(sp.iter().map(|&(x, y)| (x, y, th)));
+            b_pts.extend(pts.iter().map(|&(x, y)| (x, y, th)));
         } else {
-            f_pts.extend(sp.iter().map(|&(x, y)| (x, y, th)));
+            f_pts.extend(pts.iter().map(|&(x, y)| (x, y, th)));
         }
     }
-    Some(RouteOut { ops, f_pts, b_pts, vias: new_vias })
+    Ok(RouteOut { ops, f_pts, b_pts, vias: new_vias })
 }
 
 /// Build all routing operations: local nets on F.Cu, long nets on B.Cu (with
-/// vias), plus the two inner planes connected via the power-header PTH pads.
+/// 600/300 µm through vias), plus the two inner planes connected via the
+/// power-header PTH pads.
 fn route_ops(
     snap: &okpcb_contracts::wire::ProjectSnapshot,
     catalog: &AssetCatalog,
@@ -1096,22 +1252,38 @@ fn route_ops(
         (maxx - minx) + (maxy - miny)
     };
 
-    // Split nets by span: short (F.Cu) vs long (B.Cu). Plane nets stay long.
+    // Long/global nets route on B.Cu (with via fanout); everything local on F.Cu.
     let mut f_nets: Vec<String> = Vec::new();
     let mut b_nets: Vec<String> = Vec::new();
     for n in net_pads.keys() {
-        if span(n) > 20000 {
+        if is_b_net(n) {
             b_nets.push(n.clone());
         } else {
             f_nets.push(n.clone());
         }
     }
-    f_nets.sort_by_key(|n| (span(n), n.clone()));
-    // Route the two plane nets first on B.Cu (they are the global trunks).
+    // Route local nets first: gap-crossing feedback/midrail, then local gain
+    // nets, then the rest — smallest span within each phase.
+    f_nets.sort_by_key(|n| (f_phase(n), span(n), n.clone()));
     b_nets.sort_by_key(|n| {
-        let plane = (n == "net_gnd" || n == "net_v_supply") as i64;
-        (plane, span(n), n.clone())
+        let plane_first = match n.as_str() {
+            "net_gnd" => 0,
+            "net_v_supply" => 1,
+            _ => 2,
+        };
+        (plane_first, span(n), n.clone())
     });
+
+    // Fixed reserved via positions for all B.Cu SMD pads (deterministic).
+    let mut reserved: Vec<(i64, i64, String)> = Vec::new();
+    for n in &b_nets {
+        for p in &net_pads[n] {
+            if p.drill_radius.is_none() {
+                let (vx, vy) = via_pos(p);
+                reserved.push((vx, vy, n.clone()));
+            }
+        }
+    }
 
     let mut ops: Vec<Operation> = Vec::new();
     let mut prev_f: Vec<(i64, i64, i64)> = Vec::new();
@@ -1119,33 +1291,32 @@ fn route_ops(
     let mut vias: Vec<(i64, i64)> = Vec::new();
     let mut tr_seq = 0u64;
     let mut via_seq = 0u64;
-
-    // Reserve all B.Cu via positions (pad +700) so traces never route through them.
-    let mut reserved: Vec<(i64, i64, String)> = Vec::new();
-    for n in &b_nets {
-        for p in &net_pads[n] {
-            if p.drill_radius.is_none() {
-                reserved.push((p.x, p.y + VIA_OFFSET, n.clone()));
-            }
-        }
-    }
-
-    // Route F.Cu nets first (local), then B.Cu nets (long).
+    let mut failures: Vec<String> = Vec::new();
     for (layer, nets) in [("F.Cu", &f_nets), ("B.Cu", &b_nets)] {
         for net_id in nets {
             let mut ps = net_pads[net_id].clone();
             ps.sort_by_key(|p| (p.y, p.x, p.object_ref.clone()));
             let width = width_for(classes.get(net_id.as_str()).copied().unwrap_or("audio"));
-            let out = route_net(net_id, &ps, width, &pads, &holes, &prev_f, &prev_b, &vias, &reserved, &mut tr_seq, &mut via_seq, layer)
-                .unwrap_or_else(|| panic!("no route for {net_id} on {layer}"));
-            ops.extend(out.ops);
-            prev_f.extend(out.f_pts);
-            prev_b.extend(out.b_pts);
-            vias.extend(out.vias);
+            match route_net(net_id, &ps, width, &pads, &holes, &prev_f, &prev_b, &vias, &reserved, &mut tr_seq, &mut via_seq, layer) {
+                Ok(out) => {
+                    ops.extend(out.ops);
+                    prev_f.extend(out.f_pts);
+                    prev_b.extend(out.b_pts);
+                    vias.extend(out.vias);
+                }
+                Err(msg) => {
+                    eprintln!("ROUTE FAIL: {msg}");
+                    failures.push(net_id.clone());
+                }
+            }
         }
     }
+    if !failures.is_empty() {
+        eprintln!("unroutable nets ({}): {:?}", failures.len(), failures);
+        std::process::exit(2);
+    }
 
-    // Planes (connected via GND1/V_SUPPLY1 PTH pads; vias do not reach inner layers).
+    // Planes (connected via GND1/V_SUPPLY1 PTH pads; those span all four layers).
     let gnd_aps = antipads(snap, catalog, "net_gnd");
     let vsupply_aps = antipads(snap, catalog, "net_v_supply");
     ops.push(Operation::AddZoneIntent { zone_intent: zone_intent("zone_gnd_in1", "net_gnd", "In1.Cu") });
