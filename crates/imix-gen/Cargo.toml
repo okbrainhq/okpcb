@@ -1,0 +1,22 @@
+[package]
+name = "okpcb-imix-gen"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "OKPCB Phase 7 dev-time generator: deterministically authors the IMIX de novo design and emits frozen fixtures. Not part of the product kernel."
+
+[[bin]]
+name = "okpcb-imix-gen"
+path = "src/main.rs"
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+okpcb-contracts = { path = "../contracts" }
+okpcb-core = { path = "../core" }
+okpcb-fab = { path = "../fab" }
+okpcb-fab-check = { path = "../fab-check" }
+
+[lints]
+workspace = true

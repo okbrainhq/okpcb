@@ -1163,6 +1163,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "okpcb-imix-gen"
+version = "0.1.0"
+dependencies = [
+ "okpcb-contracts",
+ "okpcb-core",
+ "okpcb-fab",
+ "okpcb-fab-check",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "okpcb-persistence"
 version = "0.1.0"
 dependencies = [
