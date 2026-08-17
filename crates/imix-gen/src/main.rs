@@ -980,7 +980,6 @@ fn build_grid(
     holes: &[(i64, i64, i64)],
     prev_traces: &[(i64, i64, i64)],
     vias: &[(i64, i64)],
-    reserved: &[(i64, i64, String)],
     net_id: &str,
     th: i64,
     on_b: bool,
@@ -1001,11 +1000,6 @@ fn build_grid(
     }
     for &(vx, vy) in vias {
         g.mark_disk(vx, vy, VIA_ANNULUS + CLEARANCE + th);
-    }
-    for &(rx, ry, ref rn) in reserved {
-        if rn != net_id {
-            g.mark_disk(rx, ry, VIA_ANNULUS + CLEARANCE + th);
-        }
     }
     for p in pads {
         if p.net_id.as_deref() == Some(net_id) {
@@ -1031,7 +1025,6 @@ fn why_blocked(
     pads: &[PadInfo],
     holes: &[(i64, i64, i64)],
     vias: &[(i64, i64)],
-    reserved: &[(i64, i64, String)],
     prev_traces: &[(i64, i64, i64)],
     th: i64,
 ) -> String {
@@ -1051,12 +1044,6 @@ fn why_blocked(
         let d = (vx - cx).abs() + (vy - cy).abs();
         if d <= VIA_ANNULUS + CLEARANCE + th + CELL {
             out.push(format!("via@({vx},{vy})"));
-        }
-    }
-    for &(rx, ry, ref rn) in reserved {
-        let d = (rx - cx).abs() + (ry - cy).abs();
-        if d <= VIA_ANNULUS + CLEARANCE + th + CELL {
-            out.push(format!("reserved({rn})@({rx},{ry})"));
         }
     }
     for p in pads {
@@ -1102,8 +1089,6 @@ fn route_net(
     prev_f: &[(i64, i64, i64)],
     prev_b: &[(i64, i64, i64)],
     vias: &[(i64, i64)],
-    reserved: &[(i64, i64, String)],
-    via_lut: &BTreeMap<String, (i64, i64)>,
     tr_seq: &mut u64,
     via_seq: &mut u64,
     layer: &str,
@@ -1113,7 +1098,16 @@ fn route_net(
 
     // Build the obstacle grid up front so via fanout candidates can be tested
     // against actual obstacles instead of fanning blindly outward.
-    let g = build_grid(pads, holes, if on_b { prev_b } else { prev_f }, vias, reserved, net_id, th, on_b);
+    let g = build_grid(pads, holes, if on_b { prev_b } else { prev_f }, vias, net_id, th, on_b);
+
+    // For B.Cu SMD fanout, via placement must clear copper on BOTH layers (the
+    // via spans F.Cu..B.Cu). Build a separate via-clearance grid that marks ALL
+    // pads (no same-net skip) plus holes, prior vias, and prior B.Cu traces.
+    let via_grid = if on_b {
+        build_grid(pads, holes, prev_b, vias, "", th, false)
+    } else {
+        Grid::new()
+    };
 
     // Connection points + reachable cells for the MST.
     let n = ps.len();
@@ -1124,12 +1118,10 @@ fn route_net(
     let mut stub_pts: Vec<(i64, i64, i64)> = Vec::new();
     for p in ps {
         if on_b && p.drill_radius.is_none() {
-            // SMD pad: use the pre-reserved via position VERBATIM (computed up
-            // front against the pads-only grid) so F.Cu and B.Cu agree on the
-            // exact via location and no phantom reservation blocks other nets.
-            let (vx, vy) = *via_lut
-                .get(&p.object_ref)
-                .unwrap_or_else(|| panic!("no reserved via for {} (reserve pass failed)", p.object_ref));
+            // SMD pad: place a via inline (nearest clear cell on the combined
+            // F.Cu+B.Cu clearance grid), then an F.Cu stub to it.
+            let (vx, vy) = choose_via(p, &via_grid)
+                .ok_or_else(|| format!("{net_id}: no via site for {} on B.Cu", p.object_ref))?;
             let (cx, cy) = (vx, vy);
             *via_seq += 1;
             let vid = format!("via_{via_seq:04}");
@@ -1229,14 +1221,14 @@ fn route_net(
             return Err(format!(
                 "{net_id} on {layer}: src pad `{}` fully blocked [{}]",
                 ps[*i].object_ref,
-                why_blocked(&ps[*i], on_b, pads, holes, vias, reserved, if on_b { prev_b } else { prev_f }, th)
+                why_blocked(&ps[*i], on_b, pads, holes, vias, if on_b { prev_b } else { prev_f }, th)
             ));
         }
         if goal_cells.is_empty() {
             return Err(format!(
                 "{net_id} on {layer}: goal pad `{}` fully blocked [{}]",
                 ps[*j].object_ref,
-                why_blocked(&ps[*j], on_b, pads, holes, vias, reserved, if on_b { prev_b } else { prev_f }, th)
+                why_blocked(&ps[*j], on_b, pads, holes, vias, if on_b { prev_b } else { prev_f }, th)
             ));
         }
         let path = match bfs_route(&g, &src_cells, &goal_cells) {
@@ -1336,38 +1328,6 @@ fn route_ops(
         (phase, std::cmp::Reverse(span(n)), n.clone())
     });
 
-    // ---- Two-pass via reservation. ----
-    // Pass 1: compute the exact compass-selected via position for every B.Cu
-    // SMD pad against a *pads-only* grid (no traces/vias yet), in B.Cu net
-    // order. The grid marks ALL pads (SMD and PTH) because a via has copper on
-    // BOTH F.Cu and B.Cu, so it must clear SMD pads on F.Cu too — otherwise a
-    // reserved via would land on another net's SMD pad and block F.Cu routing.
-    let base_th = 0; // via_clear already adds VIA_ANNULUS; keep pad keep-out minimal so
-    // BFS can navigate between adjacent pads (th=200 made walls impenetrable).
-    let mut reserve_grid = build_grid(&pads, &holes, &[], &[], &[], "", base_th, false);
-    let mut via_lut: BTreeMap<String, (i64, i64)> = BTreeMap::new();
-    let mut reserved: Vec<(i64, i64, String)> = Vec::new();
-    for n in &b_nets {
-        let mut ps = net_pads[n].clone();
-        ps.sort_by_key(|p| (p.y, p.x, p.object_ref.clone()));
-        for p in &ps {
-            if p.drill_radius.is_none() {
-                match choose_via(p, &reserve_grid) {
-                    Some((vx, vy)) => {
-                        via_lut.insert(p.object_ref.clone(), (vx, vy));
-                        reserved.push((vx, vy, n.clone()));
-                        // Mark this via as an obstacle for later reservations so two
-                        // pads don't pick the same via cell.
-                        reserve_grid.mark_disk(vx, vy, VIA_ANNULUS + CLEARANCE + base_th);
-                    }
-                    None => {
-                        eprintln!("VIA RESERVE FAIL: no clear via cell for {}", p.object_ref);
-                    }
-                }
-            }
-        }
-    }
-
     let mut ops: Vec<Operation> = Vec::new();
     let mut prev_f: Vec<(i64, i64, i64)> = Vec::new();
     let mut prev_b: Vec<(i64, i64, i64)> = Vec::new();
@@ -1375,12 +1335,16 @@ fn route_ops(
     let mut tr_seq = 0u64;
     let mut via_seq = 0u64;
     let mut failures: Vec<String> = Vec::new();
-    for (layer, nets) in [("F.Cu", &f_nets), ("B.Cu", &b_nets)] {
+    // Route B.Cu trunks FIRST: they place their via fanouts (and F.Cu stubs)
+    // inline against a live clearance grid, so the actual via positions become
+    // obstacles that F.Cu local routing then weaves around — no phantom
+    // reservation blocks local F.Cu nets.
+    for (layer, nets) in [("B.Cu", &b_nets), ("F.Cu", &f_nets)] {
         for net_id in nets {
             let mut ps = net_pads[net_id].clone();
             ps.sort_by_key(|p| (p.y, p.x, p.object_ref.clone()));
             let width = width_for(classes.get(net_id.as_str()).copied().unwrap_or("audio"));
-            match route_net(net_id, &ps, width, &pads, &holes, &prev_f, &prev_b, &vias, &reserved, &via_lut, &mut tr_seq, &mut via_seq, layer) {
+            match route_net(net_id, &ps, width, &pads, &holes, &prev_f, &prev_b, &vias, &mut tr_seq, &mut via_seq, layer) {
                 Ok(out) => {
                     ops.extend(out.ops);
                     prev_f.extend(out.f_pts);
