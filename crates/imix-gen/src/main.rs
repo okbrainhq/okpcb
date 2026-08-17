@@ -697,9 +697,11 @@ fn width_for(net_class: &str) -> i64 {
 /// on F.Cu. Explicit list (not a span heuristic) so the layer assignment is
 /// stable and matches the functional intent.
 ///
-/// The channel "gain" nets (R↔pot terminal) connect a front SMD resistor to a
-/// PTH pot terminal (which has F.Cu..B.Cu copper), so they route on F.Cu with
-/// ZERO vias. Routing them on B.Cu would force a needless via per net.
+/// GND and V_SUPPLY route on F.Cu: their SMD caps are clustered near the op-amps
+/// and connect to the GND1/V_SUPPLY1 PTH headers (reachable on F.Cu), so they
+/// need ZERO vias. The channel "gain" nets (R↔pot terminal) also route on F.Cu
+/// (pot terminals are PTH). Only the genuinely board-spanning signal trunks go
+/// on B.Cu.
 fn is_b_net(n: &str) -> bool {
     matches!(
         n,
@@ -1080,6 +1082,12 @@ struct RouteOut {
 }
 
 /// Route one net as a minimum spanning tree on `layer`.
+///
+/// For B.Cu nets, SMD pads are clustered spatially and each cluster shares ONE
+/// via (via-sharing): a short F.Cu MST stubs the cluster's pads to a single via,
+/// and the B.Cu trunk then connects only the shared via sites and PTH pads.
+/// This cuts via count from ~one-per-pad to ~one-per-cluster, the decisive lever
+/// for the dense 58-part tile.
 fn route_net(
     net_id: &str,
     ps: &[PadInfo],
@@ -1102,27 +1110,76 @@ fn route_net(
 
     // For B.Cu SMD fanout, via placement must clear copper on BOTH layers (the
     // via spans F.Cu..B.Cu). Build a separate via-clearance grid that marks ALL
-    // pads (no same-net skip) plus holes, prior vias, and prior B.Cu traces.
+    // pads (no same-net skip) plus holes, prior vias, and BOTH F.Cu and B.Cu
+    // traces (a via's F.Cu disk must clear F.Cu traces and its B.Cu disk must
+    // clear B.Cu traces).
     let via_grid = if on_b {
-        build_grid(pads, holes, prev_b, vias, "", th, false)
+        let mut both = Vec::with_capacity(prev_f.len() + prev_b.len());
+        both.extend_from_slice(prev_f);
+        both.extend_from_slice(prev_b);
+        build_grid(pads, holes, &both, vias, "", th, false)
+    } else {
+        Grid::new()
+    };
+    // F.Cu grid for routing the shared-via stubs (foreign pads are obstacles).
+    let f_stub_grid = if on_b {
+        build_grid(pads, holes, prev_f, vias, net_id, th, false)
     } else {
         Grid::new()
     };
 
     // Connection points + reachable cells for the MST.
-    let n = ps.len();
-    let mut conn: Vec<(i64, i64)> = Vec::with_capacity(n);
-    let mut cells: Vec<Vec<(usize, usize)>> = Vec::with_capacity(n);
+    let mut conn: Vec<(i64, i64)> = Vec::new();
+    let mut cells: Vec<Vec<(usize, usize)>> = Vec::new();
+    let mut labels: Vec<String> = Vec::new();
     let mut stub_ops: Vec<Operation> = Vec::new();
     let mut new_vias: Vec<(i64, i64)> = Vec::new();
     let mut stub_pts: Vec<(i64, i64, i64)> = Vec::new();
-    for p in ps {
-        if on_b && p.drill_radius.is_none() {
-            // SMD pad: place a via inline (nearest clear cell on the combined
-            // F.Cu+B.Cu clearance grid), then an F.Cu stub to it.
-            let (vx, vy) = choose_via(p, &via_grid)
-                .ok_or_else(|| format!("{net_id}: no via site for {} on B.Cu", p.object_ref))?;
-            let (cx, cy) = (vx, vy);
+
+    if on_b {
+        // ---- B.Cu: via sharing over SMD clusters + PTH pads. ----
+        let (smd, pth): (Vec<&PadInfo>, Vec<&PadInfo>) = ps.iter().partition(|p| p.drill_radius.is_none());
+
+        // Greedy spatial clustering of SMD pads (Manhattan <= CLUSTER_GAP).
+        const CLUSTER_GAP: i64 = 2200;
+        let mut clusters: Vec<Vec<&PadInfo>> = Vec::new();
+        for p in smd {
+            // Find a cluster whose centroid is within CLUSTER_GAP of this pad.
+            let mut best: Option<usize> = None;
+            let mut best_d = i64::MAX;
+            for (ci, cl) in clusters.iter().enumerate() {
+                let cx = cl.iter().map(|q| q.x).sum::<i64>() / cl.len() as i64;
+                let cy = cl.iter().map(|q| q.y).sum::<i64>() / cl.len() as i64;
+                let d = (p.x - cx).abs() + (p.y - cy).abs();
+                if d < best_d && d <= CLUSTER_GAP {
+                    best_d = d;
+                    best = Some(ci);
+                }
+            }
+            if let Some(ci) = best {
+                clusters[ci].push(p);
+            } else {
+                clusters.push(vec![p]);
+            }
+        }
+
+        for cl in &clusters {
+            // Shared via site: nearest clear cell to the cluster centroid.
+            let cx = cl.iter().map(|q| q.x).sum::<i64>() / cl.len() as i64;
+            let cy = cl.iter().map(|q| q.y).sum::<i64>() / cl.len() as i64;
+            let anchor = PadInfo {
+                object_ref: String::new(),
+                net_id: None,
+                x: cx,
+                y: cy,
+                hx: 0,
+                hy: 0,
+                drill_radius: None,
+                fan_x: 0,
+                fan_y: 0,
+            };
+            let (vx, vy) = choose_via(&anchor, &via_grid)
+                .ok_or_else(|| format!("{net_id}: no via site near ({cx},{cy}) on B.Cu"))?;
             *via_seq += 1;
             let vid = format!("via_{via_seq:04}");
             stub_ops.push(Operation::AddVia {
@@ -1135,45 +1192,73 @@ fn route_net(
                     span: vec!["F.Cu".to_string(), "B.Cu".to_string()],
                 },
             });
-            *tr_seq += 1;
-            let tid = format!("tr_{tr_seq:04}");
-            stub_ops.push(Operation::AddTrace {
-                trace: Trace {
-                    id: tid,
-                    net_id: net_id.to_string(),
-                    layer: "F.Cu".to_string(),
-                    width_um: width,
-                    start: PointUm { x_um: p.x, y_um: p.y },
-                    path: vec![okpcb_contracts::wire::LineOrArcSegment::Line { to: PointUm { x_um: cx, y_um: cy } }],
-                },
-            });
             new_vias.push((vx, vy));
-            conn.push((cx, cy));
-            cells.push(disk_cells(cx, cy, VIA_ANNULUS));
-            // Rasterize the F.Cu stub (axis-aligned) so later F.Cu routes avoid it.
-            let (sdx, sdy) = ((vx - p.x).signum(), (vy - p.y).signum());
-            let steps = if sdx != 0 {
-                ((vx - p.x).abs() / CELL) as usize
-            } else {
-                ((vy - p.y).abs() / CELL) as usize
-            };
-            for k in 0..=steps {
-                let sx = p.x + sdx * (k as i64) * CELL;
-                let sy = p.y + sdy * (k as i64) * CELL;
-                stub_pts.push((sx, sy, th));
-            }
-        } else if p.drill_radius.is_some() {
-            // PTH pad: connection on the annular ring (+X), cells exclude the drill.
-            let (cx, cy) = (p.x + p.hx - 100, p.y);
-            conn.push((cx, cy));
-            cells.push(pad_cells(p));
-        } else {
-            // SMD pad on F.Cu.
-            conn.push((p.x, p.y));
-            cells.push(pad_cells(p));
-        }
-    }
 
+            // Route F.Cu stubs: MST over the cluster pads + the via site, on F.Cu.
+            let mut cconn: Vec<(i64, i64)> = cl.iter().map(|p| (p.x, p.y)).collect();
+            let mut ccells: Vec<Vec<(usize, usize)>> = cl.iter().map(|p| pad_cells(p)).collect();
+            cconn.push((vx, vy));
+            ccells.push(disk_cells(vx, vy, VIA_ANNULUS));
+            let stubs = route_mst_on(&f_stub_grid, &cconn, &ccells, net_id, width, "F.Cu", tr_seq)?;
+            stub_ops.extend(stubs.ops);
+            stub_pts.extend(stubs.pts);
+
+            // The via site is this cluster's B.Cu connection point.
+            conn.push((vx, vy));
+            cells.push(disk_cells(vx, vy, VIA_ANNULUS));
+            labels.push(format!("cluster@{vx},{vy}"));
+        }
+
+        for p in pth {
+            let (cx2, cy2) = (p.x + p.hx - 100, p.y);
+            conn.push((cx2, cy2));
+            cells.push(pad_cells(p));
+            labels.push(p.object_ref.clone());
+        }
+
+        // B.Cu trunk: MST over the shared via sites + PTH connection points.
+        let trunk = route_mst_on(&g, &conn, &cells, net_id, width, "B.Cu", tr_seq)?;
+        let mut ops = stub_ops;
+        ops.extend(trunk.ops);
+        Ok(RouteOut { ops, f_pts: stub_pts, b_pts: trunk.pts, vias: new_vias })
+    } else {
+        // ---- F.Cu: plain MST over all pads. ----
+        for p in ps {
+            if p.drill_radius.is_some() {
+                let (cx, cy) = (p.x + p.hx - 100, p.y);
+                conn.push((cx, cy));
+                cells.push(pad_cells(p));
+            } else {
+                conn.push((p.x, p.y));
+                cells.push(pad_cells(p));
+            }
+            labels.push(p.object_ref.clone());
+        }
+        let mst = route_mst_on(&g, &conn, &cells, net_id, width, "F.Cu", tr_seq)?;
+        Ok(RouteOut { ops: mst.ops, f_pts: mst.pts, b_pts: Vec::new(), vias: Vec::new() })
+    }
+}
+
+/// Result of routing an MST over a set of connection points on one grid.
+struct MstOut {
+    ops: Vec<Operation>,
+    pts: Vec<(i64, i64, i64)>,
+}
+
+/// Route a minimum spanning tree over `conn` points (with `cells` reachable
+/// cells each) on grid `g`, producing traces on `layer`. Used for both F.Cu
+/// local nets and B.Cu trunks / F.Cu via-stub clusters.
+fn route_mst_on(
+    g: &Grid,
+    conn: &[(i64, i64)],
+    cells: &[Vec<(usize, usize)>],
+    net_id: &str,
+    width: i64,
+    layer: &str,
+    tr_seq: &mut u64,
+) -> Result<MstOut, String> {
+    let n = conn.len();
+    let th = width / 2;
     // MST over connection points.
     let mut edges: Vec<(i64, usize, usize)> = Vec::new();
     for i in 0..n {
@@ -1201,11 +1286,10 @@ fn route_net(
         }
     }
 
-    let mut ops = stub_ops;
-    let mut f_pts: Vec<(i64, i64, i64)> = stub_pts;
-    let mut b_pts: Vec<(i64, i64, i64)> = Vec::new();
+    let mut ops = Vec::new();
+    let mut pts: Vec<(i64, i64, i64)> = Vec::new();
+    let gw = g.gw;
     for (i, j) in &mst {
-        let gw = g.gw;
         let src_cells: Vec<(usize, usize)> = cells[*i]
             .iter()
             .copied()
@@ -1217,37 +1301,24 @@ fn route_net(
             .filter(|&(i, j)| g.cost[j * gw + i] != BLOCKED)
             .map(|(i, j)| j * gw + i)
             .collect();
-        if src_cells.is_empty() {
+        if src_cells.is_empty() || goal_cells.is_empty() {
             return Err(format!(
-                "{net_id} on {layer}: src pad `{}` fully blocked [{}]",
-                ps[*i].object_ref,
-                why_blocked(&ps[*i], on_b, pads, holes, vias, if on_b { prev_b } else { prev_f }, th)
+                "{net_id} on {layer}: blocked pad in MST edge ({i}->{j}) src={} goals={}",
+                src_cells.len(),
+                goal_cells.len()
             ));
         }
-        if goal_cells.is_empty() {
-            return Err(format!(
-                "{net_id} on {layer}: goal pad `{}` fully blocked [{}]",
-                ps[*j].object_ref,
-                why_blocked(&ps[*j], on_b, pads, holes, vias, if on_b { prev_b } else { prev_f }, th)
-            ));
-        }
-        let path = match bfs_route(&g, &src_cells, &goal_cells) {
-            Some(p) => p,
-            None => {
-                return Err(format!(
-                    "{net_id} on {layer}: no path `{}` -> `{}` (src={} goals={})",
-                    ps[*i].object_ref,
-                    ps[*j].object_ref,
-                    src_cells.len(),
-                    goal_cells.len()
-                ));
-            }
-        };
-        let pts: Vec<(i64, i64)> = path
+        let path = bfs_route(g, &src_cells, &goal_cells).ok_or_else(|| {
+            format!(
+                "{net_id} on {layer}: no path {i}({},{})->{j}({},{}) src={} goals={}",
+                conn[*i].0, conn[*i].1, conn[*j].0, conn[*j].1, src_cells.len(), goal_cells.len()
+            )
+        })?;
+        let path_pts: Vec<(i64, i64)> = path
             .iter()
             .map(|&(i, j)| ((i as i64) * CELL + CELL / 2, (j as i64) * CELL + CELL / 2))
             .collect();
-        let sp = simplify(&pts);
+        let sp = simplify(&path_pts);
         if sp.len() < 2 {
             continue;
         }
@@ -1265,15 +1336,9 @@ fn route_net(
                 .collect(),
         };
         ops.push(Operation::AddTrace { trace });
-        // Mark the full routed path (every cell, not just simplified vertices) so
-        // later routes cannot cross a mid-segment.
-        if on_b {
-            b_pts.extend(pts.iter().map(|&(x, y)| (x, y, th)));
-        } else {
-            f_pts.extend(pts.iter().map(|&(x, y)| (x, y, th)));
-        }
+        pts.extend(path_pts.iter().map(|&(x, y)| (x, y, th)));
     }
-    Ok(RouteOut { ops, f_pts, b_pts, vias: new_vias })
+    Ok(MstOut { ops, pts })
 }
 
 /// Build all routing operations: local nets on F.Cu, long nets on B.Cu (with
@@ -1335,11 +1400,9 @@ fn route_ops(
     let mut tr_seq = 0u64;
     let mut via_seq = 0u64;
     let mut failures: Vec<String> = Vec::new();
-    // Route B.Cu trunks FIRST: they place their via fanouts (and F.Cu stubs)
-    // inline against a live clearance grid, so the actual via positions become
-    // obstacles that F.Cu local routing then weaves around — no phantom
-    // reservation blocks local F.Cu nets.
-    for (layer, nets) in [("B.Cu", &b_nets), ("F.Cu", &f_nets)] {
+    // Route F.Cu locals FIRST (they get a clean board), then B.Cu trunks with
+    // via-sharing weave their fanouts around the already-routed F.Cu copper.
+    for (layer, nets) in [("F.Cu", &f_nets), ("B.Cu", &b_nets)] {
         for net_id in nets {
             let mut ps = net_pads[net_id].clone();
             ps.sort_by_key(|p| (p.y, p.x, p.object_ref.clone()));
