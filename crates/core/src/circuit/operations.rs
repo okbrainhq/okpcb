@@ -375,7 +375,12 @@ pub fn remove_net(snapshot: &mut ProjectSnapshot, net_id: &str) -> Result<Vec<St
     if find_net(snapshot, net_id).is_none() {
         return Err(fail("/net_id", format!("net `{net_id}` does not exist")));
     }
-    // Phase 3 has no copper; no cascade is possible.
+    if crate::copper::copper_references_net(snapshot, net_id) {
+        return Err(fail(
+            "/net_id",
+            format!("net `{net_id}` is still referenced by copper"),
+        ));
+    }
     snapshot.circuit.nets.retain(|n| n.id != net_id);
     Ok(vec![net_id.to_string()])
 }

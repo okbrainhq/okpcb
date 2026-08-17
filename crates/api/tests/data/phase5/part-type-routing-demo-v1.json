@@ -1,0 +1,42 @@
+{
+  "id": "pt_routing_demo",
+  "version": 1,
+  "name": "routing demo",
+  "manufacturer": null,
+  "pins": [
+    {
+      "number": "1",
+      "name": "1",
+      "type": "passive"
+    }
+  ],
+  "symbol_units": [
+    {
+      "id": "u",
+      "name": null,
+      "pin_numbers": [
+        "1"
+      ]
+    }
+  ],
+  "package_variants": [
+    {
+      "id": "pkg",
+      "name": null,
+      "footprint": {
+        "id": "fp_routing_demo",
+        "version": 1,
+        "digest": "sha256:9ee6e9ff86628923d6fa41ee73e7476aec35d1089521413e553adb25999f81bf"
+      },
+      "pin_pad_map": [
+        {
+          "pin_number": "1",
+          "pad_numbers": [
+            "1"
+          ]
+        }
+      ]
+    }
+  ],
+  "digest": "sha256:00326188d12f241474972d1a0fb3c974906fdf998a896024de57bd25d62084c5"
+}

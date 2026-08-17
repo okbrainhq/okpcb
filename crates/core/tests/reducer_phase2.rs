@@ -103,7 +103,13 @@ fn deferred_operation_yields_unsupported_at_item_path() {
     let base = empty_project::new("proj_a", "A");
     let err = reduce_batch(
         &base,
-        &envelope(0, false, vec![Operation::AddTrace { trace: json!({}) }]),
+        &envelope(
+            0,
+            false,
+            vec![Operation::SetFabProfile {
+                profile: "jlcpcb".to_string(),
+            }],
+        ),
         &AssetCatalog::new(),
     )
     .unwrap_err();
@@ -112,7 +118,7 @@ fn deferred_operation_yields_unsupported_at_item_path() {
         err,
         ReduceError::UnsupportedOperation {
             index: 0,
-            op_type: "add_trace".to_string()
+            op_type: "set_fab_profile".to_string()
         }
     );
 }

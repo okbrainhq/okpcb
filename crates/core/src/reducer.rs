@@ -36,6 +36,18 @@ pub struct ChangeSet {
     pub flipped_parts: BTreeSet<String>,
     pub unplaced_parts: BTreeSet<String>,
     pub geometry_affected_parts: BTreeSet<String>,
+    pub added_traces: BTreeSet<String>,
+    pub updated_traces: BTreeSet<String>,
+    pub removed_traces: BTreeSet<String>,
+    pub added_vias: BTreeSet<String>,
+    pub updated_vias: BTreeSet<String>,
+    pub removed_vias: BTreeSet<String>,
+    pub added_zone_intents: BTreeSet<String>,
+    pub updated_zone_intents: BTreeSet<String>,
+    pub removed_zone_intents: BTreeSet<String>,
+    pub added_regions: BTreeSet<String>,
+    pub updated_regions: BTreeSet<String>,
+    pub removed_regions: BTreeSet<String>,
 }
 
 /// The outcome of reducing one envelope against one base snapshot.
@@ -259,6 +271,78 @@ pub fn reduce_batch(
                     .map_err(|e| semantic(index, e))?;
                 changes.unplaced_parts.insert(part_id.clone());
                 changes.geometry_affected_parts.insert(part_id.clone());
+                ids
+            }
+            Operation::AddTrace { trace } => {
+                let ids = crate::copper::add_trace(&mut snapshot, trace)
+                    .map_err(|e| semantic(index, e))?;
+                changes.added_traces.insert(trace.id.clone());
+                ids
+            }
+            Operation::UpdateTrace { trace } => {
+                let ids = crate::copper::update_trace(&mut snapshot, trace)
+                    .map_err(|e| semantic(index, e))?;
+                changes.updated_traces.insert(trace.id.clone());
+                ids
+            }
+            Operation::RemoveTrace { trace_id } => {
+                let ids = crate::copper::remove_trace(&mut snapshot, trace_id)
+                    .map_err(|e| semantic(index, e))?;
+                changes.removed_traces.insert(trace_id.clone());
+                ids
+            }
+            Operation::AddVia { via } => {
+                let ids =
+                    crate::copper::add_via(&mut snapshot, via).map_err(|e| semantic(index, e))?;
+                changes.added_vias.insert(via.id.clone());
+                ids
+            }
+            Operation::UpdateVia { via } => {
+                let ids = crate::copper::update_via(&mut snapshot, via)
+                    .map_err(|e| semantic(index, e))?;
+                changes.updated_vias.insert(via.id.clone());
+                ids
+            }
+            Operation::RemoveVia { via_id } => {
+                let ids = crate::copper::remove_via(&mut snapshot, via_id)
+                    .map_err(|e| semantic(index, e))?;
+                changes.removed_vias.insert(via_id.clone());
+                ids
+            }
+            Operation::AddZoneIntent { zone_intent } => {
+                let ids = crate::copper::add_zone_intent(&mut snapshot, zone_intent)
+                    .map_err(|e| semantic(index, e))?;
+                changes.added_zone_intents.insert(zone_intent.id.clone());
+                ids
+            }
+            Operation::UpdateZoneIntent { zone_intent } => {
+                let ids = crate::copper::update_zone_intent(&mut snapshot, zone_intent)
+                    .map_err(|e| semantic(index, e))?;
+                changes.updated_zone_intents.insert(zone_intent.id.clone());
+                ids
+            }
+            Operation::RemoveZoneIntent { zone_intent_id } => {
+                let ids = crate::copper::remove_zone_intent(&mut snapshot, zone_intent_id)
+                    .map_err(|e| semantic(index, e))?;
+                changes.removed_zone_intents.insert(zone_intent_id.clone());
+                ids
+            }
+            Operation::AddRegion { region } => {
+                let ids = crate::copper::add_region(&mut snapshot, region)
+                    .map_err(|e| semantic(index, e))?;
+                changes.added_regions.insert(region.id.clone());
+                ids
+            }
+            Operation::UpdateRegion { region } => {
+                let ids = crate::copper::update_region(&mut snapshot, region)
+                    .map_err(|e| semantic(index, e))?;
+                changes.updated_regions.insert(region.id.clone());
+                ids
+            }
+            Operation::RemoveRegion { region_id } => {
+                let ids = crate::copper::remove_region(&mut snapshot, region_id)
+                    .map_err(|e| semantic(index, e))?;
+                changes.removed_regions.insert(region_id.clone());
                 ids
             }
             other => {

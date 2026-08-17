@@ -1,47 +1,13 @@
-//! Complete checks envelope (plan §6.9).
+//! Complete checks envelope (plan §6.9): ERC, placement, DRC, route, fab.
 
-use okpcb_contracts::wire::{
-    CheckSection, ChecksEnvelope, FabSection, ProjectSnapshot, RouteSection,
-};
-use serde_json::Value;
+use okpcb_contracts::wire::{CheckSection, ChecksEnvelope, FabSection, ProjectSnapshot};
 
+use crate::analysis::build::build_model;
 use crate::assets::catalog::AssetCatalog;
+use crate::checks::drc::evaluate_drc;
 use crate::checks::erc::evaluate_erc_full;
 use crate::circuit::index::find_part;
-
-/// Compute the routing summary for the admitted Phase 3 state space.
-fn compute_route(snapshot: &ProjectSnapshot) -> RouteSection {
-    let nets = &snapshot.circuit.nets;
-    let mut unrouted_nets: Vec<String> = nets.iter().map(|n| n.id.clone()).collect();
-    unrouted_nets.sort();
-
-    let mut disconnected_components = serde_json::Map::new();
-    let mut airwires: i64 = 0;
-    for net in nets {
-        let count = net.pins.len() as i64;
-        if count >= 2 {
-            disconnected_components.insert(net.id.clone(), Value::from(count));
-        }
-        airwires += (count - 1).max(0);
-    }
-
-    let status = if nets.is_empty() {
-        "complete"
-    } else {
-        "incomplete"
-    };
-
-    RouteSection {
-        status: status.to_string(),
-        errors: Vec::new(),
-        warnings: Vec::new(),
-        unrouted_nets,
-        disconnected_components,
-        airwires,
-        via_count: 0,
-        total_trace_um: 0,
-    }
-}
+use crate::routing::summary::compute_route;
 
 /// Compute the fabrication summary for the admitted Phase 3 state space.
 fn compute_fab(snapshot: &ProjectSnapshot) -> FabSection {
@@ -81,8 +47,15 @@ fn compute_fab(snapshot: &ProjectSnapshot) -> FabSection {
 pub fn compute_checks(snapshot: &ProjectSnapshot, assets: &AssetCatalog) -> ChecksEnvelope {
     let erc = evaluate_erc_full(snapshot, assets);
     let placement = crate::checks::placement::evaluate_placement(snapshot, assets);
-    let drc = CheckSection::pass();
-    let route = compute_route(snapshot);
+
+    let (drc, route) = match build_model(snapshot, assets) {
+        Ok(model) => (
+            evaluate_drc(snapshot, &model),
+            compute_route(snapshot, assets, &model),
+        ),
+        Err(_) => (CheckSection::pass(), empty_route(snapshot)),
+    };
+
     let fab = compute_fab(snapshot);
 
     ChecksEnvelope {
@@ -93,5 +66,20 @@ pub fn compute_checks(snapshot: &ProjectSnapshot, assets: &AssetCatalog) -> Chec
         drc,
         route,
         fab,
+    }
+}
+
+fn empty_route(snapshot: &ProjectSnapshot) -> okpcb_contracts::wire::RouteSection {
+    let mut unrouted: Vec<String> = snapshot.circuit.nets.iter().map(|n| n.id.clone()).collect();
+    unrouted.sort();
+    okpcb_contracts::wire::RouteSection {
+        status: "incomplete".to_string(),
+        errors: Vec::new(),
+        warnings: Vec::new(),
+        unrouted_nets: unrouted,
+        disconnected_components: serde_json::Map::new(),
+        airwires: 0,
+        via_count: 0,
+        total_trace_um: 0,
     }
 }

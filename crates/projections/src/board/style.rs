@@ -52,6 +52,9 @@ pub const MARGIN_UM: i64 = 1000;
 /// The fallback empty-board world bounds.
 pub const EMPTY_BOUNDS_UM: i64 = 10000;
 
+/// Zone intent overlay (dashed, non-conductive).
+pub const ZONE_INTENT_COLOR: &str = "#fbbf24";
+
 /// Copper layer fill/opacity.
 pub fn copper_style(layer: &str) -> (&'static str, &'static str) {
     match layer {

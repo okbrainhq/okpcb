@@ -7,11 +7,14 @@
 //! the ERC/checks engine. No I/O, no floats in persisted geometry, and no
 //! clock/randomness inside the reducer, ERC, or projections.
 
+pub mod analysis;
 pub mod angle;
 pub mod assets;
 pub mod board;
 pub mod checks;
 pub mod circuit;
+pub mod connectivity;
+pub mod copper;
 pub mod empty_project;
 pub mod footprint;
 pub mod geometry;
@@ -19,5 +22,7 @@ pub mod layer;
 pub mod operation_support;
 pub mod reduce_error;
 pub mod reducer;
+pub mod routing;
+pub mod spatial;
 pub mod transform;
 pub mod units;

@@ -104,8 +104,8 @@ fn reducer_failure_writes_nothing() {
         true,
         vec![
             rename("One"),
-            okpcb_contracts::wire::Operation::AddTrace {
-                trace: serde_json::json!({}),
+            okpcb_contracts::wire::Operation::SetFabProfile {
+                profile: "jlcpcb".to_string(),
             },
         ],
     );

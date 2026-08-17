@@ -1,9 +1,9 @@
 //! Board document wire types (mirrors `board.schema.json`).
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use crate::wire::common::PointUm;
+use crate::wire::copper::{ConductiveRegion, Trace, Via, ZoneIntent};
 use crate::wire::geometry::BoardOutline;
 use crate::wire::layers::Stackup;
 use crate::wire::rules::RuleSet;
@@ -18,15 +18,14 @@ pub struct Placement {
     pub side: String,
 }
 
-/// The copper collections (traces/vias/zone intents/regions). Phase 4 does not
-/// author copper, so these remain opaque values until Phase 5+.
+/// The copper collections (traces/vias/zone intents/regions).
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Copper {
-    pub traces: Vec<Value>,
-    pub vias: Vec<Value>,
-    pub zone_intents: Vec<Value>,
-    pub regions: Vec<Value>,
+    pub traces: Vec<Trace>,
+    pub vias: Vec<Via>,
+    pub zone_intents: Vec<ZoneIntent>,
+    pub regions: Vec<ConductiveRegion>,
 }
 
 /// The board document: outline, stackup, placements, copper, and rules.

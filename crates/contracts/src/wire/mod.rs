@@ -7,8 +7,12 @@
 
 pub mod assets;
 pub mod board;
+pub mod candidate_check;
 pub mod circuit;
+pub mod clearance;
 pub mod common;
+pub mod connectivity;
+pub mod copper;
 pub mod diagnostics;
 pub mod footprint;
 pub mod geometry;
@@ -16,19 +20,27 @@ pub mod layers;
 pub mod lifecycle;
 pub mod operations;
 pub mod project;
+pub mod ratsnest;
 pub mod read_models;
 pub mod rules;
+pub mod spatial;
 
 pub use assets::{PackageBinding, PartType, Pin, PinPadMap, SymbolUnit};
 pub use board::{Board, Copper, Placement};
+pub use candidate_check::{CandidateCheckRequest, CandidateCheckResponse, ConnectivityDelta};
 pub use circuit::{CircuitPart, Net, NetClass};
+pub use clearance::{
+    ClearanceProbe, ClearanceQuery, ClearanceResponse, Collision, NearestObstacle,
+};
 pub use common::{
     AssetRef, BoundsUm, MAX_REVISION, ObjectRef, PinRef, PointUm, SizeUm, StableId, b64url_no_pad,
     dom_token, pad_object_ref, pin_object_ref,
 };
+pub use connectivity::{ConductiveComponent, ConnectivityResponse, ShortRecord};
+pub use copper::{CandidateCopper, ConductiveRegion, Trace, Via, ZoneIntent, ZoneThermal};
 pub use diagnostics::{
-    CheckSection, ChecksEnvelope, Diagnostic, DiagnosticDelta, FabSection, Measurement,
-    OperationItemResult, OperationResult, RouteSection,
+    CheckSection, ChecksEnvelope, Diagnostic, DiagnosticDelta, DiagnosticLocation, FabSection,
+    Measurement, OperationItemResult, OperationResult, RouteSection,
 };
 pub use footprint::{Drill, Footprint, LayerShapeOverride, Pad, PadCopper, ThermalOverride};
 pub use geometry::{
@@ -41,5 +53,7 @@ pub use lifecycle::{
 };
 pub use operations::{Operation, OperationEnvelope};
 pub use project::{Circuit, CoordinateSystem, Fab, FabPart, ProjectSnapshot};
-pub use read_models::{BoardResponse, NetsResponse, PartsResponse};
+pub use ratsnest::{Airwire, RatsnestResponse};
+pub use read_models::{BoardResponse, CopperResponse, NetsResponse, PartsResponse};
 pub use rules::{CopperRules, DrillRules, MaskRules, PlacementRules, RuleSet, SilkRules, ViaRules};
+pub use spatial::{SpatialKind, SpatialObject, SpatialQuery, SpatialResponse};

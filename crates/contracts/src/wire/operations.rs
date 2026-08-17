@@ -6,15 +6,13 @@
 //! discriminator fails JSON Schema validation before deserialization, while a
 //! known-but-deferred discriminator reaches [`Operation::kind`] and is rejected
 //! as `SEMANTIC_INVALID` by the reducer.
-//!
-//! The eleven Phase 3 circuit/asset operations carry typed payloads; the
-//! still-deferred Phase 4+ operations carry opaque [`serde_json::Value`].
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::wire::circuit::{CircuitPart, Net, NetClass};
 use crate::wire::common::{AssetRef, PinRef, PointUm};
+use crate::wire::copper::{ConductiveRegion, Trace, Via, ZoneIntent};
 use crate::wire::geometry::BoardOutline;
 use crate::wire::layers::Stackup;
 use crate::wire::rules::RuleSet;
@@ -100,37 +98,37 @@ pub enum Operation {
         profile: String,
     },
     AddTrace {
-        trace: Value,
+        trace: Trace,
     },
     UpdateTrace {
-        trace: Value,
+        trace: Trace,
     },
     RemoveTrace {
         trace_id: String,
     },
     AddVia {
-        via: Value,
+        via: Via,
     },
     UpdateVia {
-        via: Value,
+        via: Via,
     },
     RemoveVia {
         via_id: String,
     },
     AddZoneIntent {
-        zone_intent: Value,
+        zone_intent: ZoneIntent,
     },
     UpdateZoneIntent {
-        zone_intent: Value,
+        zone_intent: ZoneIntent,
     },
     RemoveZoneIntent {
         zone_intent_id: String,
     },
     AddRegion {
-        region: Value,
+        region: ConductiveRegion,
     },
     UpdateRegion {
-        region: Value,
+        region: ConductiveRegion,
     },
     RemoveRegion {
         region_id: String,
@@ -178,25 +176,12 @@ impl Operation {
         }
     }
 
-    /// True when this operation is part of the frozen deferred (Phase 5+) set
-    /// and is therefore still rejected by the Phase 4 reducer.
+    /// True when this operation is still deferred (Phase 5 does not implement
+    /// the `fab` domain operations yet).
     pub fn is_deferred(&self) -> bool {
         matches!(
             self,
-            Operation::SetFabPart { .. }
-                | Operation::SetFabProfile { .. }
-                | Operation::AddTrace { .. }
-                | Operation::UpdateTrace { .. }
-                | Operation::RemoveTrace { .. }
-                | Operation::AddVia { .. }
-                | Operation::UpdateVia { .. }
-                | Operation::RemoveVia { .. }
-                | Operation::AddZoneIntent { .. }
-                | Operation::UpdateZoneIntent { .. }
-                | Operation::RemoveZoneIntent { .. }
-                | Operation::AddRegion { .. }
-                | Operation::UpdateRegion { .. }
-                | Operation::RemoveRegion { .. }
+            Operation::SetFabPart { .. } | Operation::SetFabProfile { .. }
         )
     }
 }

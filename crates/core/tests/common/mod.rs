@@ -2,6 +2,8 @@
 
 #![allow(dead_code)]
 
+pub mod phase5;
+
 use okpcb_contracts::asset_digest::compute_asset_digest;
 use okpcb_contracts::wire::{AssetRef, CircuitPart, Net, NetClass, PinRef, ProjectSnapshot};
 use okpcb_core::assets::catalog::{AssetCatalog, AssetKind};

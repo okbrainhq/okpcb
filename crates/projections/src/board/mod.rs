@@ -1,5 +1,6 @@
-//! Board SVG projection (Phase 4 §9).
+//! Board SVG projection (Phase 4 §9 + Phase 5 copper).
 
+pub mod copper;
 pub mod model;
 pub mod style;
 pub mod svg;

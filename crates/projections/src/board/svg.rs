@@ -50,6 +50,11 @@ pub fn render_board_svg(
         emit_placement(&mut layers, &mut drills, resolved);
     }
 
+    // Copper (traces, vias, regions, zone intents).
+    for (layer, elements) in crate::board::copper::copper_elements(snapshot) {
+        layers.entry(layer).or_default().extend(elements);
+    }
+
     let mut out = String::new();
     out.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
     out.push_str("<svg xmlns=\"http://www.w3.org/2000/svg\"");

@@ -1,0 +1,70 @@
+{
+  "fixture_version": 1,
+  "cases": [
+    {
+      "id": "geometry.boundary-touch",
+      "path": "geometry/boundary-touch.case.json",
+      "kind": "geometry_overlap"
+    },
+    {
+      "id": "geometry.one-um-gap",
+      "path": "geometry/one-um-gap.case.json",
+      "kind": "geometry_overlap"
+    },
+    {
+      "id": "geometry.region-hole-excludes",
+      "path": "geometry/region-hole-excludes.case.json",
+      "kind": "geometry_overlap"
+    },
+    {
+      "id": "connectivity.trace-pad-chain",
+      "path": "connectivity/trace-pad-chain.case.json",
+      "kind": "connectivity"
+    },
+    {
+      "id": "connectivity.open-net",
+      "path": "connectivity/open-net.case.json",
+      "kind": "connectivity"
+    },
+    {
+      "id": "ratsnest.two-components",
+      "path": "ratsnest/two-components.case.json",
+      "kind": "ratsnest"
+    },
+    {
+      "id": "drc.track-width",
+      "path": "drc/track-width.case.json",
+      "kind": "drc"
+    },
+    {
+      "id": "drc.same-net-exempt",
+      "path": "drc/same-net-exempt.case.json",
+      "kind": "drc"
+    },
+    {
+      "id": "clearance.point-nearest",
+      "path": "clearance/point-nearest.case.json",
+      "kind": "clearance_query"
+    },
+    {
+      "id": "zones.intent-never-connects",
+      "path": "zones/intent-never-connects.case.json",
+      "kind": "zone_region_semantics"
+    },
+    {
+      "id": "zones.region-connects",
+      "path": "zones/region-connects.case.json",
+      "kind": "zone_region_semantics"
+    },
+    {
+      "id": "spatial.layer-filter",
+      "path": "spatial/layer-filter.case.json",
+      "kind": "spatial_query"
+    },
+    {
+      "id": "copper.add-trace",
+      "path": "copper/add-trace.case.json",
+      "kind": "copper_operations"
+    }
+  ]
+}

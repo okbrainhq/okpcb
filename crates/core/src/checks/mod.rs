@@ -1,6 +1,7 @@
 //! ERC, placement, DRC, route, and fab checks.
 
 pub mod diagnostic;
+pub mod drc;
 pub mod envelope;
 pub mod erc;
 pub mod placement;

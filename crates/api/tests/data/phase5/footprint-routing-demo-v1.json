@@ -1,0 +1,41 @@
+{
+  "id": "fp_routing_demo",
+  "version": 1,
+  "name": "routing demo",
+  "origin": {
+    "x_um": 0,
+    "y_um": 0
+  },
+  "pads": [
+    {
+      "number": "1",
+      "kind": "smd",
+      "at": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "circle",
+        "diameter_um": 600
+      },
+      "copper": {
+        "mode": "surface",
+        "layer": "*.Cu"
+      },
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "paste_layers": [],
+      "mask_expansion_um": 0,
+      "paste_expansion_um": 0,
+      "layer_shape_overrides": [],
+      "drill": null,
+      "zone_connect": "solid",
+      "thermal": null
+    }
+  ],
+  "graphics": [],
+  "courtyard": null,
+  "digest": "sha256:9ee6e9ff86628923d6fa41ee73e7476aec35d1089521413e553adb25999f81bf"
+}

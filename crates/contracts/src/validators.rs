@@ -1,4 +1,4 @@
-//! A precompiled bundle of validators for every frozen schema the Phase 3
+//! A precompiled bundle of validators for every frozen schema the Phase 5
 //! implementation reads or writes. Compile once at startup and share.
 
 use crate::catalog::Catalog;
@@ -20,6 +20,13 @@ pub struct Validators {
     pub checks_envelope: Validator,
     pub parts_response: Validator,
     pub nets_response: Validator,
+    pub copper_response: Validator,
+    pub connectivity_response: Validator,
+    pub ratsnest_response: Validator,
+    pub spatial_response: Validator,
+    pub clearance_response: Validator,
+    pub candidate_check_request: Validator,
+    pub candidate_check_response: Validator,
 }
 
 impl Validators {
@@ -66,6 +73,37 @@ impl Validators {
             )?,
             parts_response: Validator::for_def(catalog, schema_ids::READ_MODELS, "PartsResponse")?,
             nets_response: Validator::for_def(catalog, schema_ids::READ_MODELS, "NetsResponse")?,
+            copper_response: Validator::for_def(
+                catalog,
+                schema_ids::READ_MODELS,
+                "CopperResponse",
+            )?,
+            connectivity_response: Validator::for_def(
+                catalog,
+                schema_ids::CONNECTIVITY,
+                "ConnectivityResponse",
+            )?,
+            ratsnest_response: Validator::for_def(
+                catalog,
+                schema_ids::RATSNEST,
+                "RatsnestResponse",
+            )?,
+            spatial_response: Validator::for_def(catalog, schema_ids::SPATIAL, "SpatialResponse")?,
+            clearance_response: Validator::for_def(
+                catalog,
+                schema_ids::CLEARANCE,
+                "ClearanceResponse",
+            )?,
+            candidate_check_request: Validator::for_def(
+                catalog,
+                schema_ids::CANDIDATE_CHECK,
+                "CandidateCheckRequest",
+            )?,
+            candidate_check_response: Validator::for_def(
+                catalog,
+                schema_ids::CANDIDATE_CHECK,
+                "CandidateCheckResponse",
+            )?,
         })
     }
 }

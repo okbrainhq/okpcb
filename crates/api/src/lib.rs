@@ -9,6 +9,7 @@ pub mod config;
 pub mod error;
 pub mod extract;
 pub mod handlers;
+pub mod query;
 pub mod response;
 pub mod state;
 
@@ -58,6 +59,30 @@ pub fn app(state: AppState) -> Router {
         .route(
             "/api/v1/projects/{id}/board",
             get(handlers::board::get_board),
+        )
+        .route(
+            "/api/v1/projects/{id}/copper",
+            get(handlers::copper::get_copper),
+        )
+        .route(
+            "/api/v1/projects/{id}/nets/{netId}/connectivity",
+            get(handlers::connectivity::get_connectivity),
+        )
+        .route(
+            "/api/v1/projects/{id}/ratsnest",
+            get(handlers::ratsnest::get_ratsnest),
+        )
+        .route(
+            "/api/v1/projects/{id}/spatial",
+            get(handlers::spatial::get_spatial),
+        )
+        .route(
+            "/api/v1/projects/{id}/clearance",
+            get(handlers::clearance::get_clearance),
+        )
+        .route(
+            "/api/v1/projects/{id}/copper/candidates/check",
+            post(handlers::candidates::check_candidates),
         )
         .route(
             "/api/v1/projects/{id}/render/wiring.svg",

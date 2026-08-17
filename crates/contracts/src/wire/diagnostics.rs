@@ -2,7 +2,15 @@
 //! `operation-result.schema.json` and `checks-envelope.schema.json`).
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
+
+/// A board-space diagnostic location (`checks-envelope.schema.json#/$defs/DiagnosticLocation`).
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DiagnosticLocation {
+    pub x_um: i64,
+    pub y_um: i64,
+    pub layer: Option<String>,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OperationItemResult {
@@ -26,8 +34,8 @@ pub struct Diagnostic {
     pub id: String,
     pub code: String,
     pub objects: Vec<String>,
-    /// `null` for circuit/ERC diagnostics (no board location exists yet).
-    pub location: Option<Value>,
+    /// `None` for circuit/ERC diagnostics (no board location exists yet).
+    pub location: Option<DiagnosticLocation>,
     pub measurements: Vec<Measurement>,
     pub message: String,
 }
@@ -89,7 +97,7 @@ pub struct RouteSection {
     pub errors: Vec<Diagnostic>,
     pub warnings: Vec<Diagnostic>,
     pub unrouted_nets: Vec<String>,
-    pub disconnected_components: serde_json::Map<String, Value>,
+    pub disconnected_components: serde_json::Map<String, serde_json::Value>,
     pub airwires: i64,
     pub via_count: i64,
     pub total_trace_um: i64,

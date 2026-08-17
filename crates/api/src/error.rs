@@ -131,6 +131,17 @@ pub fn from_persistence(err: PersistenceError) -> Response {
         PersistenceError::SemanticInvalid { path, message } => {
             semantic_invalid(Some(path), message)
         }
+        PersistenceError::StrictDrcRejected { diagnostics, .. } => error_response(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "SEMANTIC_INVALID",
+            "strict DRC rejected the batch".to_string(),
+            Some("/strict_drc".to_string()),
+            None,
+            diagnostics
+                .iter()
+                .map(|d| serde_json::to_value(d).unwrap_or(Value::Null))
+                .collect(),
+        ),
         PersistenceError::AssetConflict { message } => asset_version_conflict(message),
         PersistenceError::Internal(message) => internal(message),
     }

@@ -63,12 +63,23 @@ pub fn build_diagnostic(
     measurements: &[Measurement],
     message: String,
 ) -> Diagnostic {
+    build_diagnostic_at(code, objects, measurements, None, message)
+}
+
+/// Build a diagnostic with an explicit board location.
+pub fn build_diagnostic_at(
+    code: &str,
+    objects: &[String],
+    measurements: &[Measurement],
+    location: Option<okpcb_contracts::wire::DiagnosticLocation>,
+    message: String,
+) -> Diagnostic {
     let id = diagnostic_id(code, objects, measurements);
     Diagnostic {
         id,
         code: code.to_string(),
         objects: sorted_unique(objects),
-        location: None,
+        location,
         measurements: sorted_measurements(measurements),
         message,
     }
@@ -80,5 +91,14 @@ pub fn count(name: &str, value: i64) -> Measurement {
         name: name.to_string(),
         value,
         unit: "count".to_string(),
+    }
+}
+
+/// A measurement in the `um` unit.
+pub fn um(name: &str, value: i64) -> Measurement {
+    Measurement {
+        name: name.to_string(),
+        value,
+        unit: "um".to_string(),
     }
 }

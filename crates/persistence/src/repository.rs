@@ -18,11 +18,12 @@ use okpcb_contracts::wire::{
     HistoryResponse, LeaseState, OperationEnvelope, OperationResult, ProjectSnapshot,
 };
 use okpcb_core::assets::catalog::{AssetCatalog, AssetKind};
-use okpcb_core::checks::erc::{erc_delta, evaluate_erc_full};
+use okpcb_core::checks::compute_checks;
 use okpcb_core::empty_project;
 use okpcb_core::reduce_error::ReduceError;
 use okpcb_core::reducer::reduce_batch;
 
+use crate::analysis::{checks_delta, drc_error_ids};
 use crate::assert_valid;
 use crate::assets::load_catalog;
 use crate::clock::{Clock, SystemClock};
@@ -346,9 +347,9 @@ impl Repository {
         // 6. Restore the head snapshot.
         let base = restore(&tx, project_id, head, &self.validators)?;
 
-        // 7. Build the exact asset catalog and evaluate pre-state ERC.
+        // 7. Build the exact asset catalog and evaluate pre-state checks.
         let catalog = load_catalog(&tx, &base, envelope)?;
-        let pre_erc = evaluate_erc_full(&base, &catalog);
+        let pre_checks = compute_checks(&base, &catalog);
 
         // 8. Reduce.
         let reduced = reduce_batch(&base, envelope, &catalog).map_err(map_reduce_error)?;
@@ -358,9 +359,9 @@ impl Repository {
             serde_json::to_value(&reduced.snapshot).map_err(PersistenceError::internal)?;
         assert_valid(&self.validators.project_snapshot, &candidate_value)?;
 
-        // 10. Post-state ERC and diagnostic delta (by diagnostic id).
-        let post_erc = evaluate_erc_full(&reduced.snapshot, &catalog);
-        let delta = erc_delta(&pre_erc, &post_erc);
+        // 10. Post-state checks and full diagnostic delta (by diagnostic id).
+        let post_checks = compute_checks(&reduced.snapshot, &catalog);
+        let delta = checks_delta(&pre_checks, &post_checks);
 
         let result = OperationResult {
             project_id: project_id.to_string(),
@@ -375,9 +376,24 @@ impl Repository {
         let result_value = serde_json::to_value(&result).map_err(PersistenceError::internal)?;
         assert_valid(&self.validators.operation_result, &result_value)?;
 
-        // 11. Strict-DRC gate. Phase 3 admits no DRC-producing state, so the DRC
-        //    section is always empty and either `strict_drc` value is admissible.
-        //    ERC errors never gate the commit.
+        // 11. Strict-DRC gate: reject newly introduced DRC error diagnostics.
+        if envelope.strict_drc {
+            let pre_drc: std::collections::BTreeSet<String> =
+                drc_error_ids(&base, &catalog).into_iter().collect();
+            let new_drc: Vec<okpcb_contracts::wire::Diagnostic> = post_checks
+                .drc
+                .errors
+                .iter()
+                .filter(|d| !pre_drc.contains(&d.id))
+                .cloned()
+                .collect();
+            if !new_drc.is_empty() {
+                return Err(PersistenceError::StrictDrcRejected {
+                    count: new_drc.len(),
+                    diagnostics: new_drc,
+                });
+            }
+        }
 
         // 12. Synchronize the project asset-reference head index.
         self.fault_check()?;
@@ -526,10 +542,28 @@ impl Repository {
 
         let base = restore(&tx, project_id, head, &self.validators)?;
         let catalog = load_catalog(&tx, &base, envelope)?;
-        let pre_erc = evaluate_erc_full(&base, &catalog);
+        let pre_checks = compute_checks(&base, &catalog);
         let reduced = reduce_batch(&base, envelope, &catalog).map_err(map_reduce_error)?;
-        let post_erc = evaluate_erc_full(&reduced.snapshot, &catalog);
-        let delta = erc_delta(&pre_erc, &post_erc);
+        let post_checks = compute_checks(&reduced.snapshot, &catalog);
+        let delta = checks_delta(&pre_checks, &post_checks);
+
+        if envelope.strict_drc {
+            let pre_drc: std::collections::BTreeSet<String> =
+                drc_error_ids(&base, &catalog).into_iter().collect();
+            let new_drc: Vec<okpcb_contracts::wire::Diagnostic> = post_checks
+                .drc
+                .errors
+                .iter()
+                .filter(|d| !pre_drc.contains(&d.id))
+                .cloned()
+                .collect();
+            if !new_drc.is_empty() {
+                return Err(PersistenceError::StrictDrcRejected {
+                    count: new_drc.len(),
+                    diagnostics: new_drc,
+                });
+            }
+        }
 
         let candidate_value =
             serde_json::to_value(&reduced.snapshot).map_err(PersistenceError::internal)?;

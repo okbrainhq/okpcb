@@ -4,6 +4,7 @@
 //! SQLite/corruption/invariant failures are always [`PersistenceError::Internal`]
 //! and never disguised as client errors.
 
+use okpcb_contracts::wire::Diagnostic;
 use serde_json::Value;
 
 #[derive(Debug, thiserror::Error)]
@@ -26,6 +27,12 @@ pub enum PersistenceError {
     #[error("asset conflict: {message}")]
     AssetConflict { message: String },
 
+    #[error("strict DRC rejected the batch with {count} new error(s)")]
+    StrictDrcRejected {
+        diagnostics: Vec<Diagnostic>,
+        count: usize,
+    },
+
     #[error("internal error: {0}")]
     Internal(String),
 }
@@ -35,8 +42,14 @@ impl PersistenceError {
         PersistenceError::Internal(source.to_string())
     }
 
-    /// Diagnostics attached to a rejection (empty in Phase 2: no DRC engine).
+    /// Diagnostics attached to a rejection (DRC diagnostics for strict-DRC).
     pub fn diagnostics(&self) -> Vec<Value> {
-        Vec::new()
+        match self {
+            PersistenceError::StrictDrcRejected { diagnostics, .. } => diagnostics
+                .iter()
+                .map(|d| serde_json::to_value(d).unwrap_or(Value::Null))
+                .collect(),
+            _ => Vec::new(),
+        }
     }
 }

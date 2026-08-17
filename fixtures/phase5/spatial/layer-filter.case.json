@@ -1,0 +1,375 @@
+{
+  "case_version": 1,
+  "id": "spatial.layer-filter",
+  "kind": "spatial_query",
+  "description": "Spatial query filters by layer and kind",
+  "footprints": [
+    {
+      "id": "fp_one",
+      "version": 1,
+      "name": "fp_one",
+      "origin": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "pads": [
+        {
+          "number": "1",
+          "kind": "smd",
+          "at": {
+            "x_um": 0,
+            "y_um": 0
+          },
+          "rotation_mdeg": 0,
+          "shape": {
+            "kind": "circle",
+            "diameter_um": 600
+          },
+          "copper": {
+            "mode": "surface",
+            "layer": "*.Cu"
+          },
+          "mask_layers": [
+            "*.Mask"
+          ],
+          "paste_layers": [],
+          "mask_expansion_um": 0,
+          "paste_expansion_um": 0,
+          "layer_shape_overrides": [],
+          "drill": null,
+          "zone_connect": "solid",
+          "thermal": null
+        }
+      ],
+      "graphics": [],
+      "courtyard": null,
+      "digest": "sha256:9aed4a2f1404d18299561616526732559c80908f1ab71dbafc7bb7ae16689ff9"
+    }
+  ],
+  "part_types": [
+    {
+      "id": "pt_one",
+      "version": 1,
+      "name": "pt_one",
+      "manufacturer": null,
+      "pins": [
+        {
+          "number": "1",
+          "name": "1",
+          "type": "passive"
+        }
+      ],
+      "symbol_units": [
+        {
+          "id": "u",
+          "name": null,
+          "pin_numbers": [
+            "1"
+          ]
+        }
+      ],
+      "package_variants": [
+        {
+          "id": "pkg",
+          "name": null,
+          "footprint": {
+            "id": "fp_one",
+            "version": 1,
+            "digest": "sha256:9aed4a2f1404d18299561616526732559c80908f1ab71dbafc7bb7ae16689ff9"
+          },
+          "pin_pad_map": [
+            {
+              "pin_number": "1",
+              "pad_numbers": [
+                "1"
+              ]
+            }
+          ]
+        }
+      ],
+      "digest": "sha256:22761b3978d6db0708a8b7f9358c0c3c3613bddf0f91aafb7c0f7b23a24165ee"
+    }
+  ],
+  "project": {
+    "id": "proj_p5",
+    "schema_version": 2,
+    "revision": 1,
+    "name": "P5",
+    "coordinate_system": {
+      "linear_unit": "um",
+      "angle_unit": "mdeg",
+      "x_axis": "right",
+      "y_axis": "up",
+      "positive_rotation": "counter_clockwise_front_view",
+      "bottom_transform": "mirror_local_x_then_rotate"
+    },
+    "circuit": {
+      "parts": [
+        {
+          "id": "part_a",
+          "reference": "R1",
+          "value": "v",
+          "part_type": {
+            "id": "pt_one",
+            "version": 1,
+            "digest": "sha256:22761b3978d6db0708a8b7f9358c0c3c3613bddf0f91aafb7c0f7b23a24165ee"
+          },
+          "package_variant_id": "pkg"
+        },
+        {
+          "id": "part_b",
+          "reference": "R2",
+          "value": "v",
+          "part_type": {
+            "id": "pt_one",
+            "version": 1,
+            "digest": "sha256:22761b3978d6db0708a8b7f9358c0c3c3613bddf0f91aafb7c0f7b23a24165ee"
+          },
+          "package_variant_id": "pkg"
+        }
+      ],
+      "nets": [
+        {
+          "id": "net_1",
+          "name": "NET_1",
+          "net_class_id": "nc",
+          "pins": [
+            {
+              "part_id": "part_a",
+              "pin_number": "1"
+            },
+            {
+              "part_id": "part_b",
+              "pin_number": "1"
+            }
+          ]
+        }
+      ],
+      "no_connects": [],
+      "net_classes": [
+        {
+          "id": "nc",
+          "track_width_um": 200,
+          "clearance_um": 200,
+          "via_diameter_um": 600,
+          "via_drill_um": 300,
+          "layer_preference": [
+            "F.Cu",
+            "B.Cu"
+          ]
+        }
+      ]
+    },
+    "board": {
+      "outline": {
+        "contours": [
+          {
+            "id": "outline",
+            "kind": "outer",
+            "start": {
+              "x_um": 0,
+              "y_um": 0
+            },
+            "segments": [
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 100000,
+                  "y_um": 0
+                }
+              },
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 100000,
+                  "y_um": 100000
+                }
+              },
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 0,
+                  "y_um": 100000
+                }
+              },
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 0,
+                  "y_um": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "stackup": {
+        "board_thickness_um": 1600,
+        "layers": [
+          {
+            "name": "F.Cu",
+            "kind": "copper",
+            "thickness_um": 35
+          },
+          {
+            "name": "B.Cu",
+            "kind": "copper",
+            "thickness_um": 35
+          }
+        ]
+      },
+      "placements": [
+        {
+          "part_id": "part_a",
+          "position": {
+            "x_um": 10000,
+            "y_um": 50000
+          },
+          "rotation_mdeg": 0,
+          "side": "F"
+        },
+        {
+          "part_id": "part_b",
+          "position": {
+            "x_um": 30000,
+            "y_um": 50000
+          },
+          "rotation_mdeg": 0,
+          "side": "F"
+        }
+      ],
+      "copper": {
+        "traces": [
+          {
+            "id": "trace_1",
+            "net_id": "net_1",
+            "layer": "F.Cu",
+            "width_um": 200,
+            "start": {
+              "x_um": 10000,
+              "y_um": 50000
+            },
+            "path": [
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 30000,
+                  "y_um": 50000
+                }
+              }
+            ]
+          }
+        ],
+        "vias": [],
+        "zone_intents": [],
+        "regions": []
+      },
+      "rules": {
+        "copper": {
+          "min_track_width_um": 200,
+          "min_clearance_um": 200,
+          "min_edge_clearance_um": 200,
+          "min_region_width_um": 200
+        },
+        "vias": {
+          "min_diameter_um": 600,
+          "min_drill_um": 300,
+          "min_annular_ring_um": 150
+        },
+        "drills": {
+          "min_pth_drill_um": 300,
+          "min_npth_drill_um": 300,
+          "min_slot_width_um": 500,
+          "min_hole_to_hole_um": 500,
+          "min_copper_to_hole_um": 200,
+          "min_hole_to_edge_um": 300
+        },
+        "mask": {
+          "min_sliver_um": 100,
+          "min_expansion_um": 0
+        },
+        "silk": {
+          "min_width_um": 100,
+          "min_clearance_to_mask_um": 100
+        },
+        "placement": {
+          "courtyard_clearance_um": 0,
+          "component_to_edge_um": 0
+        }
+      }
+    },
+    "fab": {
+      "parts": [],
+      "profile": "jlcpcb"
+    }
+  },
+  "query": {
+    "bbox": {
+      "min_x_um": 0,
+      "min_y_um": 0,
+      "max_x_um": 40000,
+      "max_y_um": 100000
+    },
+    "layers": [
+      "F.Cu"
+    ],
+    "kinds": [
+      "trace"
+    ],
+    "include_geometry": true
+  },
+  "expect": {
+    "project_id": "proj_p5",
+    "revision": 1,
+    "query": {
+      "bbox": {
+        "min_x_um": 0,
+        "min_y_um": 0,
+        "max_x_um": 40000,
+        "max_y_um": 100000
+      },
+      "layers": [
+        "F.Cu"
+      ],
+      "kinds": [
+        "trace"
+      ],
+      "include_geometry": true
+    },
+    "objects": [
+      {
+        "object_ref": "trace_1",
+        "kind": "trace",
+        "bounds": {
+          "min_x_um": 9900,
+          "min_y_um": 49900,
+          "max_x_um": 30100,
+          "max_y_um": 50100
+        },
+        "layers": [
+          "F.Cu"
+        ],
+        "net_id": "net_1",
+        "geometry": {
+          "id": "trace_1",
+          "net_id": "net_1",
+          "layer": "F.Cu",
+          "width_um": 200,
+          "start": {
+            "x_um": 10000,
+            "y_um": 50000
+          },
+          "path": [
+            {
+              "kind": "line",
+              "to": {
+                "x_um": 30000,
+                "y_um": 50000
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

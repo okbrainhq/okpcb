@@ -159,8 +159,18 @@ pub fn set_stackup(
 
     validate_stackup(stackup)?;
 
-    // Every placed footprint must re-resolve under the candidate stackup.
+    // Copper must not reference a layer removed by the candidate stackup.
     let candidate_names = stackup.layer_names();
+    for layer in crate::copper::copper_layers_in_use(snapshot) {
+        if !candidate_names.contains(&layer) {
+            return Err(fail(
+                "/stackup",
+                format!("layer `{layer}` is still used by copper"),
+            ));
+        }
+    }
+
+    // Every placed footprint must re-resolve under the candidate stackup.
     for placement in &snapshot.board.placements {
         let part = find_part(snapshot, &placement.part_id)
             .ok_or_else(|| fail("/part_id", "placed part does not exist"))?;
