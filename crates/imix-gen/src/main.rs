@@ -347,23 +347,23 @@ fn net_specs() -> Vec<NetSpec> {
             ("part_v_supply1", "1"), ("part_v_supply1", "2"), ("part_v_supply1", "3"),
             ("part_v_supply1", "4"), ("part_v_supply1", "5"),
         ]},
-        NetSpec { id: "net_v_mid", name: "V_MID", class: "power", pins: vec![
+        NetSpec { id: "net_v_mid", name: "V_MID", class: "audio", pins: vec![
             ("part_r21", "2"), ("part_r22", "2"), ("part_r23", "2"), ("part_r24", "2"),
             ("part_r29", "2"), ("part_u3", "3"),
         ]},
-        NetSpec { id: "net_v_mid_1", name: "V_MID_1", class: "power", pins: vec![
+        NetSpec { id: "net_v_mid_1", name: "V_MID_1", class: "audio", pins: vec![
             ("part_c5", "1"), ("part_c7", "1"), ("part_r4", "1"), ("part_r21", "1"),
             ("part_rv1", "1"), ("part_u2", "3"),
         ]},
-        NetSpec { id: "net_v_mid_2", name: "V_MID_2", class: "power", pins: vec![
+        NetSpec { id: "net_v_mid_2", name: "V_MID_2", class: "audio", pins: vec![
             ("part_c6", "1"), ("part_c10", "1"), ("part_r3", "1"), ("part_r22", "1"),
             ("part_rv2", "1"), ("part_u2", "5"),
         ]},
-        NetSpec { id: "net_v_mid_3", name: "V_MID_3", class: "power", pins: vec![
+        NetSpec { id: "net_v_mid_3", name: "V_MID_3", class: "audio", pins: vec![
             ("part_c9", "1"), ("part_c12", "1"), ("part_r1", "1"), ("part_r24", "1"),
             ("part_rv3", "1"), ("part_u1", "3"),
         ]},
-        NetSpec { id: "net_v_mid_4", name: "V_MID_4", class: "power", pins: vec![
+        NetSpec { id: "net_v_mid_4", name: "V_MID_4", class: "audio", pins: vec![
             ("part_c8", "1"), ("part_c11", "1"), ("part_r2", "1"), ("part_r23", "1"),
             ("part_rv4", "1"), ("part_u1", "5"),
         ]},
@@ -466,69 +466,75 @@ fn placement() -> BTreeMap<&'static str, (i64, i64, i64, &'static str)> {
     m.insert("part_rv4", (7747, 17018, 0, "B"));
     // Op-amps (independent). U1/U2 rotated 180 so A-unit faces the right pots,
     // B-unit faces the left pots. U3 central, unit A (summing) left, B (VREF) right.
-    // U1 is pushed up so its V+ via fanout clears the bottom-left pot (RV4).
     m.insert("part_u1", (15240, 25500, 180000, "F"));
     m.insert("part_u2", (15240, 39000, 180000, "F"));
     m.insert("part_u3", (15240, 31000, 0, "F"));
-    // Independent passive placement (functional blocks, 3500um columns, wide
-    // routing corridors between the passives and the op-amp pins).
-    // Left columns: L0=2000 L1=5500 L2=9000. Right: R0=21500 R1=25000 R2=28500.
+    // Independent passive placement. TWO columns per side at ~4000um spacing so
+    // the inter-column gap is wide enough for via fanout (two vias need 800um
+    // each) while the op-amp↔passive corridors stay ~4.0mm. Left L0=4000
+    // L1=7000, right R0=24000 R1=28000. Vertical bands avoid pot PTH terminals
+    // (top y=49720, bottom y=21018; 1400um keepout) and support holes (top
+    // y=45720, bottom y=17018; 1100um keepout).
     let f = |m: &mut BTreeMap<&'static str, (i64, i64, i64, &'static str)>, id: &'static str, x: i64, y: i64| {
         m.insert(id, (x, y, 0, "F"));
     };
-    // U3 summing (L2) and VREF (R0/R1).
-    f(&mut m, "part_r25", 9000, 35600);
-    f(&mut m, "part_c13", 9000, 32800);
-    f(&mut m, "part_r26", 9000, 30000);
-    f(&mut m, "part_r29", 21500, 35600);
-    f(&mut m, "part_r27", 21500, 32800);
-    f(&mut m, "part_r28", 21500, 30000);
-    f(&mut m, "part_c15", 25000, 35600);
-    f(&mut m, "part_c18", 25000, 32800);
-    f(&mut m, "part_c16", 5500, 34000);
-    // CH1 (top-right).
-    f(&mut m, "part_r11", 21500, 38400);
-    f(&mut m, "part_c3", 25000, 38400);
-    f(&mut m, "part_r8", 21500, 41200);
-    f(&mut m, "part_r4", 25000, 41200);
-    f(&mut m, "part_r19", 28500, 41200);
-    f(&mut m, "part_r15", 21500, 44000);
-    f(&mut m, "part_r21", 25000, 44000);
-    f(&mut m, "part_c5", 21500, 46800);
-    f(&mut m, "part_c7", 25000, 46800);
-    // CH2 (top-left).
-    f(&mut m, "part_r12", 5500, 38400);
-    f(&mut m, "part_c4", 2000, 38400);
-    f(&mut m, "part_r7", 5500, 41200);
-    f(&mut m, "part_r3", 2000, 41200);
-    f(&mut m, "part_r20", 9000, 41200);
-    f(&mut m, "part_r16", 5500, 44000);
-    f(&mut m, "part_r22", 2000, 44000);
-    f(&mut m, "part_c6", 5500, 46800);
-    f(&mut m, "part_c10", 2000, 46800);
-    // CH3 (bottom-right).
-    f(&mut m, "part_r9", 21500, 24400);
-    f(&mut m, "part_c1", 25000, 24400);
-    f(&mut m, "part_c12", 28500, 24400);
-    f(&mut m, "part_r6", 21500, 27200);
-    f(&mut m, "part_r1", 25000, 27200);
-    f(&mut m, "part_c9", 28500, 27200);
-    f(&mut m, "part_r13", 28500, 30000);
-    f(&mut m, "part_r24", 25000, 30000);
-    f(&mut m, "part_r17", 28500, 18800);
-    // CH4 (bottom-left).
-    f(&mut m, "part_r10", 5500, 24400);
-    f(&mut m, "part_c2", 2000, 24400);
-    f(&mut m, "part_r5", 5500, 27200);
-    f(&mut m, "part_r2", 2000, 27200);
-    f(&mut m, "part_c8", 5500, 30000);
-    f(&mut m, "part_r18", 2000, 30000);
-    f(&mut m, "part_r14", 9000, 24400);
-    f(&mut m, "part_r23", 9000, 27200);
-    f(&mut m, "part_c11", 9000, 38400);
-    // Supply decoupling for U1/U2.
-    f(&mut m, "part_c17", 21500, 18800);
-    f(&mut m, "part_c14", 28500, 44000);
+    // ---- CH1 (top-right, U2A). y=35000..44400.
+    f(&mut m, "part_r11", 24000, 35000);
+    f(&mut m, "part_c3", 28000, 35000);
+    f(&mut m, "part_r8", 24000, 37400);
+    f(&mut m, "part_r4", 28000, 37400);
+    f(&mut m, "part_r19", 24000, 39800);
+    f(&mut m, "part_r15", 28000, 39800);
+    f(&mut m, "part_r21", 24000, 42200);
+    f(&mut m, "part_c5", 28000, 42200);
+    f(&mut m, "part_c7", 24000, 44400);
+    // ---- CH2 (top-left, U2B). y=35000..44400.
+    f(&mut m, "part_r12", 7000, 35000);
+    f(&mut m, "part_c4", 4000, 35000);
+    f(&mut m, "part_r7", 7000, 37400);
+    f(&mut m, "part_r3", 4000, 37400);
+    f(&mut m, "part_r20", 7000, 39800);
+    f(&mut m, "part_r16", 4000, 39800);
+    f(&mut m, "part_r22", 7000, 42200);
+    f(&mut m, "part_c6", 4000, 42200);
+    f(&mut m, "part_c10", 7000, 44400);
+    // ---- U3 summing (left, U3A) + VREF (right, U3B). y=31200..33600.
+    f(&mut m, "part_r25", 4000, 31200);
+    f(&mut m, "part_r26", 7000, 31200);
+    f(&mut m, "part_c13", 4000, 33600);
+    f(&mut m, "part_r29", 24000, 31200);
+    f(&mut m, "part_r27", 28000, 31200);
+    f(&mut m, "part_r28", 24000, 33600);
+    f(&mut m, "part_c15", 28000, 33600);
+    f(&mut m, "part_c18", 24000, 36000);
+    // ---- CH3 (bottom-right, U1A). y=22800..29400.
+    f(&mut m, "part_r9", 24000, 22800);
+    f(&mut m, "part_c1", 28000, 22800);
+    f(&mut m, "part_r6", 24000, 25000);
+    f(&mut m, "part_r1", 28000, 25000);
+    f(&mut m, "part_r17", 24000, 26000);
+    f(&mut m, "part_c9", 24000, 27200);
+    f(&mut m, "part_r13", 28000, 27200);
+    f(&mut m, "part_r24", 24000, 29400);
+    f(&mut m, "part_c12", 28000, 29400);
+    // ---- CH4 (bottom-left, U1B). y=22800..29400. c11 is CH4's midrail decouple
+    // cap and belongs here (bottom-left).
+    f(&mut m, "part_r10", 7000, 22800);
+    f(&mut m, "part_c2", 4000, 22800);
+    f(&mut m, "part_r5", 7000, 25000);
+    f(&mut m, "part_r2", 4000, 25000);
+    f(&mut m, "part_c11", 7000, 26000);
+    f(&mut m, "part_c8", 7000, 27200);
+    f(&mut m, "part_r18", 4000, 27200);
+    f(&mut m, "part_r14", 7000, 29400);
+    f(&mut m, "part_r23", 4000, 29400);
+    // ---- VREF bulk cap (1206) + supply decoupling, in clear spots.
+    // c16 (100uF 1206) near VREF on the right.
+    f(&mut m, "part_c16", 28000, 44400);
+    // c14 = U2 supply decouple (near U2, y~39000), c17 = U1 supply decouple
+    // (near U1, y~25500).
+    f(&mut m, "part_c14", 28000, 38600);
+    f(&mut m, "part_c17", 4000, 26000);
     m
 }
 
@@ -568,24 +574,37 @@ fn via_clear(vx: i64, vy: i64, g: &Grid) -> bool {
     true
 }
 
-/// Pick a via position for an SMD pad, trying the outward direction first then
-/// the two perpendiculars and inward, choosing the first clear candidate.
-fn choose_via(p: &PadInfo, g: &Grid) -> (i64, i64) {
-    let half_fan = if p.fan_x != 0 { p.hx } else { p.hy };
-    let off = half_fan + CLEARANCE + VIA_ANNULUS;
-    let dirs: [(i64, i64); 4] = if p.fan_x != 0 {
-        [(p.fan_x, 0), (0, 1), (0, -1), (-p.fan_x, 0)]
-    } else {
-        [(0, p.fan_y), (1, 0), (-1, 0), (0, -p.fan_y)]
-    };
-    for (dx, dy) in dirs {
-        let vx = p.x + dx * off;
-        let vy = p.y + dy * off;
-        if via_clear(vx, vy, g) {
-            return (vx, vy);
+/// Find a legal via site for an SMD pad by scanning expanding rings (in CELL
+/// steps) around the pad center, returning the nearest cell whose via disk is
+/// fully clear. No grid traversal is needed, so blocked pad keep-outs don't
+/// wall off the search. Handles boxed-in op-amp pins and shared column gaps.
+fn choose_via(p: &PadInfo, g: &Grid) -> Option<(i64, i64)> {
+    let gw = g.gw as i64;
+    let gh = g.gh as i64;
+    let pi = (p.x / CELL) as i64;
+    let pj = (p.y / CELL) as i64;
+    // Search expanding rings up to ~3mm.
+    for r in 0i64..=15 {
+        // Chebyshev ring at radius r.
+        for dj in -r..=r {
+            for di in -r..=r {
+                if di.abs().max(dj.abs()) != r {
+                    continue;
+                }
+                let ci = pi + di;
+                let cj = pj + dj;
+                if ci < 0 || cj < 0 || ci >= gw || cj >= gh {
+                    continue;
+                }
+                let vx = ci * CELL + CELL / 2;
+                let vy = cj * CELL + CELL / 2;
+                if via_clear(vx, vy, g) {
+                    return Some((vx, vy));
+                }
+            }
         }
     }
-    via_pos(p)
+    None
 }
 
 #[derive(Clone)]
@@ -677,6 +696,10 @@ fn width_for(net_class: &str) -> i64 {
 /// Long/global nets that route on B.Cu with via fanout. Everything else stays
 /// on F.Cu. Explicit list (not a span heuristic) so the layer assignment is
 /// stable and matches the functional intent.
+///
+/// The channel "gain" nets (R↔pot terminal) connect a front SMD resistor to a
+/// PTH pot terminal (which has F.Cu..B.Cu copper), so they route on F.Cu with
+/// ZERO vias. Routing them on B.Cu would force a needless via per net.
 fn is_b_net(n: &str) -> bool {
     matches!(
         n,
@@ -689,14 +712,6 @@ fn is_b_net(n: &str) -> bool {
             | "net_in_4"
             | "net_mixout"
             | "net_mix_sum_inv"
-            | "net_ch1_gain_top"
-            | "net_ch1_gain_wiper"
-            | "net_ch2_gain_top"
-            | "net_ch2_gain_wiper"
-            | "net_ch3_gain_top"
-            | "net_ch3_gain_wiper"
-            | "net_ch4_gain_top"
-            | "net_ch4_gain_wiper"
     )
 }
 
@@ -1088,6 +1103,7 @@ fn route_net(
     prev_b: &[(i64, i64, i64)],
     vias: &[(i64, i64)],
     reserved: &[(i64, i64, String)],
+    via_lut: &BTreeMap<String, (i64, i64)>,
     tr_seq: &mut u64,
     via_seq: &mut u64,
     layer: &str,
@@ -1108,8 +1124,12 @@ fn route_net(
     let mut stub_pts: Vec<(i64, i64, i64)> = Vec::new();
     for p in ps {
         if on_b && p.drill_radius.is_none() {
-            // SMD pad: add a clear outward/compass via and an F.Cu stub to it.
-            let (vx, vy) = choose_via(p, &g);
+            // SMD pad: use the pre-reserved via position VERBATIM (computed up
+            // front against the pads-only grid) so F.Cu and B.Cu agree on the
+            // exact via location and no phantom reservation blocks other nets.
+            let (vx, vy) = *via_lut
+                .get(&p.object_ref)
+                .unwrap_or_else(|| panic!("no reserved via for {} (reserve pass failed)", p.object_ref));
             let (cx, cy) = (vx, vy);
             *via_seq += 1;
             let vid = format!("via_{via_seq:04}");
@@ -1299,25 +1319,51 @@ fn route_ops(
             f_nets.push(n.clone());
         }
     }
-    // Route local nets first: gap-crossing feedback/midrail, then local gain
-    // nets, then the rest — smallest span within each phase.
+    // F.Cu: gap-crossing feedback/midrail nets first, then the rest.
     f_nets.sort_by_key(|n| (f_phase(n), span(n), n.clone()));
+    // B.Cu: route the widest/most-constrained trunks first (V_SUPPLY, GND,
+    // input bus), then V_MID, then the channel/pot locals.
     b_nets.sort_by_key(|n| {
-        let plane_first = match n.as_str() {
-            "net_gnd" => 0,
-            "net_v_supply" => 1,
-            _ => 2,
+        let phase = match n.as_str() {
+            "net_v_supply" => 0,
+            "net_gnd" => 1,
+            "net_in_1" | "net_in_2" | "net_in_3" | "net_in_4" => 2,
+            "net_v_mid" => 3,
+            "net_mix_sum_inv" => 4,
+            "net_mixout" => 5,
+            _ => 6,
         };
-        (plane_first, span(n), n.clone())
+        (phase, std::cmp::Reverse(span(n)), n.clone())
     });
 
-    // Fixed reserved via positions for all B.Cu SMD pads (deterministic).
+    // ---- Two-pass via reservation. ----
+    // Pass 1: compute the exact compass-selected via position for every B.Cu
+    // SMD pad against a *pads-only* grid (no traces/vias yet), in B.Cu net
+    // order. The grid marks ALL pads (SMD and PTH) because a via has copper on
+    // BOTH F.Cu and B.Cu, so it must clear SMD pads on F.Cu too — otherwise a
+    // reserved via would land on another net's SMD pad and block F.Cu routing.
+    let base_th = 0; // via_clear already adds VIA_ANNULUS; keep pad keep-out minimal so
+    // BFS can navigate between adjacent pads (th=200 made walls impenetrable).
+    let mut reserve_grid = build_grid(&pads, &holes, &[], &[], &[], "", base_th, false);
+    let mut via_lut: BTreeMap<String, (i64, i64)> = BTreeMap::new();
     let mut reserved: Vec<(i64, i64, String)> = Vec::new();
     for n in &b_nets {
-        for p in &net_pads[n] {
+        let mut ps = net_pads[n].clone();
+        ps.sort_by_key(|p| (p.y, p.x, p.object_ref.clone()));
+        for p in &ps {
             if p.drill_radius.is_none() {
-                let (vx, vy) = via_pos(p);
-                reserved.push((vx, vy, n.clone()));
+                match choose_via(p, &reserve_grid) {
+                    Some((vx, vy)) => {
+                        via_lut.insert(p.object_ref.clone(), (vx, vy));
+                        reserved.push((vx, vy, n.clone()));
+                        // Mark this via as an obstacle for later reservations so two
+                        // pads don't pick the same via cell.
+                        reserve_grid.mark_disk(vx, vy, VIA_ANNULUS + CLEARANCE + base_th);
+                    }
+                    None => {
+                        eprintln!("VIA RESERVE FAIL: no clear via cell for {}", p.object_ref);
+                    }
+                }
             }
         }
     }
@@ -1334,7 +1380,7 @@ fn route_ops(
             let mut ps = net_pads[net_id].clone();
             ps.sort_by_key(|p| (p.y, p.x, p.object_ref.clone()));
             let width = width_for(classes.get(net_id.as_str()).copied().unwrap_or("audio"));
-            match route_net(net_id, &ps, width, &pads, &holes, &prev_f, &prev_b, &vias, &reserved, &mut tr_seq, &mut via_seq, layer) {
+            match route_net(net_id, &ps, width, &pads, &holes, &prev_f, &prev_b, &vias, &reserved, &via_lut, &mut tr_seq, &mut via_seq, layer) {
                 Ok(out) => {
                     ops.extend(out.ops);
                     prev_f.extend(out.f_pts);
