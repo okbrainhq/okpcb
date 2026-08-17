@@ -478,66 +478,71 @@ fn placement() -> BTreeMap<&'static str, (i64, i64, i64, &'static str)> {
     let f = |m: &mut BTreeMap<&'static str, (i64, i64, i64, &'static str)>, id: &'static str, x: i64, y: i64| {
         m.insert(id, (x, y, 0, "F"));
     };
-    // Three columns per side (left 2000/5000/8000, right 22500/25500/28500) so
-    // each channel spans ~3 rows and the board has breathing room. Feedback R+C
-    // are stacked in the same column (inv/out pads align vertically). Gain and
-    // wiper resistors sit nearest their pot terminal.
+    // Pot terminals (back-side mirroring): gain pad3 = pot_x-2500, wiper pad2 =
+    // pot_x, v_mid pad1 = pot_x+2500. Right pots (x=22987): gain 20487 / wiper
+    // 22987 / v_mid 25487. Left pots (x=7747): gain 5247 / wiper 7747 /
+    // v_mid 10247. Terminal pads (1800um) at y=21018 (bottom) / 49720 (top).
     //
-    // ---- CH3 (bottom-right, U1A; op pins x=17715). RV3 terminals y=21018.
-    f(&mut m, "part_r9", 25500, 25000);  // fb R (inv/out)
-    f(&mut m, "part_c1", 25500, 27000);  // fb C (inv/out)
-    f(&mut m, "part_r6", 22500, 25000);  // in (in_3/inv)
-    f(&mut m, "part_r1", 22500, 27000);  // bias (v_mid_3/in_3)
-    f(&mut m, "part_r13", 28500, 23200); // gain (out/pot3)
-    f(&mut m, "part_r17", 28500, 25200); // wiper (pot2/sum)
-    f(&mut m, "part_r24", 25500, 29000); // mid (v_mid_3/v_mid)
-    f(&mut m, "part_c9", 22500, 29000);  // 10u decouple
-    f(&mut m, "part_c12", 28500, 27200); // 0.1u decouple
-    // ---- CH4 (bottom-left, U1B; op pins x=12765). RV4 terminals y=21018.
-    f(&mut m, "part_r10", 5000, 25000);
-    f(&mut m, "part_c2", 5000, 27000);
-    f(&mut m, "part_r5", 2000, 25000);
-    f(&mut m, "part_r2", 2000, 27000);
-    f(&mut m, "part_r14", 8000, 23200);
-    f(&mut m, "part_r18", 8000, 25200);
-    f(&mut m, "part_r23", 5000, 29000);
-    f(&mut m, "part_c8", 2000, 29000);
-    f(&mut m, "part_c11", 8000, 27200);
-    // ---- U3 summing (left, U3A) + VREF (right, U3B).
-    f(&mut m, "part_r25", 8000, 31800);
-    f(&mut m, "part_r26", 5000, 31800);
-    f(&mut m, "part_c13", 2000, 31800);
-    f(&mut m, "part_r29", 22500, 31800);
-    f(&mut m, "part_r27", 25500, 31800);
-    f(&mut m, "part_r28", 28500, 31800);
-    f(&mut m, "part_c15", 22500, 34000);
-    f(&mut m, "part_c18", 25500, 34000);
-    f(&mut m, "part_c16", 28500, 36200); // 1206 VREF bulk
-    // ---- CH1 (top-right, U2A; op pins x=17715). RV1 terminals y=49720.
-    f(&mut m, "part_r11", 25500, 37200); // fb R (inv/out)
-    f(&mut m, "part_c3", 25500, 39200);  // fb C (inv/out)
-    f(&mut m, "part_r8", 22500, 37200);  // in (in_1/inv)
-    f(&mut m, "part_r4", 22500, 39200);  // bias (v_mid_1/in_1)
-    f(&mut m, "part_r15", 28500, 44000); // gain (out/pot3)
-    f(&mut m, "part_r19", 28500, 41600); // wiper (pot2/sum)
-    f(&mut m, "part_r21", 25500, 41600); // mid (v_mid_1/v_mid)
-    f(&mut m, "part_c5", 22500, 41600);  // 10u decouple
-    f(&mut m, "part_c7", 28500, 39200);  // 0.1u decouple
-    // ---- CH2 (top-left, U2B; op pins x=12765). RV2 terminals y=49720.
-    f(&mut m, "part_r12", 5000, 37200);
-    f(&mut m, "part_c4", 5000, 39200);
-    f(&mut m, "part_r7", 2000, 37200);
-    f(&mut m, "part_r3", 2000, 39200);
-    f(&mut m, "part_r16", 8000, 44000);
-    f(&mut m, "part_r20", 8000, 41600);
-    f(&mut m, "part_r22", 5000, 41600);
-    f(&mut m, "part_c6", 2000, 41600);
-    f(&mut m, "part_c10", 8000, 39200);
-    // ---- Supply decoupling + VREF bulk cap, in pot-clear spots.
-    // c16 (1206) top-right between the RV1 support holes; c14 (U2) / c17 (U1).
-    f(&mut m, "part_c14", 22500, 47200);
-    f(&mut m, "part_c17", 8000, 34000);
-    f(&mut m, "part_c16", 24000, 45200);
+    // Gain resistors seat at their gain-terminal x, just off the terminal row.
+    // Wiper + mid resistors + summing feedback cluster at U3 (short summing
+    // loop and short V_MID trunk). Feedback R+C stacked per channel.
+    //
+    // ---- CH4 (bottom-left, U1B pins x=12765; RV4 terminals y=21018).
+    f(&mut m, "part_r14", 2000, 22500);  // gain (out/gain-term 5247)
+    f(&mut m, "part_c8", 4600, 22500);   // 10u decouple
+    f(&mut m, "part_r5", 2000, 24300);   // in (in_4/inv)
+    f(&mut m, "part_r10", 4600, 24300);  // fb R (inv/out)
+    f(&mut m, "part_r2", 2000, 26100);   // bias (v_mid_4/in_4)
+    f(&mut m, "part_c2", 4600, 26100);   // fb C (inv/out)
+    f(&mut m, "part_c11", 2000, 27900);  // 0.1u decouple
+    // ---- CH3 (bottom-right, U1A pins x=17715; RV3 terminals y=21018).
+    f(&mut m, "part_r13", 20500, 22500); // gain (out/gain-term 20487)
+    f(&mut m, "part_c12", 23000, 22500); // 0.1u decouple
+    f(&mut m, "part_r6", 23000, 24300);  // in (in_3/inv)
+    f(&mut m, "part_r9", 25000, 24300);  // fb R (inv/out)
+    f(&mut m, "part_r1", 23000, 26100);  // bias (v_mid_3/in_3)
+    f(&mut m, "part_c1", 25000, 26100);  // fb C (inv/out)
+    f(&mut m, "part_c9", 25000, 27900);  // 10u decouple
+    // ---- U3 summing + wipers + mids (left of U3, U3A pins x=12765).
+    f(&mut m, "part_r25", 9800, 31600); // summing fb 22k
+    f(&mut m, "part_c13", 9800, 33400); // summing fb 100p
+    f(&mut m, "part_r26", 7200, 31600);  // output 1k
+    f(&mut m, "part_r17", 7200, 29600);  // CH3 wiper
+    f(&mut m, "part_r18", 9800, 29600); // CH4 wiper
+    f(&mut m, "part_r19", 7200, 35200);  // CH1 wiper
+    f(&mut m, "part_r20", 9800, 35200); // CH2 wiper
+    f(&mut m, "part_r21", 7200, 37200);  // CH1 mid
+    f(&mut m, "part_r22", 9800, 37200); // CH2 mid
+    f(&mut m, "part_r23", 7200, 27800);  // CH4 mid
+    f(&mut m, "part_r24", 9800, 27800); // CH3 mid
+    // ---- U3 VREF (right of U3, U3B pins x=17715).
+    f(&mut m, "part_r29", 20000, 30000);
+    f(&mut m, "part_r27", 20000, 32000);
+    f(&mut m, "part_r28", 20000, 34000);
+    f(&mut m, "part_c15", 22000, 32000);
+    f(&mut m, "part_c18", 22000, 30000);
+    f(&mut m, "part_c16", 22000, 36200); // 1206 VREF bulk
+    // ---- CH1 (top-right, U2A pins x=17715; RV1 terminals y=49720).
+    f(&mut m, "part_r11", 25000, 39000); // fb R (inv/out)
+    f(&mut m, "part_c3", 25000, 40800);  // fb C (inv/out)
+    f(&mut m, "part_r8", 23000, 39000);  // in (in_1/inv)
+    f(&mut m, "part_r4", 23000, 40800);  // bias (v_mid_1/in_1)
+    f(&mut m, "part_r15", 20500, 47000); // gain (out/gain-term 20487)
+    f(&mut m, "part_c5", 23000, 42800);  // 10u decouple
+    f(&mut m, "part_c7", 25000, 42800);  // 0.1u decouple
+    // ---- CH2 (top-left, U2B pins x=12765; RV2 terminals y=49720).
+    f(&mut m, "part_r12", 4600, 39000);
+    f(&mut m, "part_c4", 4600, 40800);
+    f(&mut m, "part_r7", 2000, 39000);
+    f(&mut m, "part_r3", 2000, 40800);
+    f(&mut m, "part_r16", 2000, 47000);
+    f(&mut m, "part_c6", 4600, 42800);
+    f(&mut m, "part_c10", 2000, 42800);
+    // ---- Supply decoupling: c14 (U2), c17 (U1). c17 seats in the clear
+    // bottom-left corner (its V_SUPPLY/GND nets are B.Cu planes, so physical
+    // proximity to U1 is not required).
+    f(&mut m, "part_c14", 25000, 47000);
+    f(&mut m, "part_c17", 4500, 13000);
     m
 }
 
@@ -545,7 +550,7 @@ fn placement() -> BTreeMap<&'static str, (i64, i64, i64, &'static str)> {
 // Routing (deterministic obstacle-aware maze router on F.Cu)
 // ---------------------------------------------------------------------------
 
-const CELL: i64 = 200;
+const CELL: i64 = 100;
 const BOARD_W: i64 = 30480;
 const BOARD_H: i64 = 68580;
 const CLEARANCE: i64 = 200;
@@ -553,16 +558,6 @@ const COPPER_TO_HOLE: i64 = 200;
 const VIA_DIAM: i64 = 600;
 const VIA_DRILL: i64 = 300;
 const VIA_ANNULUS: i64 = VIA_DIAM / 2;
-
-/// The via position for an SMD pad that must transition to B.Cu: fanned outward
-/// (away from the footprint origin) just beyond the pad edge + clearance. The
-/// connection point (for both the F.Cu stub and the B.Cu trace) is the via
-/// center, which sits inside the reserved-via exclusion zone.
-fn via_pos(p: &PadInfo) -> (i64, i64) {
-    let half_fan = if p.fan_x != 0 { p.hx } else { p.hy };
-    let off = half_fan + CLEARANCE + VIA_ANNULUS;
-    (p.x + p.fan_x * off, p.y + p.fan_y * off)
-}
 
 /// Whether a candidate via disk is clear of the current grid's obstacles.
 fn via_clear(vx: i64, vy: i64, g: &Grid) -> bool {
@@ -586,8 +581,9 @@ fn choose_via(p: &PadInfo, g: &Grid) -> Option<(i64, i64)> {
     let gh = g.gh as i64;
     let pi = (p.x / CELL) as i64;
     let pj = (p.y / CELL) as i64;
-    // Search expanding rings up to ~3mm.
-    for r in 0i64..=15 {
+    // Search expanding rings up to ~3mm (radius in cells scales with CELL).
+    let max_r = (3000 / CELL).max(15);
+    for r in 0i64..=max_r {
         // Chebyshev ring at radius r.
         for dj in -r..=r {
             for di in -r..=r {
@@ -619,9 +615,6 @@ struct PadInfo {
     hx: i64,
     hy: i64,
     drill_radius: Option<i64>,
-    /// Unit fanout direction (away from the footprint origin) for SMD→via stubs.
-    fan_x: i64,
-    fan_y: i64,
 }
 
 fn shape_halfs(shape: &okpcb_core::geometry::ResolvedShape) -> (i64, i64) {
@@ -664,15 +657,6 @@ fn collect_pads(
             let Some((hx, hy)) = halfs else {
                 continue;
             };
-            // Fanout direction: dominant axis away from the placement (footprint)
-            // origin, so dense SMD pads fan outward instead of into each other.
-            let dx = pad.center.x_um - placement.position.x_um;
-            let dy = pad.center.y_um - placement.position.y_um;
-            let (fan_x, fan_y) = if dx.abs() >= dy.abs() {
-                (dx.signum(), 0)
-            } else {
-                (0, dy.signum())
-            };
             pads.push(PadInfo {
                 object_ref: okpcb_contracts::wire::pad_object_ref(&part.id, &pad.number),
                 net_id: pad_net.get(&pad.number).cloned(),
@@ -681,8 +665,6 @@ fn collect_pads(
                 hx,
                 hy,
                 drill_radius,
-                fan_x,
-                fan_y,
             });
         }
     }
@@ -696,27 +678,34 @@ fn width_for(net_class: &str) -> i64 {
     if net_class == "power" { 400 } else { 200 }
 }
 
-/// Long/global nets that route on B.Cu with via fanout. Everything else stays
-/// on F.Cu. Explicit list (not a span heuristic) so the layer assignment is
-/// stable and matches the functional intent.
-///
-/// GND and V_SUPPLY route on F.Cu: their SMD caps are clustered near the op-amps
-/// and connect to the GND1/V_SUPPLY1 PTH headers (reachable on F.Cu), so they
-/// need ZERO vias. The channel "gain" nets (R↔pot terminal) also route on F.Cu
-/// (pot terminals are PTH). Only the genuinely board-spanning signal trunks go
-/// on B.Cu.
+/// Layer assignment. Pot-terminal nets route on B.Cu FIRST (pots are the only
+/// B-side parts, so B.Cu around the terminal rows is empty and unconstrained);
+/// power/global trunks also go on B.Cu with shared-via fanout; everything else
+/// (local feedback/bias/preamp nets) stays on F.Cu.
 fn is_b_net(n: &str) -> bool {
     matches!(
         n,
         "net_gnd"
             | "net_v_supply"
             | "net_v_mid"
+            | "net_v_mid_1"
+            | "net_v_mid_2"
+            | "net_v_mid_3"
+            | "net_v_mid_4"
             | "net_in_1"
             | "net_in_2"
             | "net_in_3"
             | "net_in_4"
             | "net_mixout"
             | "net_mix_sum_inv"
+            | "net_ch1_gain_top"
+            | "net_ch1_gain_wiper"
+            | "net_ch2_gain_top"
+            | "net_ch2_gain_wiper"
+            | "net_ch3_gain_top"
+            | "net_ch3_gain_wiper"
+            | "net_ch4_gain_top"
+            | "net_ch4_gain_wiper"
     )
 }
 
@@ -927,18 +916,6 @@ fn pad_cells(pad: &PadInfo) -> Vec<(usize, usize)> {
     cells
 }
 
-/// The trace connection point for a pad: center for SMD, annular ring (+X) for PTH.
-fn connection_point(pad: &PadInfo) -> (i64, i64) {
-    match pad.drill_radius {
-        Some(_) => (pad.x + pad.hx - 50, pad.y),
-        None => (pad.x, pad.y),
-    }
-}
-
-fn cell_of(x: i64, y: i64) -> (usize, usize) {
-    ((x / CELL) as usize, (y / CELL) as usize)
-}
-
 /// The grid cells covered by a disk (used as a via's reachable connection cells).
 fn disk_cells(cx: i64, cy: i64, r: i64) -> Vec<(usize, usize)> {
     let mut cells = Vec::new();
@@ -1023,60 +1000,6 @@ fn build_grid(
     g
 }
 
-/// Debug: report what blocks a pad's connection cell on the current layer.
-fn why_blocked(
-    pad: &PadInfo,
-    on_b: bool,
-    pads: &[PadInfo],
-    holes: &[(i64, i64, i64)],
-    vias: &[(i64, i64)],
-    prev_traces: &[(i64, i64, i64)],
-    th: i64,
-) -> String {
-    let (cx, cy) = if pad.drill_radius.is_some() || !on_b {
-        (pad.x, pad.y)
-    } else {
-        via_pos(pad)
-    };
-    let mut out = Vec::new();
-    for &(hx, hy, hr) in holes {
-        let d = (hx - cx).abs() + (hy - cy).abs();
-        if d <= hr + COPPER_TO_HOLE + th + CELL {
-            out.push(format!("hole@({hx},{hy}) r={hr}"));
-        }
-    }
-    for &(vx, vy) in vias {
-        let d = (vx - cx).abs() + (vy - cy).abs();
-        if d <= VIA_ANNULUS + CLEARANCE + th + CELL {
-            out.push(format!("via@({vx},{vy})"));
-        }
-    }
-    for p in pads {
-        if p.object_ref == pad.object_ref {
-            continue;
-        }
-        if on_b && p.drill_radius.is_none() {
-            continue;
-        }
-        let dx = (p.x - cx).abs();
-        let dy = (p.y - cy).abs();
-        if dx <= p.hx + CLEARANCE + th + CELL && dy <= p.hy + CLEARANCE + th + CELL {
-            out.push(format!("pad {}@({},{}) hx={} hy={}", p.object_ref, p.x, p.y, p.hx, p.hy));
-        }
-    }
-    for &(tx, ty, pt_th) in prev_traces {
-        let d = (tx - cx).abs() + (ty - cy).abs();
-        if d <= pt_th + CLEARANCE + th + CELL {
-            out.push(format!("trace@({tx},{ty})"));
-        }
-    }
-    if out.is_empty() {
-        "no obvious blocker".to_string()
-    } else {
-        out.join("; ")
-    }
-}
-
 struct RouteOut {
     ops: Vec<Operation>,
     f_pts: Vec<(i64, i64, i64)>,
@@ -1120,7 +1043,10 @@ fn route_net(
         let mut both = Vec::with_capacity(prev_f.len() + prev_b.len());
         both.extend_from_slice(prev_f);
         both.extend_from_slice(prev_b);
-        build_grid(pads, holes, &both, vias, "", th, false)
+        // th=0: `via_clear` already adds the via's own disk (VIA_ANNULUS). Marking
+        // pads/traces/holes with a non-zero th here double-counts the via radius
+        // and makes dense regions appear to have no legal via site.
+        build_grid(pads, holes, &both, vias, "", 0, false)
     } else {
         Grid::new()
     };
@@ -1178,8 +1104,6 @@ fn route_net(
                 hx: 0,
                 hy: 0,
                 drill_radius: None,
-                fan_x: 0,
-                fan_y: 0,
             };
             let (vx, vy) = choose_via(&anchor, &via_grid)
                 .ok_or_else(|| format!("{net_id}: no via site near ({cx},{cy}) on B.Cu"))?;
@@ -1262,84 +1186,95 @@ fn route_mst_on(
 ) -> Result<MstOut, String> {
     let n = conn.len();
     let th = width / 2;
-    // MST over connection points.
-    let mut edges: Vec<(i64, usize, usize)> = Vec::new();
-    for i in 0..n {
-        for j in (i + 1)..n {
-            let d = (conn[i].0 - conn[j].0).abs() + (conn[i].1 - conn[j].1).abs();
-            edges.push((d, i, j));
-        }
-    }
-    edges.sort();
-    let mut parent: Vec<usize> = (0..n).collect();
-    fn find(parent: &mut [usize], x: usize) -> usize {
-        if parent[x] != x {
-            let r = find(parent, parent[x]);
-            parent[x] = r;
-        }
-        parent[x]
-    }
-    let mut mst: Vec<(usize, usize)> = Vec::new();
-    for (_, i, j) in edges {
-        let ri = find(&mut parent, i);
-        let rj = find(&mut parent, j);
-        if ri != rj {
-            parent[rj] = ri;
-            mst.push((i, j));
-        }
-    }
 
     let mut ops = Vec::new();
     let mut pts: Vec<(i64, i64, i64)> = Vec::new();
     let gw = g.gw;
-    for (i, j) in &mst {
-        let src_cells: Vec<(usize, usize)> = cells[*i]
+    let flat = |a: usize, b: usize| b * gw + a;
+
+    // Greedy Steiner (Prim on the grid): grow one connected component, each step
+    // routing the nearest unconnected point to ANY cell of the net's already-routed
+    // copper (pads + traces + vias), not to a specific pad. This lets a new pin
+    // reach the closest part of the net instead of being walled off from one pad.
+    let mut connected_pts: std::collections::HashSet<usize> = std::collections::HashSet::new();
+    let mut connected_cells: std::collections::HashSet<usize> = std::collections::HashSet::new();
+    connected_pts.insert(0);
+    for &(a, b) in &cells[0] {
+        if g.cost[flat(a, b)] != BLOCKED {
+            connected_cells.insert(flat(a, b));
+        }
+    }
+
+    while connected_pts.len() < n {
+        let mut best: Option<(i64, usize)> = None;
+        for p in 0..n {
+            if connected_pts.contains(&p) {
+                continue;
+            }
+            let mut dmin = i64::MAX;
+            for &q in &connected_pts {
+                let d = (conn[p].0 - conn[q].0).abs() + (conn[p].1 - conn[q].1).abs();
+                if d < dmin {
+                    dmin = d;
+                }
+            }
+            if best.map_or(true, |(bd, _)| dmin < bd) {
+                best = Some((dmin, p));
+            }
+        }
+        let Some((_, p)) = best else { break };
+
+        let src_cells: Vec<(usize, usize)> = cells[p]
             .iter()
             .copied()
-            .filter(|&(i, j)| g.cost[j * gw + i] != BLOCKED)
+            .filter(|&(a, b)| g.cost[flat(a, b)] != BLOCKED)
             .collect();
-        let goal_cells: std::collections::HashSet<usize> = cells[*j]
-            .iter()
-            .copied()
-            .filter(|&(i, j)| g.cost[j * gw + i] != BLOCKED)
-            .map(|(i, j)| j * gw + i)
-            .collect();
-        if src_cells.is_empty() || goal_cells.is_empty() {
+        if src_cells.is_empty() {
             return Err(format!(
-                "{net_id} on {layer}: blocked pad in MST edge ({i}->{j}) src={} goals={}",
-                src_cells.len(),
-                goal_cells.len()
+                "{net_id} on {layer}: all cells blocked for point {p} at ({},{})",
+                conn[p].0, conn[p].1
             ));
         }
-        let path = bfs_route(g, &src_cells, &goal_cells).ok_or_else(|| {
+        let path = bfs_route(g, &src_cells, &connected_cells).ok_or_else(|| {
             format!(
-                "{net_id} on {layer}: no path {i}({},{})->{j}({},{}) src={} goals={}",
-                conn[*i].0, conn[*i].1, conn[*j].0, conn[*j].1, src_cells.len(), goal_cells.len()
+                "{net_id} on {layer}: no path to net from point {p} ({},{}) src={} net={}",
+                conn[p].0,
+                conn[p].1,
+                src_cells.len(),
+                connected_cells.len()
             )
         })?;
+
         let path_pts: Vec<(i64, i64)> = path
             .iter()
-            .map(|&(i, j)| ((i as i64) * CELL + CELL / 2, (j as i64) * CELL + CELL / 2))
+            .map(|&(a, b)| ((a as i64) * CELL + CELL / 2, (b as i64) * CELL + CELL / 2))
             .collect();
         let sp = simplify(&path_pts);
-        if sp.len() < 2 {
-            continue;
+        if sp.len() >= 2 {
+            *tr_seq += 1;
+            let id = format!("tr_{tr_seq:04}");
+            let trace = Trace {
+                id,
+                net_id: net_id.to_string(),
+                layer: layer.to_string(),
+                width_um: width,
+                start: PointUm { x_um: sp[0].0, y_um: sp[0].1 },
+                path: sp[1..]
+                    .iter()
+                    .map(|&(x, y)| okpcb_contracts::wire::LineOrArcSegment::Line { to: PointUm { x_um: x, y_um: y } })
+                    .collect(),
+            };
+            ops.push(Operation::AddTrace { trace });
+            pts.extend(path_pts.iter().map(|&(x, y)| (x, y, th)));
         }
-        *tr_seq += 1;
-        let id = format!("tr_{tr_seq:04}");
-        let trace = Trace {
-            id,
-            net_id: net_id.to_string(),
-            layer: layer.to_string(),
-            width_um: width,
-            start: PointUm { x_um: sp[0].0, y_um: sp[0].1 },
-            path: sp[1..]
-                .iter()
-                .map(|&(x, y)| okpcb_contracts::wire::LineOrArcSegment::Line { to: PointUm { x_um: x, y_um: y } })
-                .collect(),
-        };
-        ops.push(Operation::AddTrace { trace });
-        pts.extend(path_pts.iter().map(|&(x, y)| (x, y, th)));
+
+        connected_pts.insert(p);
+        for &(a, b) in &src_cells {
+            connected_cells.insert(flat(a, b));
+        }
+        for &(a, b) in &path {
+            connected_cells.insert(flat(a, b));
+        }
     }
     Ok(MstOut { ops, pts })
 }
@@ -1379,21 +1314,27 @@ fn route_ops(
             f_nets.push(n.clone());
         }
     }
-    // F.Cu: gap-crossing feedback/midrail nets first, then the rest.
+    // F.Cu: gap-crossing feedback nets first, then the rest.
     f_nets.sort_by_key(|n| (f_phase(n), span(n), n.clone()));
-    // B.Cu: route the widest/most-constrained trunks first (V_SUPPLY, GND,
-    // input bus), then V_MID, then the channel/pot locals.
+    // B.Cu order (claimed resource is scarce, so claim in priority order):
+    //   0. pot-terminal nets (v_mid_1..4, gain_top/wiper) — pots are the only
+    //      B-side parts, so the terminal rows are empty and must be claimed first.
+    //   1. connector/mix trunks (in_*, v_mid, mix_sum_inv, mixout) — the 5-pin
+    //      header is a solid wall with 740um inter-pad gaps, so these must escape
+    //      around the pin-5 end before anything else walls them in.
+    //   2. power trunks (gnd, v_supply) LAST — they anchor to the In1/In2 planes
+    //      and attach anywhere via route-to-net.
     b_nets.sort_by_key(|n| {
-        let phase = match n.as_str() {
-            "net_v_supply" => 0,
-            "net_gnd" => 1,
-            "net_in_1" | "net_in_2" | "net_in_3" | "net_in_4" => 2,
-            "net_v_mid" => 3,
-            "net_mix_sum_inv" => 4,
-            "net_mixout" => 5,
-            _ => 6,
+        let phase: u8 = if n.starts_with("net_v_mid_") || n.contains("gain_top") || n.contains("gain_wiper") {
+            0
+        } else if n.starts_with("net_in_") || n == "net_v_mid" || n == "net_mix_sum_inv" || n == "net_mixout" {
+            1
+        } else {
+            2 // net_gnd, net_v_supply
         };
-        (phase, std::cmp::Reverse(span(n)), n.clone())
+        let s = span(n);
+        let span_key = if phase == 0 { s } else { std::i64::MAX - s };
+        (phase, span_key, n.clone())
     });
 
     let mut ops: Vec<Operation> = Vec::new();
@@ -1403,27 +1344,28 @@ fn route_ops(
     let mut tr_seq = 0u64;
     let mut via_seq = 0u64;
     let mut failures: Vec<String> = Vec::new();
-    // Route F.Cu locals FIRST (they get a clean board), then B.Cu trunks with
-    // via-sharing weave their fanouts around the already-routed F.Cu copper.
-    for (layer, nets) in [("F.Cu", &f_nets), ("B.Cu", &b_nets)] {
-        for net_id in nets {
-            let mut ps = net_pads[net_id].clone();
-            ps.sort_by_key(|p| (p.y, p.x, p.object_ref.clone()));
-            let width = width_for(classes.get(net_id.as_str()).copied().unwrap_or("audio"));
-            match route_net(net_id, &ps, width, &pads, &holes, &prev_f, &prev_b, &vias, &mut tr_seq, &mut via_seq, layer) {
-                Ok(out) => {
-                    ops.extend(out.ops);
-                    prev_f.extend(out.f_pts);
-                    prev_b.extend(out.b_pts);
-                    vias.extend(out.vias);
-                }
-                Err(msg) => {
-                    eprintln!("ROUTE FAIL: {msg}");
-                    failures.push(net_id.clone());
-                }
+
+    // F.Cu locals first (clean board), then B.Cu nets (pot-terminal first, then
+    // trunks) weave their via fanouts around the already-routed F.Cu copper.
+    for net_id in f_nets.iter().chain(b_nets.iter()) {
+        let layer = if is_b_net(net_id) { "B.Cu" } else { "F.Cu" };
+        let mut ps = net_pads[net_id].clone();
+        ps.sort_by_key(|p| (p.y, p.x, p.object_ref.clone()));
+        let width = width_for(classes.get(net_id.as_str()).copied().unwrap_or("audio"));
+        match route_net(net_id, &ps, width, &pads, &holes, &prev_f, &prev_b, &vias, &mut tr_seq, &mut via_seq, layer) {
+            Ok(out) => {
+                ops.extend(out.ops);
+                prev_f.extend(out.f_pts);
+                prev_b.extend(out.b_pts);
+                vias.extend(out.vias);
+            }
+            Err(msg) => {
+                eprintln!("ROUTE FAIL: {msg}");
+                failures.push(net_id.clone());
             }
         }
     }
+
     if !failures.is_empty() {
         eprintln!("unroutable nets ({}): {:?}", failures.len(), failures);
         std::process::exit(2);
