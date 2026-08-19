@@ -1038,6 +1038,20 @@ fn route_net(
     // against actual obstacles instead of fanning blindly outward.
     let g = build_grid(pads, holes, if on_b { prev_b } else { prev_f }, vias, net_id, th, on_b);
 
+    if std::env::var("IMIX_DEBUG_OBST").is_ok() && net_id == "net_v_mid_2" && on_b {
+        eprintln!("DEBUG OBST net_v_mid_2 B.Cu — vias + B.Cu traces in x[1000,7000] y[37000,45000]:");
+        for &(vx, vy) in vias {
+            if (1000..=7000).contains(&vx) && (37000..=45000).contains(&vy) {
+                eprintln!("  via @ ({vx},{vy})");
+            }
+        }
+        for &(tx, ty, _) in prev_b {
+            if (1000..=7000).contains(&tx) && (37000..=45000).contains(&ty) {
+                eprintln!("  B.Cu trace pt @ ({tx},{ty})");
+            }
+        }
+    }
+
     // For B.Cu SMD fanout, via placement must clear copper on BOTH layers (the
     // via spans F.Cu..B.Cu). Build a separate via-clearance grid that marks ALL
     // pads (no same-net skip) plus holes, prior vias, and BOTH F.Cu and B.Cu
