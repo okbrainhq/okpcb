@@ -12,14 +12,15 @@ use std::collections::BTreeMap;
 
 use okpcb_contracts::asset_digest::compute_asset_digest;
 use okpcb_contracts::wire::{
-    AssetRef, CircuitPart, ConductiveRegion, Net, NetClass, Operation, OperationEnvelope, PinRef,
-    PointUm, Trace, Via, ZoneIntent,
+    AssetRef, CandidateCheckRequest, CandidateCopper, CircuitPart, ConductiveRegion, Net,
+    NetClass, Operation, OperationEnvelope, PinRef, PointUm, Trace, Via, ZoneIntent,
 };
 use okpcb_core::assets::catalog::{AssetCatalog, AssetKind};
 use okpcb_core::checks::compute_checks;
 use okpcb_core::empty_project::new;
 use okpcb_core::footprint::resolver::resolve_footprint;
 use okpcb_core::reducer::reduce_batch;
+use okpcb_core::routing::candidate::check_candidates;
 use serde_json::{Value, json};
 
 // ---------------------------------------------------------------------------
@@ -521,7 +522,7 @@ fn placement() -> BTreeMap<&'static str, (i64, i64, i64, &'static str)> {
     // ---- CH1 (top-right, U2A pins x=17715; RV1 terminals y=49720).
     f(&mut m, "part_r11", 25000, 39000); // fb R (inv/out)
     f(&mut m, "part_c3", 25000, 40800);  // fb C (inv/out)
-    f(&mut m, "part_r8", 23000, 39000);  // in (in_1/inv)
+    f(&mut m, "part_r8", 22000, 39000);  // in (in_1/inv) — pulled inward to expose net_in_1 left-side via site
     f(&mut m, "part_r4", 23000, 40800);  // bias (v_mid_1/in_1)
     f(&mut m, "part_r15", 20500, 47000); // gain (out/gain-term 20487)
     f(&mut m, "part_c5", 23000, 42800);  // 10u decouple
@@ -1281,13 +1282,212 @@ fn route_mst_on(
     Ok(MstOut { ops, pts })
 }
 
-/// Build all routing operations: local nets on F.Cu, long nets on B.Cu (with
-/// 600/300 µm through vias), plus the two inner planes connected via the
-/// power-header PTH pads.
+/// Build a single explicit trace operation (hand-authored copper).
+fn h_trace(id: &str, net: &str, layer: &str, width: i64, pts: &[(i64, i64)]) -> Operation {
+    let start = PointUm { x_um: pts[0].0, y_um: pts[0].1 };
+    let path: Vec<_> = pts[1..]
+        .iter()
+        .map(|&(x, y)| okpcb_contracts::wire::LineOrArcSegment::Line { to: PointUm { x_um: x, y_um: y } })
+        .collect();
+    Operation::AddTrace {
+        trace: Trace {
+            id: id.to_string(),
+            net_id: net.to_string(),
+            layer: layer.to_string(),
+            width_um: width,
+            start,
+            path,
+        },
+    }
+}
+
+/// Build a single explicit 600/300 through via operation.
+fn h_via(id: &str, net: &str, x: i64, y: i64) -> Operation {
+    Operation::AddVia {
+        via: Via {
+            id: id.to_string(),
+            net_id: net.to_string(),
+            position: PointUm { x_um: x, y_um: y },
+            diameter_um: VIA_DIAM,
+            drill_um: VIA_DRILL,
+            span: vec!["F.Cu".to_string(), "B.Cu".to_string()],
+        },
+    }
+}
+
+/// Rasterize a polyline into ~CELL-spaced obstacle points (x, y, half_width),
+/// matching the maze router's own trace-obstacle representation.
+fn rasterize(pts: &[(i64, i64)], th: i64) -> Vec<(i64, i64, i64)> {
+    let mut out = Vec::new();
+    for w in pts.windows(2) {
+        let (x0, y0) = w[0];
+        let (x1, y1) = w[1];
+        let dx = x1 - x0;
+        let dy = y1 - y0;
+        let steps = ((dx.abs().max(dy.abs()) + CELL - 1) / CELL).max(1);
+        for i in 0..=steps {
+            let x = x0 + dx * i / steps;
+            let y = y0 + dy * i / steps;
+            out.push((x, y, th));
+        }
+    }
+    out
+}
+
+/// Nets hand-authored as explicit deterministic copper (the connector/edge
+/// escapes that the maze router cannot reliably close). Emitted FIRST so the
+/// maze router treats them as committed obstacles.
+const HAND_NETS: [&str; 6] = [
+    "net_mixout", "net_in_1", "net_in_2", "net_in_3", "net_in_4", "net_v_mid",
+];
+
+/// The hand-authored critical nets, as explicit deterministic copper.
+///
+/// Validated against the PRE-route snapshot via the kernel candidate check; the
+/// returned obstacle sets are seeded into the maze router so it routes the
+/// remaining nets around these committed traces/vias.
+fn hand_authored(
+    snap: &okpcb_contracts::wire::ProjectSnapshot,
+    catalog: &AssetCatalog,
+) -> (Vec<Operation>, Vec<(i64, i64, i64)>, Vec<(i64, i64, i64)>, Vec<(i64, i64)>) {
+    let mut ops: Vec<Operation> = Vec::new();
+    let mut f_pts: Vec<(i64, i64, i64)> = Vec::new();
+    let mut b_pts: Vec<(i64, i64, i64)> = Vec::new();
+    let mut vias: Vec<(i64, i64)> = Vec::new();
+
+    fn emit_trace(
+        ops: &mut Vec<Operation>,
+        f_pts: &mut Vec<(i64, i64, i64)>,
+        b_pts: &mut Vec<(i64, i64, i64)>,
+        id: &str,
+        net: &str,
+        layer: &str,
+        width: i64,
+        pts: &[(i64, i64)],
+    ) {
+        let rast = rasterize(pts, width / 2);
+        if layer == "F.Cu" {
+            f_pts.extend_from_slice(&rast);
+        } else {
+            b_pts.extend_from_slice(&rast);
+        }
+        ops.push(h_trace(id, net, layer, width, pts));
+    }
+    fn emit_via(ops: &mut Vec<Operation>, vias: &mut Vec<(i64, i64)>, id: &str, net: &str, x: i64, y: i64) {
+        vias.push((x, y));
+        ops.push(h_via(id, net, x, y));
+    }
+
+    // ---- net_mixout: R26.2 -> via -> OUTPUT1.1..5 (left-edge topology). ----
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_mixout_stub", "net_mixout", "F.Cu", 200, &[(7700, 31600), (8500, 30700)]);
+    emit_via(&mut ops, &mut vias, "hvia_mixout", "net_mixout", 8500, 30700);
+    emit_trace(
+        &mut ops, &mut f_pts, &mut b_pts,
+        "htr_mixout_trunk", "net_mixout", "B.Cu", 200,
+        &[(8500, 30700), (1500, 30700), (1500, 53340), (3810, 53340), (3810, 63500)],
+    );
+
+    // ---- net_in_1: INPUT1.1 <- R8.1/R4.2 (left lane through the RV1 gap). ----
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in1_join", "net_in_1", "F.Cu", 200, &[(21500, 39000), (23500, 40800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in1_stub", "net_in_1", "F.Cu", 200, &[(21500, 39000), (20500, 39000)]);
+    emit_via(&mut ops, &mut vias, "hvia_in1", "net_in_1", 20500, 39000);
+    emit_trace(
+        &mut ops, &mut f_pts, &mut b_pts,
+        "htr_in1_trunk", "net_in_1", "B.Cu", 200,
+        &[(20500, 39000), (24237, 39000), (24237, 63500), (26200, 63500)],
+    );
+
+    // ---- net_in_2: INPUT1.2 <- R7.1/R3.2 (right lane, outermost by pin order). ----
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in2_join", "net_in_2", "F.Cu", 200, &[(2500, 40800), (1500, 39000)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in2_stub", "net_in_2", "F.Cu", 200, &[(1500, 39000), (3500, 37000)]);
+    emit_via(&mut ops, &mut vias, "hvia_in2", "net_in_2", 3500, 37000);
+    emit_trace(
+        &mut ops, &mut f_pts, &mut b_pts,
+        "htr_in2_trunk", "net_in_2", "B.Cu", 200,
+        &[(3500, 37000), (29750, 37000), (29750, 60960), (27570, 60960)],
+    );
+
+    // ---- net_in_3: INPUT1.3 <- R6.1/R1.2 (right lane). ----
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in3_join", "net_in_3", "F.Cu", 200, &[(22500, 24300), (23500, 26100)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in3_stub", "net_in_3", "F.Cu", 200, &[(23500, 26100), (24500, 25200)]);
+    emit_via(&mut ops, &mut vias, "hvia_in3", "net_in_3", 24500, 25200);
+    emit_trace(
+        &mut ops, &mut f_pts, &mut b_pts,
+        "htr_in3_trunk", "net_in_3", "B.Cu", 200,
+        &[(24500, 25200), (29350, 25200), (29350, 58420), (27570, 58420)],
+    );
+
+    // ---- net_in_4: INPUT1.4 <- R5.1/R2.2 (right lane, innermost). ----
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in4_join", "net_in_4", "F.Cu", 200, &[(1500, 24300), (2500, 26100)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in4_stub", "net_in_4", "F.Cu", 200, &[(1500, 24300), (3500, 22200)]);
+    emit_via(&mut ops, &mut vias, "hvia_in4", "net_in_4", 3500, 22200);
+    emit_trace(
+        &mut ops, &mut f_pts, &mut b_pts,
+        "htr_in4_trunk", "net_in_4", "B.Cu", 200,
+        &[(3500, 22200), (28950, 22200), (28950, 55880), (27570, 55880)],
+    );
+
+    // ---- net_v_mid: six via sites joined by a B.Cu spine. ----
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s21", "net_v_mid", "F.Cu", 200, &[(25500, 38000), (26400, 38000)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s22", "net_v_mid", "F.Cu", 200, &[(5100, 37200), (5100, 36000)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s23", "net_v_mid", "F.Cu", 200, &[(5100, 30000), (5100, 31200)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s24", "net_v_mid", "F.Cu", 200, &[(24500, 28800), (25400, 28800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s29", "net_v_mid", "F.Cu", 200, &[(20500, 30000), (20500, 28800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_su3", "net_v_mid", "F.Cu", 200, &[(12765, 30365), (11200, 30365)]);
+    emit_via(&mut ops, &mut vias, "hvia_vmid_21", "net_v_mid", 26400, 38000);
+    emit_via(&mut ops, &mut vias, "hvia_vmid_22", "net_v_mid", 5100, 36000);
+    emit_via(&mut ops, &mut vias, "hvia_vmid_23", "net_v_mid", 5100, 31200);
+    emit_via(&mut ops, &mut vias, "hvia_vmid_24", "net_v_mid", 25400, 28800);
+    emit_via(&mut ops, &mut vias, "hvia_vmid_29", "net_v_mid", 20500, 28800);
+    emit_via(&mut ops, &mut vias, "hvia_vmid_u3", "net_v_mid", 11200, 30365);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spine", "net_v_mid", "B.Cu", 200, &[(5100, 29800), (26400, 29800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_a", "net_v_mid", "B.Cu", 200, &[(26400, 38000), (26400, 29800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_b", "net_v_mid", "B.Cu", 200, &[(5100, 36000), (5100, 29800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_f", "net_v_mid", "B.Cu", 200, &[(11200, 30365), (11200, 29800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_e", "net_v_mid", "B.Cu", 200, &[(20500, 28800), (20500, 29800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_d", "net_v_mid", "B.Cu", 200, &[(25400, 28800), (25400, 29800)]);
+
+    // Validate the whole hand-authored batch through the kernel candidate check.
+    let cands: Vec<CandidateCopper> = ops
+        .iter()
+        .map(|op| match op {
+            Operation::AddTrace { trace } => CandidateCopper::Trace(trace.clone()),
+            Operation::AddVia { via } => CandidateCopper::Via(via.clone()),
+            _ => unreachable!("hand-authored ops are only traces and vias"),
+        })
+        .collect();
+    let req = CandidateCheckRequest { candidates: cands, ignore_objects: vec![], strict_rules: true };
+    match check_candidates(snap, catalog, &req) {
+        Ok(resp) if resp.legal => {}
+        Ok(resp) => {
+            eprintln!("HAND-AUTHORED ILLEGAL ({} collisions, {} diagnostics):", resp.collisions.len(), resp.diagnostics.len());
+            for c in &resp.collisions {
+                eprintln!("  collision {} on {} @ ({},{})", c.object_ref, c.layer, c.point.x_um, c.point.y_um);
+            }
+            for d in &resp.diagnostics {
+                eprintln!("  diag {}: {}", d.code, d.message);
+            }
+            std::process::exit(2);
+        }
+        Err(e) => {
+            eprintln!("HAND-AUTHORED candidate check error: {e}");
+            std::process::exit(2);
+        }
+    }
+
+    (ops, f_pts, b_pts, vias)
+}
+
+/// Build all routing operations for the easy nets (local nets on F.Cu, long
+/// nets on B.Cu with 600/300 µm through vias). The hand-authored critical nets
+/// are committed first and passed in as initial obstacles.
 fn route_ops(
     snap: &okpcb_contracts::wire::ProjectSnapshot,
     catalog: &AssetCatalog,
     classes: &BTreeMap<String, &'static str>,
+    init_f: Vec<(i64, i64, i64)>,
+    init_b: Vec<(i64, i64, i64)>,
+    init_vias: Vec<(i64, i64)>,
 ) -> Vec<Operation> {
     let (pads, holes) = collect_pads(snap, catalog);
     let mut net_pads: BTreeMap<String, Vec<PadInfo>> = BTreeMap::new();
@@ -1340,16 +1540,20 @@ fn route_ops(
     });
 
     let mut ops: Vec<Operation> = Vec::new();
-    let mut prev_f: Vec<(i64, i64, i64)> = Vec::new();
-    let mut prev_b: Vec<(i64, i64, i64)> = Vec::new();
-    let mut vias: Vec<(i64, i64)> = Vec::new();
+    let mut prev_f: Vec<(i64, i64, i64)> = init_f;
+    let mut prev_b: Vec<(i64, i64, i64)> = init_b;
+    let mut vias: Vec<(i64, i64)> = init_vias;
     let mut tr_seq = 0u64;
     let mut via_seq = 0u64;
     let mut failures: Vec<String> = Vec::new();
 
     // F.Cu locals first (clean board), then B.Cu nets (pot-terminal first, then
-    // trunks) weave their via fanouts around the already-routed F.Cu copper.
+    // trunks) weave their via fanouts around the already-routed F.Cu copper and
+    // the hand-authored critical nets.
     for net_id in f_nets.iter().chain(b_nets.iter()) {
+        if HAND_NETS.contains(&net_id.as_str()) {
+            continue; // hand-authored in `hand_authored`
+        }
         let layer = if is_b_net(net_id) { "B.Cu" } else { "F.Cu" };
         let mut ps = net_pads[net_id].clone();
         ps.sort_by_key(|p| (p.y, p.x, p.object_ref.clone()));
@@ -1368,12 +1572,80 @@ fn route_ops(
         }
     }
 
+    if std::env::var("IMIX_DEBUG_BCU").is_ok() {
+        dump_bcu_ascii(&ops, &pads, &vias);
+    }
+
     if !failures.is_empty() {
         eprintln!("unroutable nets ({}): {:?}", failures.len(), failures);
         std::process::exit(2);
     }
 
     ops
+}
+
+/// Debug-only: render B.Cu copper (PTH pads, vias, B.Cu traces) as ASCII.
+fn dump_bcu_ascii(ops: &[Operation], pads: &[PadInfo], vias: &[(i64, i64)]) {
+    const CS: i64 = 200;
+    let gw = (BOARD_W / CS) as usize + 1;
+    let gh = (BOARD_H / CS) as usize + 1;
+    let mut grid = vec![b'.'; gw * gh];
+    let set = |grid: &mut Vec<u8>, x: i64, y: i64| {
+        let i = (x / CS) as usize;
+        let j = (y / CS) as usize;
+        if i < gw && j < gh {
+            grid[j * gw + i] = b'#';
+        }
+    };
+    for p in pads {
+        if p.drill_radius.is_some() {
+            for dy in (-p.hy..=p.hy).step_by(100) {
+                for dx in (-p.hx..=p.hx).step_by(100) {
+                    set(&mut grid, p.x + dx, p.y + dy);
+                }
+            }
+        }
+    }
+    for &(vx, vy) in vias {
+        for dy in (-VIA_ANNULUS..=VIA_ANNULUS).step_by(100) {
+            for dx in (-VIA_ANNULUS..=VIA_ANNULUS).step_by(100) {
+                set(&mut grid, vx + dx, vy + dy);
+            }
+        }
+    }
+    for op in ops {
+        if let Operation::AddTrace { trace } = op {
+            if trace.layer == "B.Cu" {
+                let mut prev = (trace.start.x_um, trace.start.y_um);
+                set(&mut grid, prev.0, prev.1);
+                for seg in &trace.path {
+                    let to = match seg {
+                        okpcb_contracts::wire::LineOrArcSegment::Line { to } => (to.x_um, to.y_um),
+                        _ => continue,
+                    };
+                    let dx = to.0 - prev.0;
+                    let dy = to.1 - prev.1;
+                    let steps = ((dx.abs().max(dy.abs()) + 100 - 1) / 100).max(1);
+                    for k in 0..=steps {
+                        let x = prev.0 + dx * k / steps;
+                        let y = prev.1 + dy * k / steps;
+                        set(&mut grid, x, y);
+                    }
+                    prev = to;
+                }
+            }
+        }
+    }
+    let mut out = String::new();
+    for j in (0..gh).rev() {
+        let y = (j as i64) * CS;
+        out.push_str(&format!("{y:5} "));
+        for i in 0..gw {
+            out.push(grid[j * gw + i] as char);
+        }
+        out.push('\n');
+    }
+    eprintln!("BCU ASCII (CS=200, y descending):\n{out}");
 }
 
 /// Build the inner-plane closure operations from the POST-ROUTE snapshot, so
@@ -1575,8 +1847,13 @@ fn main() {
     }
 
     // ---- Stage D: routing (traces + vias), then planes from post-route copper ----
-    let route = route_ops(&snap, &catalog, &classes);
-    let env = OperationEnvelope { op_id: "op_imix_routing_001".into(), author: "gen".into(), expected_revision: snap.revision, strict_drc: false, operations: route };
+    // Hand-authored critical nets first (validated against the clean pre-route
+    // snapshot), then the maze router closes the remaining easy nets around them.
+    let (hand_ops, hand_f, hand_b, hand_vias) = hand_authored(&snap, &catalog);
+    let route = route_ops(&snap, &catalog, &classes, hand_f, hand_b, hand_vias);
+    let mut all_route = hand_ops;
+    all_route.extend(route);
+    let env = OperationEnvelope { op_id: "op_imix_routing_001".into(), author: "gen".into(), expected_revision: snap.revision, strict_drc: false, operations: all_route };
     snap = reduce_batch(&snap, &env, &catalog).expect("reduce routing").snapshot;
 
     let planes = plane_ops(&snap, &catalog);
