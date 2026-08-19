@@ -1463,7 +1463,7 @@ fn rasterize(pts: &[(i64, i64)], th: i64) -> Vec<(i64, i64, i64)> {
 /// Nets hand-authored as explicit deterministic copper (the connector/edge
 /// escapes that the maze router cannot reliably close). Emitted FIRST so the
 /// maze router treats them as committed obstacles.
-const HAND_NETS: [&str; 6] = ["net_mixout", "net_in_1", "net_in_2", "net_in_3", "net_in_4", "net_v_mid"];
+const HAND_NETS: [&str; 7] = ["net_mixout", "net_in_1", "net_in_2", "net_in_3", "net_in_4", "net_v_mid", "net_v_mid_2"];
 
 /// The hand-authored critical nets, as explicit deterministic copper.
 ///
@@ -1571,6 +1571,24 @@ fn hand_authored(
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_f", "net_v_mid", "B.Cu", 200, &[(11200, 30365), (11200, 29800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_e", "net_v_mid", "B.Cu", 200, &[(20500, 28800), (20500, 29800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_d", "net_v_mid", "B.Cu", 200, &[(25400, 28800), (25400, 29800)]);
+
+    // ---- net_v_mid_2: CH2 midrail. Cluster pads fan out on F.Cu to a left-column
+    // via rail (x=1500, clear of in_2 x=3900 and the maze gain-net L). U2.5 is on the
+    // far side of the mixout trunk's x=11500 wall, so it hops F.Cu across to a via at
+    // x=10800 (via disk clears the B.Cu mixout wall) and joins RV2.1 on B.Cu. ----
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_r22", "net_v_mid_2", "F.Cu", 200, &[(4100, 37200), (1500, 37200)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_r3", "net_v_mid_2", "F.Cu", 200, &[(1500, 40800), (1500, 41800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_c10", "net_v_mid_2", "F.Cu", 200, &[(1500, 42800), (1500, 43800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_c6", "net_v_mid_2", "F.Cu", 200, &[(4100, 42800), (1500, 45500)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_u25", "net_v_mid_2", "F.Cu", 200, &[(12765, 40905), (10800, 40905)]);
+    emit_via(&mut ops, &mut vias, "hvia_vm2_r22", "net_v_mid_2", 1500, 37200);
+    emit_via(&mut ops, &mut vias, "hvia_vm2_r3", "net_v_mid_2", 1500, 41800);
+    emit_via(&mut ops, &mut vias, "hvia_vm2_c10", "net_v_mid_2", 1500, 43800);
+    emit_via(&mut ops, &mut vias, "hvia_vm2_c6", "net_v_mid_2", 1500, 45500);
+    emit_via(&mut ops, &mut vias, "hvia_vm2_u25", "net_v_mid_2", 10800, 40905);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_spine", "net_v_mid_2", "B.Cu", 200, &[(1500, 37200), (1500, 45500)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_rv21", "net_v_mid_2", "B.Cu", 200, &[(1500, 44500), (10247, 44500), (10247, 49720)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_u25t", "net_v_mid_2", "B.Cu", 200, &[(10800, 40905), (10247, 40905), (10247, 44500)]);
 
     // Validate the whole hand-authored batch through the kernel candidate check.
     let cands: Vec<CandidateCopper> = ops
