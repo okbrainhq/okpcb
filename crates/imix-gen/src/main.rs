@@ -503,8 +503,8 @@ fn placement() -> BTreeMap<&'static str, (i64, i64, i64, &'static str)> {
     f(&mut m, "part_r25", 9800, 31600); // summing fb 22k
     f(&mut m, "part_c13", 9800, 33400); // summing fb 100p
     f(&mut m, "part_r26", 7200, 31600);  // output 1k
-    f(&mut m, "part_r17", 7200, 29600);  // CH3 wiper (pin1->rv3, pin2->mix_sum_inv)
-    f(&mut m, "part_r18", 9800, 29600); // CH4 wiper (pin1->rv4, pin2->mix_sum_inv)
+    f(&mut m, "part_r17", 7200, 28600);  // CH3 wiper (pin1->rv3, pin2->mix_sum_inv)
+    f(&mut m, "part_r18", 9800, 28600); // CH4 wiper (pin1->rv4, pin2->mix_sum_inv)
     f(&mut m, "part_r19", 7200, 35200);  // CH1 wiper (pin1->rv1, pin2->mix_sum_inv)
     f(&mut m, "part_r20", 9800, 35200); // CH2 wiper (pin1->rv2, pin2->mix_sum_inv)
     // ---- Mid resistors R21-R24 (between VREF trunk and each channel).
@@ -1337,9 +1337,7 @@ fn rasterize(pts: &[(i64, i64)], th: i64) -> Vec<(i64, i64, i64)> {
 /// Nets hand-authored as explicit deterministic copper (the connector/edge
 /// escapes that the maze router cannot reliably close). Emitted FIRST so the
 /// maze router treats them as committed obstacles.
-const HAND_NETS: [&str; 6] = [
-    "net_mixout", "net_in_1", "net_in_2", "net_in_3", "net_in_4", "net_v_mid",
-];
+const HAND_NETS: [&str; 3] = ["net_mixout", "net_in_1", "net_v_mid"];
 
 /// The hand-authored critical nets, as explicit deterministic copper.
 ///
@@ -1378,13 +1376,13 @@ fn hand_authored(
         ops.push(h_via(id, net, x, y));
     }
 
-    // ---- net_mixout: R26.2 -> via -> OUTPUT1.1..5 (left-edge topology). ----
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_mixout_stub", "net_mixout", "F.Cu", 200, &[(7700, 31600), (8500, 30700)]);
-    emit_via(&mut ops, &mut vias, "hvia_mixout", "net_mixout", 8500, 30700);
+    // ---- net_mixout: R26.2 -> via -> OUTPUT1.1..5 (up the right of RV2, no v_mid_2 conflict). ----
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_mixout_stub", "net_mixout", "F.Cu", 200, &[(7700, 31600), (8200, 31000)]);
+    emit_via(&mut ops, &mut vias, "hvia_mixout", "net_mixout", 8200, 31000);
     emit_trace(
         &mut ops, &mut f_pts, &mut b_pts,
         "htr_mixout_trunk", "net_mixout", "B.Cu", 200,
-        &[(8500, 30700), (1500, 30700), (1500, 53340), (3810, 53340), (3810, 63500)],
+        &[(8200, 31000), (11500, 31000), (11500, 53340), (3810, 53340), (3810, 63500)],
     );
 
     // ---- net_in_1: INPUT1.1 <- R8.1/R4.2 (left lane through the RV1 gap). ----
@@ -1397,52 +1395,23 @@ fn hand_authored(
         &[(20500, 39000), (24237, 39000), (24237, 63500), (26200, 63500)],
     );
 
-    // ---- net_in_2: INPUT1.2 <- R7.1/R3.2 (right lane, outermost by pin order). ----
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in2_join", "net_in_2", "F.Cu", 200, &[(2500, 40800), (1500, 39000)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in2_stub", "net_in_2", "F.Cu", 200, &[(1500, 39000), (3500, 37000)]);
-    emit_via(&mut ops, &mut vias, "hvia_in2", "net_in_2", 3500, 37000);
-    emit_trace(
-        &mut ops, &mut f_pts, &mut b_pts,
-        "htr_in2_trunk", "net_in_2", "B.Cu", 200,
-        &[(3500, 37000), (29750, 37000), (29750, 60960), (27570, 60960)],
-    );
-
-    // ---- net_in_3: INPUT1.3 <- R6.1/R1.2 (right lane). ----
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in3_join", "net_in_3", "F.Cu", 200, &[(22500, 24300), (23500, 26100)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in3_stub", "net_in_3", "F.Cu", 200, &[(23500, 26100), (24500, 25200)]);
-    emit_via(&mut ops, &mut vias, "hvia_in3", "net_in_3", 24500, 25200);
-    emit_trace(
-        &mut ops, &mut f_pts, &mut b_pts,
-        "htr_in3_trunk", "net_in_3", "B.Cu", 200,
-        &[(24500, 25200), (29350, 25200), (29350, 58420), (27570, 58420)],
-    );
-
-    // ---- net_in_4: INPUT1.4 <- R5.1/R2.2 (right lane, innermost). ----
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in4_join", "net_in_4", "F.Cu", 200, &[(1500, 24300), (2500, 26100)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in4_stub", "net_in_4", "F.Cu", 200, &[(1500, 24300), (3500, 22200)]);
-    emit_via(&mut ops, &mut vias, "hvia_in4", "net_in_4", 3500, 22200);
-    emit_trace(
-        &mut ops, &mut f_pts, &mut b_pts,
-        "htr_in4_trunk", "net_in_4", "B.Cu", 200,
-        &[(3500, 22200), (28950, 22200), (28950, 55880), (27570, 55880)],
-    );
-
     // ---- net_v_mid: six via sites joined by a B.Cu spine. ----
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s21", "net_v_mid", "F.Cu", 200, &[(25500, 38000), (26400, 38000)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s22", "net_v_mid", "F.Cu", 200, &[(5100, 37200), (5100, 36000)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s22", "net_v_mid", "F.Cu", 200, &[(5100, 37200), (6400, 37200)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s23", "net_v_mid", "F.Cu", 200, &[(5100, 30000), (5100, 31200)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s24", "net_v_mid", "F.Cu", 200, &[(24500, 28800), (25400, 28800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s29", "net_v_mid", "F.Cu", 200, &[(20500, 30000), (20500, 28800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_su3", "net_v_mid", "F.Cu", 200, &[(12765, 30365), (11200, 30365)]);
     emit_via(&mut ops, &mut vias, "hvia_vmid_21", "net_v_mid", 26400, 38000);
-    emit_via(&mut ops, &mut vias, "hvia_vmid_22", "net_v_mid", 5100, 36000);
+    emit_via(&mut ops, &mut vias, "hvia_vmid_22", "net_v_mid", 6400, 37200);
     emit_via(&mut ops, &mut vias, "hvia_vmid_23", "net_v_mid", 5100, 31200);
     emit_via(&mut ops, &mut vias, "hvia_vmid_24", "net_v_mid", 25400, 28800);
     emit_via(&mut ops, &mut vias, "hvia_vmid_29", "net_v_mid", 20500, 28800);
     emit_via(&mut ops, &mut vias, "hvia_vmid_u3", "net_v_mid", 11200, 30365);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spine", "net_v_mid", "B.Cu", 200, &[(5100, 29800), (26400, 29800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_a", "net_v_mid", "B.Cu", 200, &[(26400, 38000), (26400, 29800)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_b", "net_v_mid", "B.Cu", 200, &[(5100, 36000), (5100, 29800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_b", "net_v_mid", "B.Cu", 200, &[(6400, 37200), (6400, 29800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_b2", "net_v_mid", "B.Cu", 200, &[(5100, 31200), (5100, 29800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_f", "net_v_mid", "B.Cu", 200, &[(11200, 30365), (11200, 29800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_e", "net_v_mid", "B.Cu", 200, &[(20500, 28800), (20500, 29800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_d", "net_v_mid", "B.Cu", 200, &[(25400, 28800), (25400, 29800)]);
