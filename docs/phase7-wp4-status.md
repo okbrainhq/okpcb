@@ -1,29 +1,35 @@
 # WP4 Status (live)
 
-## Current unroutable (4) — branch trunk-redesign (was 6 at session start)
-- net_mix_sum_inv (F.Cu): R19.2 (7700,35200) boxed. all-F.Cu hand-author is
-  net-negative (4→7): its F.Cu traces block the F.Cu via STUBS of B.Cu nets
-  (ch2/ch3_gain_wiper, net_gnd) in the same summing-node region.
-- net_ch4_gain_wiper (B.Cu): R18.1 boxed by mix_sum_inv bus → via retry.
-- net_v_mid_3 (B.Cu): RV3.1 walled by in_3 trunk x=24237.
-- net_v_mid_4 (B.Cu): RV4.1 walled by in_2 trunk x=3900.
+## Current unroutable (4)
+- net_mix_sum_inv (F.Cu): R19.2 (7700,35200) boxed. Regression from v_mid_2 bridge.
+- net_ch4_gain_wiper (B.Cu): R18.1 (9300,28600) boxed → via retry exhausted.
+- net_v_mid_3 (B.Cu): RV3.1 (26287,21018) walled by in_3 trunk x=24237.
+- net_v_mid_4 (B.Cu): RV4.1 (11047,21018) walled by in_2 trunk x=3900.
 
-## Fixed (net-positive, committed)
-- net_v_mid_2: F.Cu bridge + x=9800 rail.
-- 4× gain_top → F.Cu (ad5b9e9): 6→5, un-regressed ch1_gain_wiper.
-- CH2 R12/C4 180° rotation + ch2_gain_top kept B.Cu (fad694e): 5→4, fixed ch2_preamp_out.
+## GREEN (was in original 5-residual set)
+- net_v_mid_2: F.Cu bridge over mixout x=11500 + x=9800 rail (commit 5afc757).
+- net_ch2_preamp_out: rotate CH2 feedback R12/C4 180° (commit fad694e).
+- net_ch1_gain_wiper: un-regressed via gain_top→F.Cu (commit ad5b9e9).
 
-## KEY INSIGHTS
-1. Pot-terminal B.Cu contention is the root; gain_top→F.Cu thins it.
-2. Mixed layer assignment works (gain_top F.Cu, ch2_gain_top B.Cu).
-3. F.Cu bridge is the way to cross a trunk on B.Cu (v_mid_2 pattern).
-4. mix_sum_inv is F.Cu in the summing-node region where B.Cu nets need F.Cu via
-   stubs — hand-authoring it all-F.Cu is fundamentally net-negative.
+## Proven net-neutral/negative levers (advisor's fixes, tried this session)
+1. ch4_gain_wiper F.Cu flip: fixes ch4_gain_wiper BUT regresses net_gnd (4->4). net_gnd's
+   C8.2 (5100,22500) via-stub is BOXED on F.Cu by the ch4 nets' F.Cu routes (a staircase
+   of traces at x=4050..7150, y=22050..23950), NOT by via-site scarcity — so bumping via
+   candidates (8->32 for power nets) does NOT help. REVERTED.
+2. (prior session) via-retry 8->32 globally: 6->8, net-negative. route-order flip: 6->7.
+3. (prior session) mix_sum_inv all-F.Cu hand-author: green for mix_sum_inv but regresses
+   ch3_gain_wiper + net_gnd (4->7) — its F.Cu traces block B.Cu nets' via-stubs. REVERTED.
 
-## Next (advisor order)
-1. mix_sum_inv: use goal corridor x≈11800-12500/y≈33100-35000 (B.Cu hop for R19.2,
-   NOT all-F.Cu) — or leave to maze with a smaller nudge.
-2. ch4_gain_wiper: free strip x≈11600-12400 via.
-3. v_mid_3/v_mid_4: F.Cu bridge over in_3/in_2 (like v_mid_2).
+## Root cause
+Hand-authored trunks (mixout x=11500, in_2 x=3900, in_3 x=24237, in_4 y=27600, net_v_mid
+spine y=29800 + spurs x=5100/6400/11200 + via 11200,30365) enclose the pot-terminal
+region; the summing-node region (mix_sum_inv + gain_wiper + gnd) is congested on BOTH
+layers, so ANY copper change cascades regressions via the maze's via-placement + Prim
+ordering.
 
-## In-flight: none. Tree clean at fad694e.
+## Next steps
+- RECOMMENDED: coordinated trunk redesign (reserve a per-pot-terminal corridor).
+- Remaining untried: mix_sum_inv via B.Cu hop; v_mid_3/v_mid_4 F.Cu bridges over in_3/in_2.
+
+## In-flight
+- none (tree clean at HEAD f5a497e, branch trunk-redesign).
