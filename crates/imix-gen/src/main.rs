@@ -1587,8 +1587,8 @@ fn hand_authored(
     emit_via(&mut ops, &mut vias, "hvia_vm2_c6", "net_v_mid_2", 1500, 45500);
     emit_via(&mut ops, &mut vias, "hvia_vm2_u25", "net_v_mid_2", 10800, 40905);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_spine", "net_v_mid_2", "B.Cu", 200, &[(1500, 37200), (1500, 45500)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_rv21", "net_v_mid_2", "B.Cu", 200, &[(1500, 44500), (10247, 44500), (10247, 49720)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_u25t", "net_v_mid_2", "B.Cu", 200, &[(10800, 40905), (10247, 40905), (10247, 44500)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_rv21", "net_v_mid_2", "B.Cu", 200, &[(1500, 44500), (9800, 44500), (9800, 49720)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vm2_u25t", "net_v_mid_2", "B.Cu", 200, &[(10800, 40905), (9800, 40905), (9800, 44500)]);
 
     // Validate the whole hand-authored batch through the kernel candidate check.
     let cands: Vec<CandidateCopper> = ops
