@@ -5,6 +5,7 @@ use okpcb_contracts::wire::{ConductiveRegion, LineOrArcSegment, Trace, Via, Zone
 
 use crate::geometry::engine::Rings;
 use crate::geometry::shape2d::{ArcGeom, Shape, d2, flatten_arc_points};
+use crate::layer::expand_pth_span;
 use crate::transform::ArcDirection;
 use crate::units::{Bounds, Point};
 
@@ -148,7 +149,12 @@ pub fn resolve_trace(trace: &Trace) -> ResolvedTrace {
 }
 
 /// Resolve a via.
-pub fn resolve_via(via: &Via) -> ResolvedVia {
+///
+/// The wire span is the physical through endpoints (contract-frozen to
+/// `["F.Cu", "B.Cu"]`); the *resolved* span expands it to every physical
+/// copper layer between those endpoints on `stackup`, so the via's copper is
+/// placed on the inner planes too (antipads/plane-connect depend on it).
+pub fn resolve_via(via: &Via, stackup: &[String]) -> ResolvedVia {
     let r = (via.diameter_um + 1) / 2;
     let position = d2(via.position.x_um, via.position.y_um);
     let bounds = Bounds::new(
@@ -157,13 +163,18 @@ pub fn resolve_via(via: &Via) -> ResolvedVia {
         via.position.x_um + r,
         via.position.y_um + r,
     );
+    let span = match (via.span.first(), via.span.last()) {
+        (Some(from), Some(to)) if from != to => expand_pth_span(from, to, stackup),
+        (Some(layer), _) => vec![layer.clone()],
+        _ => via.span.clone(),
+    };
     ResolvedVia {
         id: via.id.clone(),
         net_id: via.net_id.clone(),
         position,
         diameter_um: via.diameter_um,
         drill_um: via.drill_um,
-        span: via.span.clone(),
+        span,
         bounds,
     }
 }

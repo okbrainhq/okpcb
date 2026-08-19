@@ -250,7 +250,7 @@ pub fn build_model(
     // Vias.
     let mut vias = Vec::new();
     for via in &snapshot.board.copper.vias {
-        let resolved = resolve_via(via);
+        let resolved = resolve_via(via, &stackup);
         let layers: Vec<LayerCopper> = resolved
             .span
             .iter()

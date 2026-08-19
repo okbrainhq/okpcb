@@ -1373,15 +1373,24 @@ fn route_ops(
         std::process::exit(2);
     }
 
-    // Planes (connected via GND1/V_SUPPLY1 PTH pads; those span all four layers).
+    ops
+}
+
+/// Build the inner-plane closure operations from the POST-ROUTE snapshot, so
+/// every foreign via gets an antipad and every same-net via connects to its
+/// plane (planes must never be built from the pre-route copper).
+fn plane_ops(
+    snap: &okpcb_contracts::wire::ProjectSnapshot,
+    catalog: &AssetCatalog,
+) -> Vec<Operation> {
     let gnd_aps = antipads(snap, catalog, "net_gnd");
     let vsupply_aps = antipads(snap, catalog, "net_v_supply");
-    ops.push(Operation::AddZoneIntent { zone_intent: zone_intent("zone_gnd_in1", "net_gnd", "In1.Cu") });
-    ops.push(Operation::AddZoneIntent { zone_intent: zone_intent("zone_v_supply_in2", "net_v_supply", "In2.Cu") });
-    ops.push(Operation::AddRegion { region: plane_region("region_gnd_in1", "zone_gnd_in1", "net_gnd", "In1.Cu", &gnd_aps) });
-    ops.push(Operation::AddRegion { region: plane_region("region_v_supply_in2", "zone_v_supply_in2", "net_v_supply", "In2.Cu", &vsupply_aps) });
-
-    ops
+    vec![
+        Operation::AddZoneIntent { zone_intent: zone_intent("zone_gnd_in1", "net_gnd", "In1.Cu") },
+        Operation::AddZoneIntent { zone_intent: zone_intent("zone_v_supply_in2", "net_v_supply", "In2.Cu") },
+        Operation::AddRegion { region: plane_region("region_gnd_in1", "zone_gnd_in1", "net_gnd", "In1.Cu", &gnd_aps) },
+        Operation::AddRegion { region: plane_region("region_v_supply_in2", "zone_v_supply_in2", "net_v_supply", "In2.Cu", &vsupply_aps) },
+    ]
 }
 
 fn zone_intent(id: &str, net_id: &str, layer: &str) -> ZoneIntent {
@@ -1565,10 +1574,14 @@ fn main() {
         std::process::exit(2);
     }
 
-    // ---- Stage D: routing + planes ----
+    // ---- Stage D: routing (traces + vias), then planes from post-route copper ----
     let route = route_ops(&snap, &catalog, &classes);
     let env = OperationEnvelope { op_id: "op_imix_routing_001".into(), author: "gen".into(), expected_revision: snap.revision, strict_drc: false, operations: route };
     snap = reduce_batch(&snap, &env, &catalog).expect("reduce routing").snapshot;
+
+    let planes = plane_ops(&snap, &catalog);
+    let env = OperationEnvelope { op_id: "op_imix_planes_001".into(), author: "gen".into(), expected_revision: snap.revision, strict_drc: false, operations: planes };
+    snap = reduce_batch(&snap, &env, &catalog).expect("reduce planes").snapshot;
 
     // ---- Stage E: fab ----
     let mut fab_ops = Vec::new();

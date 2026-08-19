@@ -97,9 +97,10 @@ pub fn spatial_query(
     }
 
     // Vias.
+    let stackup = snapshot.board.stackup.layer_names();
     for via in &snapshot.board.copper.vias {
-        let r = crate::copper::resolved::resolve_via(via);
-        let layers: Vec<String> = via.span.clone();
+        let r = crate::copper::resolved::resolve_via(via, &stackup);
+        let layers: Vec<String> = r.span.clone();
         if !layers.iter().any(|l| want_layer(&query.layers, l))
             || !bounds_intersect(&r.bounds, qbox)
         {
