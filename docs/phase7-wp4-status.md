@@ -1,33 +1,29 @@
 # WP4 Status (live)
 
-## Current unroutable (6) — branch trunk-redesign
-- net_ch2_preamp_out (F.Cu): CH2 feedback R12/C4 horizontal, U2B op-amp to the right → inv/out traces cross at (5100,39000).
-- net_mix_sum_inv (F.Cu): REGRESSION from v_mid_2 bridge. R19.2 (7700,35200) boxed.
-- net_ch4_gain_wiper (B.Cu): R18.1 boxed by mix_sum_inv bus → via retry exhausted.
-- net_v_mid_3 (B.Cu): RV3.1 walled by in_3 trunk x=24237 (wiper-v_mid gap).
-- net_v_mid_4 (B.Cu): R2.1/C11.1 cluster walled by in_2 trunk x=3900.
-- net_ch1_gain_wiper (B.Cu): REGRESSION from v_mid_2 bridge. RV1.2 walled.
+## Current unroutable (5) — branch trunk-redesign (PROGRESS: was 6)
+- net_ch2_preamp_out (F.Cu): CH2 feedback R12/C4 horizontal, U2B op-amp to the right → inv/out traces cross. Fix: R12 rotation/reorder.
+- net_mix_sum_inv (F.Cu): REGRESSION from v_mid_2 bridge. R19.2 (7700,35200) boxed. Fix: goal corridor x≈11800-12500/y≈33100-35000.
+- net_ch4_gain_wiper (B.Cu): R18.1 boxed by mix_sum_inv bus → via retry. Fix: free strip x≈11600-12400.
+- net_v_mid_3 (B.Cu): RV3.1 (25487,21018) walled by in_3 trunk x=24237.
+- net_v_mid_4 (B.Cu): RV4.1 (11047,21018) walled by in_2 trunk x=3900.
 
-## Fixed
+## Fixed (net-positive milestones)
 - net_v_mid_2: GREEN via F.Cu bridge + x=9800 rail.
+- 4× gain_top: moved B.Cu→F.Cu (PTH annuli reachable on F.Cu, no vias). This also
+  UN-REGRESSED ch1_gain_wiper (v_mid_2 bridge regression). Commit ad5b9e9. 6→5.
 
-## Levers (all net-negative, recorded): via-retry 8→32 (6→8), route-order (6→7).
+## Levers tried (all net-negative, recorded): via-retry 8→32, route-order,
+  in_3 x=24237→21700.
 
-## Trunk redesign progress
-- in_3 x=24237→21700 (gain-wiper gap): NET-NEGATIVE (6→7). v_mid_3 still fails
-  (point moves 26287,21018 → 22650,28850), NEW ch3_gain_wiper regression. Root cause:
-  RV3 pot terminals (gain 20487 / wiper 22987 / v_mid 25487) sit in 700um gaps; ANY
-  in_3 vertical through the pot splits one pair (wiper-v_mid walls v_mid_3; gain-wiper
-  walls ch3_gain_wiper + splits v_mid_3's cluster U1.3@17715 from C9/R24@23500-24500).
-  Also: x=27000 (right of v_mid) regresses ch3_gain_wiper via v_mid_3's new copper;
-  x<19587 (left of pot) collides GND1 pin2 (16510,15240).
-- in_2, net_v_mid spine: NOT YET TRIED.
+## KEY INSIGHT (validated): pot-terminal B.Cu contention is the root; moving short
+  gain_top to F.Cu thins it. gain_wiper + v_mid_n stay B.Cu (long trunks).
 
-## KEY INSIGHT (new)
-The 3 nets per pot (gain_top/gain_wiper/v_mid_n) all route B.Cu to adjacent terminals
-(700um gaps). They interfere on B.Cu regardless of trunk position. Candidate fix:
-move the SHORT gain_top nets (2-pad, ~3mm) to F.Cu (local to the pot), freeing B.Cu
-for gain_wiper + v_mid_n. This is a layer-assignment change, not a trunk move.
+## Next steps (advisor order)
+1. in_2 x=3900→4600 for v_mid_4 (now fails at RV4.1, was cluster-via before gain_top
+   change — cluster now routes, only the pot terminal is walled).
+2. v_mid_3: in_3 still blocks RV3.1; may need F.Cu bridge over in_3 like v_mid_2.
+3. F.Cu nets: ch2_preamp_out (R12 rotation), mix_sum_inv (goal corridor),
+   ch4_gain_wiper (free strip).
 
 ## In-flight
-- none. Tree clean, branch trunk-redesign at 9d6d2dc.
+- none. Tree clean, branch trunk-redesign at ad5b9e9.
