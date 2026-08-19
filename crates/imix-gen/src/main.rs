@@ -1395,34 +1395,34 @@ fn hand_authored(
         &[(20500, 39000), (24237, 39000), (24237, 63500), (26200, 63500)],
     );
 
-    // ---- net_in_2: INPUT1.2 <- R7.1/R3.2 (bottom U-route to outer lane x=29800). ----
+    // ---- net_in_2: INPUT1.2 <- R7.1/R3.2 (bottom U-route to outer lane x=30000). ----
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in2_join", "net_in_2", "F.Cu", 200, &[(1500, 39000), (2500, 40800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in2_stub", "net_in_2", "F.Cu", 200, &[(2500, 40800), (3900, 38000)]);
     emit_via(&mut ops, &mut vias, "hvia_in2", "net_in_2", 3900, 38000);
     emit_trace(
         &mut ops, &mut f_pts, &mut b_pts,
         "htr_in2_trunk", "net_in_2", "B.Cu", 200,
-        &[(3900, 38000), (3900, 16800), (29800, 16800), (29800, 60960), (26670, 60960)],
+        &[(3900, 38000), (3900, 14600), (30000, 14600), (30000, 60960), (26670, 60960)],
     );
 
-    // ---- net_in_3: INPUT1.3 <- R6.1/R1.2 (down the x=24237 gap, mid lane x=29400). ----
+    // ---- net_in_3: INPUT1.3 <- R6.1/R1.2 (down the x=24237 gap, lane x=29500). ----
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in3_join", "net_in_3", "F.Cu", 200, &[(22500, 24300), (23500, 26100)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in3_stub", "net_in_3", "F.Cu", 200, &[(23500, 26100), (24237, 27000)]);
     emit_via(&mut ops, &mut vias, "hvia_in3", "net_in_3", 24237, 27000);
     emit_trace(
         &mut ops, &mut f_pts, &mut b_pts,
         "htr_in3_trunk", "net_in_3", "B.Cu", 200,
-        &[(24237, 27000), (24237, 19000), (29400, 19000), (29400, 58420), (26670, 58420)],
+        &[(24237, 27000), (24237, 15200), (29500, 15200), (29500, 58420), (26670, 58420)],
     );
 
-    // ---- net_in_4: INPUT1.4 <- R5.1/R2.2 (down the gain/wiper gap, inner lane x=29000). ----
+    // ---- net_in_4: INPUT1.4 <- R5.1/R2.2 (stub rises over C2, inner lane x=29000). ----
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in4_join", "net_in_4", "F.Cu", 200, &[(1500, 24300), (2500, 26100)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in4_stub", "net_in_4", "F.Cu", 200, &[(2500, 26100), (6500, 26100)]);
-    emit_via(&mut ops, &mut vias, "hvia_in4", "net_in_4", 6500, 26100);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_in4_stub", "net_in_4", "F.Cu", 200, &[(2500, 26100), (2500, 27200), (6500, 27200)]);
+    emit_via(&mut ops, &mut vias, "hvia_in4", "net_in_4", 6500, 27200);
     emit_trace(
         &mut ops, &mut f_pts, &mut b_pts,
         "htr_in4_trunk", "net_in_4", "B.Cu", 200,
-        &[(6500, 26100), (6500, 17500), (29000, 17500), (29000, 55880), (26670, 55880)],
+        &[(6500, 27200), (7000, 27200), (7000, 27600), (29000, 27600), (29000, 55880), (26670, 55880)],
     );
 
     // ---- net_v_mid: six via sites joined by a B.Cu spine. ----
