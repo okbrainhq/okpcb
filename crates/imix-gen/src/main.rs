@@ -540,6 +540,11 @@ fn placement() -> BTreeMap<&'static str, (i64, i64, i64, &'static str)> {
     // proximity to U1 is not required).
     f(&mut m, "part_c14", 25000, 47000);
     f(&mut m, "part_c17", 4500, 13000);
+    // CH2 feedback R∥C: rotate 180° so inv pads (R12.1/C4.1) face U2B (x=12765, to
+    // the right) and out pads face U2.7 — mirrors CH1 (inv closer to op-amp) and
+    // stops the inv trace from crossing the out pad.
+    if let Some(e) = m.get_mut("part_r12") { e.2 = 180_000; }
+    if let Some(e) = m.get_mut("part_c4") { e.2 = 180_000; }
     m
 }
 
@@ -703,6 +708,7 @@ fn is_b_net(n: &str) -> bool {
             | "net_in_4"
             | "net_mixout"
             | "net_ch1_gain_wiper"
+            | "net_ch2_gain_top"
             | "net_ch2_gain_wiper"
             | "net_ch3_gain_wiper"
             | "net_ch4_gain_wiper"
