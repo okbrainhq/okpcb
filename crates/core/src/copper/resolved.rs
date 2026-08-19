@@ -234,3 +234,27 @@ fn rings_bounds(rings: &Rings) -> Bounds {
     }
     bounds_from_doubled(min_x, min_y, max_x, max_y)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use okpcb_contracts::wire::PointUm;
+
+    #[test]
+    fn via_span_expands_through_four_layer_stackup() {
+        let stackup: Vec<String> = ["F.Cu", "In1.Cu", "In2.Cu", "B.Cu"]
+            .iter()
+            .map(|s| s.to_string())
+            .collect();
+        let via = Via {
+            id: "v1".into(),
+            net_id: "n1".into(),
+            position: PointUm { x_um: 1000, y_um: 2000 },
+            diameter_um: 600,
+            drill_um: 300,
+            span: vec!["F.Cu".into(), "B.Cu".into()],
+        };
+        let resolved = resolve_via(&via, &stackup);
+        assert_eq!(resolved.span, stackup, "through via must span all four copper layers");
+    }
+}
