@@ -573,13 +573,18 @@ fn via_clear(vx: i64, vy: i64, g: &Grid) -> bool {
 /// steps) around the pad center, returning the nearest cell whose via disk is
 /// fully clear. No grid traversal is needed, so blocked pad keep-outs don't
 /// wall off the search. Handles boxed-in op-amp pins and shared column gaps.
-fn choose_via(p: &PadInfo, g: &Grid) -> Option<(i64, i64)> {
+/// Return up to `limit` nearest legal via sites for a cluster anchor, ordered by
+/// distance (expanding Chebyshev rings). The nearest site is not always routable
+/// end-to-end (its F.Cu stub or B.Cu trunk may be walled), so bounded retry needs
+/// the full candidate list, not just the first hit.
+fn choose_vias(p: &PadInfo, g: &Grid, limit: usize) -> Vec<(i64, i64)> {
     let gw = g.gw as i64;
     let gh = g.gh as i64;
     let pi = (p.x / CELL) as i64;
     let pj = (p.y / CELL) as i64;
     // Search expanding rings up to ~3mm (radius in cells scales with CELL).
     let max_r = (3000 / CELL).max(15);
+    let mut out = Vec::new();
     for r in 0i64..=max_r {
         // Chebyshev ring at radius r.
         for dj in -r..=r {
@@ -595,12 +600,15 @@ fn choose_via(p: &PadInfo, g: &Grid) -> Option<(i64, i64)> {
                 let vx = ci * CELL + CELL / 2;
                 let vy = cj * CELL + CELL / 2;
                 if via_clear(vx, vy, g) {
-                    return Some((vx, vy));
+                    out.push((vx, vy));
+                    if out.len() >= limit {
+                        return out;
+                    }
                 }
             }
         }
     }
-    None
+    out
 }
 
 #[derive(Clone)]
@@ -1088,8 +1096,11 @@ fn route_net(
             }
         }
 
+        // Candidate via sites per cluster (up to 8, nearest first), so the whole
+        // cluster->stub->trunk chain can be retried at a different via site when a
+        // given site is walled on F.Cu (stub) or B.Cu (trunk).
+        let mut cand_lists: Vec<Vec<(i64, i64)>> = Vec::new();
         for cl in &clusters {
-            // Shared via site: nearest clear cell to the cluster centroid.
             let cx = cl.iter().map(|q| q.x).sum::<i64>() / cl.len() as i64;
             let cy = cl.iter().map(|q| q.y).sum::<i64>() / cl.len() as i64;
             let anchor = PadInfo {
@@ -1101,56 +1112,126 @@ fn route_net(
                 hy: 0,
                 drill_radius: None,
             };
-            let (vx, vy) = choose_via(&anchor, &via_grid)
-                .ok_or_else(|| format!("{net_id}: no via site near ({cx},{cy}) on B.Cu"))?;
-            *via_seq += 1;
-            let vid = format!("via_{via_seq:04}");
-            stub_ops.push(Operation::AddVia {
-                via: Via {
-                    id: vid,
-                    net_id: net_id.to_string(),
-                    position: PointUm { x_um: vx, y_um: vy },
-                    diameter_um: VIA_DIAM,
-                    drill_um: VIA_DRILL,
-                    span: vec!["F.Cu".to_string(), "B.Cu".to_string()],
-                },
-            });
-            new_vias.push((vx, vy));
-
-            // Route F.Cu stubs: MST over the cluster pads + the via site, on F.Cu.
-            let mut cconn: Vec<(i64, i64)> = cl.iter().map(|p| (p.x, p.y)).collect();
-            let mut ccells: Vec<Vec<(usize, usize)>> = cl.iter().map(|p| pad_cells(p)).collect();
-            cconn.push((vx, vy));
-            ccells.push(disk_cells(vx, vy, VIA_ANNULUS));
-            let stubs = route_mst_on(&f_stub_grid, &cconn, &ccells, net_id, width, "F.Cu", tr_seq)?;
-            stub_ops.extend(stubs.ops);
-            stub_pts.extend(stubs.pts);
-
-            // The via site is this cluster's B.Cu connection point.
-            conn.push((vx, vy));
-            cells.push(disk_cells(vx, vy, VIA_ANNULUS));
-            labels.push(format!("cluster@{vx},{vy}"));
+            cand_lists.push(choose_vias(&anchor, &via_grid, 8));
         }
+        let mut cand_idx = vec![0usize; clusters.len()];
 
+        // PTH connection points (fixed, appended after the cluster vias).
+        let mut pth_conn: Vec<(i64, i64)> = Vec::new();
+        let mut pth_cells: Vec<Vec<(usize, usize)>> = Vec::new();
+        let mut pth_labels: Vec<String> = Vec::new();
         for p in pth {
-            let (cx2, cy2) = (p.x + p.hx - 100, p.y);
-            conn.push((cx2, cy2));
-            cells.push(pad_cells(p));
-            labels.push(p.object_ref.clone());
+            pth_conn.push((p.x + p.hx - 100, p.y));
+            pth_cells.push(pad_cells(p));
+            pth_labels.push(p.object_ref.clone());
         }
 
-        // B.Cu trunk: for power nets the inner planes (In1 = GND, In2 = V_SUPPLY)
-        // connect the via sites + PTH pads directly, so no B.Cu trunk is needed —
-        // the fanout vias reach the plane on their own. Everything else needs an
-        // explicit B.Cu trunk.
-        let mut ops = stub_ops;
-        let mut b_pts = Vec::new();
-        if net_id != "net_gnd" && net_id != "net_v_supply" {
-            let trunk = route_mst_on(&g, &conn, &cells, net_id, width, "B.Cu", tr_seq)?;
-            ops.extend(trunk.ops);
-            b_pts = trunk.pts;
+        let power_net = net_id == "net_gnd" || net_id == "net_v_supply";
+        let max_attempts = (8 * clusters.len()).max(8) + 1;
+        // (ops, f_pts, b_pts, vias)
+        let mut done: Option<(Vec<Operation>, Vec<(i64, i64, i64)>, Vec<(i64, i64, i64)>, Vec<(i64, i64)>)> = None;
+        let mut last_err = String::new();
+
+        for _ in 0..max_attempts {
+            let via_seq_snap = *via_seq;
+            let tr_seq_snap = *tr_seq;
+            let mut s_ops: Vec<Operation> = Vec::new();
+            let mut s_pts: Vec<(i64, i64, i64)> = Vec::new();
+            let mut n_vias: Vec<(i64, i64)> = Vec::new();
+            let mut conn: Vec<(i64, i64)> = Vec::new();
+            let mut cells: Vec<Vec<(usize, usize)>> = Vec::new();
+            let mut labels: Vec<String> = Vec::new();
+            let mut fail_cluster: Option<usize> = None;
+
+            // Route the F.Cu via stubs for every cluster.
+            for (ci, cl) in clusters.iter().enumerate() {
+                let Some(&(vx, vy)) = cand_lists[ci].get(cand_idx[ci]) else {
+                    fail_cluster = Some(ci);
+                    break;
+                };
+                let mut cconn: Vec<(i64, i64)> = cl.iter().map(|p| (p.x, p.y)).collect();
+                let mut ccells: Vec<Vec<(usize, usize)>> = cl.iter().map(|p| pad_cells(p)).collect();
+                cconn.push((vx, vy));
+                ccells.push(disk_cells(vx, vy, VIA_ANNULUS));
+                match route_mst_on(&f_stub_grid, &cconn, &ccells, net_id, width, "F.Cu", tr_seq) {
+                    Ok(stubs) => {
+                        *via_seq += 1;
+                        let vid = format!("via_{via_seq:04}");
+                        s_ops.push(Operation::AddVia {
+                            via: Via {
+                                id: vid,
+                                net_id: net_id.to_string(),
+                                position: PointUm { x_um: vx, y_um: vy },
+                                diameter_um: VIA_DIAM,
+                                drill_um: VIA_DRILL,
+                                span: vec!["F.Cu".to_string(), "B.Cu".to_string()],
+                            },
+                        });
+                        n_vias.push((vx, vy));
+                        s_ops.extend(stubs.ops);
+                        s_pts.extend(stubs.pts);
+                        conn.push((vx, vy));
+                        cells.push(disk_cells(vx, vy, VIA_ANNULUS));
+                        labels.push(format!("cluster@{vx},{vy}"));
+                    }
+                    Err(_) => {
+                        fail_cluster = Some(ci);
+                        break;
+                    }
+                }
+            }
+            if let Some(ci) = fail_cluster {
+                *via_seq = via_seq_snap;
+                *tr_seq = tr_seq_snap;
+                cand_idx[ci] += 1;
+                continue;
+            }
+
+            // Append PTH points.
+            conn.extend(pth_conn.iter().copied());
+            cells.extend(pth_cells.iter().cloned());
+            labels.extend(pth_labels.iter().cloned());
+
+            if power_net {
+                done = Some((s_ops, s_pts, Vec::new(), n_vias));
+                break;
+            }
+
+            match route_mst_on(&g, &conn, &cells, net_id, width, "B.Cu", tr_seq) {
+                Ok(trunk) => {
+                    let mut ops = s_ops;
+                    ops.extend(trunk.ops);
+                    done = Some((ops, s_pts, trunk.pts, n_vias));
+                    break;
+                }
+                Err(e) => {
+                    *via_seq = via_seq_snap;
+                    *tr_seq = tr_seq_snap;
+                    // If the failing MST point is one of this net's cluster vias,
+                    // advance that cluster's via candidate and retry; a PTH-pad
+                    // failure cannot be fixed by moving a via, so surface it.
+                    if let Some(p) = parse_fail_point(&e) {
+                        if p < clusters.len() {
+                            cand_idx[p] += 1;
+                            last_err = e;
+                            continue;
+                        }
+                    }
+                    return Err(e);
+                }
+            }
         }
-        Ok(RouteOut { ops, f_pts: stub_pts, b_pts, vias: new_vias })
+
+        match done {
+            Some((ops, f_pts, b_pts, n_vias)) => {
+                Ok(RouteOut { ops, f_pts, b_pts, vias: n_vias })
+            }
+            None => Err(if last_err.is_empty() {
+                format!("{net_id}: via retry exhausted on B.Cu")
+            } else {
+                last_err
+            }),
+        }
     } else {
         // ---- F.Cu: plain MST over all pads. ----
         for p in ps {
@@ -1280,6 +1361,15 @@ fn route_mst_on(
         }
     }
     Ok(MstOut { ops, pts })
+}
+
+/// Extract the failing MST point index from a `route_mst_on` error string of the
+/// form `"... from point {p} ({x},{y}) src=..."`.
+fn parse_fail_point(e: &str) -> Option<usize> {
+    let start = e.find("point ")? + "point ".len();
+    let rest = &e[start..];
+    let end = rest.find(' ')?;
+    rest[..end].parse().ok()
 }
 
 /// Build a single explicit trace operation (hand-authored copper).
