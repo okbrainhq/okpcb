@@ -1517,21 +1517,21 @@ fn hand_authored(
 
     // ---- net_v_mid: six via sites joined by a B.Cu spine. ----
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s21", "net_v_mid", "F.Cu", 200, &[(25500, 38000), (26400, 38000)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s22", "net_v_mid", "F.Cu", 200, &[(5100, 37200), (6400, 37200)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s23", "net_v_mid", "F.Cu", 200, &[(5100, 30000), (5100, 31200)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s22", "net_v_mid", "F.Cu", 200, &[(5100, 37200), (6400, 36600)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s23", "net_v_mid", "F.Cu", 200, &[(5100, 30000), (5100, 30800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s24", "net_v_mid", "F.Cu", 200, &[(24500, 28800), (25400, 28800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_s29", "net_v_mid", "F.Cu", 200, &[(20500, 30000), (20500, 28800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_su3", "net_v_mid", "F.Cu", 200, &[(12765, 30365), (11200, 30365)]);
     emit_via(&mut ops, &mut vias, "hvia_vmid_21", "net_v_mid", 26400, 38000);
-    emit_via(&mut ops, &mut vias, "hvia_vmid_22", "net_v_mid", 6400, 37200);
-    emit_via(&mut ops, &mut vias, "hvia_vmid_23", "net_v_mid", 5100, 31200);
+    emit_via(&mut ops, &mut vias, "hvia_vmid_22", "net_v_mid", 6400, 36600);
+    emit_via(&mut ops, &mut vias, "hvia_vmid_23", "net_v_mid", 5100, 30800);
     emit_via(&mut ops, &mut vias, "hvia_vmid_24", "net_v_mid", 25400, 28800);
     emit_via(&mut ops, &mut vias, "hvia_vmid_29", "net_v_mid", 20500, 28800);
     emit_via(&mut ops, &mut vias, "hvia_vmid_u3", "net_v_mid", 11200, 30365);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spine", "net_v_mid", "B.Cu", 200, &[(5100, 29800), (26400, 29800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_a", "net_v_mid", "B.Cu", 200, &[(26400, 38000), (26400, 29800)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_b", "net_v_mid", "B.Cu", 200, &[(6400, 37200), (6400, 29800)]);
-    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_b2", "net_v_mid", "B.Cu", 200, &[(5100, 31200), (5100, 29800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_b", "net_v_mid", "B.Cu", 200, &[(6400, 36600), (6400, 29800)]);
+    emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_b2", "net_v_mid", "B.Cu", 200, &[(5100, 30800), (5100, 29800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_f", "net_v_mid", "B.Cu", 200, &[(11200, 30365), (11200, 29800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_e", "net_v_mid", "B.Cu", 200, &[(20500, 28800), (20500, 29800)]);
     emit_trace(&mut ops, &mut f_pts, &mut b_pts, "htr_vmid_spur_d", "net_v_mid", "B.Cu", 200, &[(25400, 28800), (25400, 29800)]);
