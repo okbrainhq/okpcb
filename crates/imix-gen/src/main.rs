@@ -702,13 +702,9 @@ fn is_b_net(n: &str) -> bool {
             | "net_in_3"
             | "net_in_4"
             | "net_mixout"
-            | "net_ch1_gain_top"
             | "net_ch1_gain_wiper"
-            | "net_ch2_gain_top"
             | "net_ch2_gain_wiper"
-            | "net_ch3_gain_top"
             | "net_ch3_gain_wiper"
-            | "net_ch4_gain_top"
             | "net_ch4_gain_wiper"
     )
 }
