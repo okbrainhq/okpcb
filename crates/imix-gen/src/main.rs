@@ -1608,7 +1608,7 @@ fn hand_authored(
                 eprintln!("  collision {} on {} @ ({},{})", c.object_ref, c.layer, c.point.x_um, c.point.y_um);
             }
             for d in &resp.diagnostics {
-                eprintln!("  diag {}: {}", d.code, d.message);
+                eprintln!("  diag {}: {} [objects: {:?}]", d.code, d.message, d.objects);
             }
             std::process::exit(2);
         }
