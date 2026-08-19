@@ -1319,6 +1319,28 @@ fn route_mst_on(
                 conn[p].0, conn[p].1
             ));
         }
+        if std::env::var("IMIX_DEBUG_ROUTE").is_ok() && bfs_route(g, &src_cells, &connected_cells).is_none() {
+            // Dump a 60x60-cell window around the failing point for diagnosis.
+            let ci = conn[p].0 / CELL;
+            let cj = conn[p].1 / CELL;
+            let gw_i = g.gw as i64;
+            let gh_i = g.gh as i64;
+            eprintln!(
+                "DEBUG {net_id} {layer} point {p} ({},{}) src={} goals={}",
+                conn[p].0, conn[p].1, src_cells.len(), connected_cells.len()
+            );
+            for jj in (cj - 30).max(0)..=(cj + 30).min(gh_i - 1) {
+                let mut line = String::new();
+                for ii in (ci - 30).max(0)..=(ci + 30).min(gw_i - 1) {
+                    let idx = (jj * gw_i + ii) as usize;
+                    let c = g.cost[idx];
+                    let is_goal = connected_cells.contains(&idx);
+                    let ch = if c == BLOCKED { '#' } else if is_goal { 'G' } else if c > 2 { '+' } else { '.' };
+                    line.push(ch);
+                }
+                eprintln!("  y={:>5} |{}|", jj * CELL, line);
+            }
+        }
         let path = bfs_route(g, &src_cells, &connected_cells).ok_or_else(|| {
             format!(
                 "{net_id} on {layer}: no path to net from point {p} ({},{}) src={} net={}",
