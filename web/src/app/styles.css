@@ -218,6 +218,8 @@ button:disabled {
   stroke: #9aa0a6;
   stroke-width: 2;
   stroke-dasharray: 4 4;
+  /* Airwires are the pick target for the route tool: allow stroke hits only. */
+  pointer-events: stroke;
 }
 
 .board-overlay__focus circle {
@@ -482,4 +484,145 @@ button:disabled {
 .new-project__form button {
   align-self: flex-start;
   padding: 6px 14px;
+}
+
+/* --- Route tool --- */
+.route-tool {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.route-tool__tools,
+.route-tool__controls,
+.route-tool__selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.route-tool button {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+}
+
+.route-tool button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--accent-fg);
+}
+
+.route-tool__controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.route-tool__controls input[type='number'] {
+  width: 88px;
+  font: inherit;
+  padding: 2px 4px;
+}
+
+.route-tool__strict {
+  cursor: pointer;
+}
+
+.route-tool__check,
+.route-tool__error,
+.route-tool__conflict,
+.route-tool__selection {
+  font-size: 12px;
+}
+
+.route-tool__check {
+  color: var(--muted);
+}
+
+.route-tool__diagnostic {
+  color: var(--fail);
+}
+
+.route-tool__error,
+.route-tool__conflict {
+  color: var(--fail);
+  background: #ffebe9;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+.route-draft-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.route-draft__line {
+  fill: none;
+  stroke: #0b66c3;
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+
+.route-draft circle {
+  fill: #0b66c3;
+  opacity: 0.8;
+}
+
+.route-draft .route-draft__via {
+  fill: none;
+  stroke: #0b66c3;
+  stroke-width: 2;
+  opacity: 1;
+}
+
+/* --- Placement inspector --- */
+.placement-inspector {
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.placement-inspector h3 {
+  width: 100%;
+  margin: 0;
+  font-size: 12px;
+}
+
+.placement-inspector label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.placement-inspector input {
+  width: 88px;
+  font: inherit;
+  padding: 2px 4px;
+}
+
+.placement-inspector button {
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fg);
+}
+
+.placement-inspector__error {
+  width: 100%;
+  color: var(--fail);
 }

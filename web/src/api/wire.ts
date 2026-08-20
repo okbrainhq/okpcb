@@ -69,3 +69,33 @@ export type CheckSection = ChecksEnvelope['erc'];
 export type RouteSection = ChecksEnvelope['route'];
 export type FabSection = ChecksEnvelope['fab'];
 export type ObjectRef = Diagnostic['objects'][number];
+
+// --- Mutation / request-body DTOs -------------------------------------------
+//
+// The projection aliases above wrap response bodies in `Readable`, which widens
+// fixed tuples (notably `Via.span: ["F.Cu", "B.Cu"]`) into arrays. Request
+// bodies must carry the *exact* component schema, so the mutation pipeline and
+// candidate-check payloads reference `components["schemas"]` directly. These
+// are not re-declared DTOs: each name indexes the generated contract.
+
+export type Operation = components['schemas']['Operation'];
+export type OperationType = Operation['type'];
+export type OperationEnvelope = components['schemas']['OperationEnvelope'];
+export type OperationResult = components['schemas']['OperationResult'];
+export type OperationItemResult = components['schemas']['OperationItemResult'];
+
+export type CandidateCopper = components['schemas']['CandidateCopper'];
+export type CandidateCheckRequest = components['schemas']['CandidateCheckRequest'];
+export type CandidateCheckResponse = components['schemas']['CandidateCheckResponse'];
+
+// Exact copper object shapes for request bodies (tuple-preserving).
+export type TraceObject = components['schemas']['Trace'];
+export type ViaObject = components['schemas']['Via'];
+export type ZoneIntentObject = components['schemas']['ZoneIntent'];
+export type RegionObject = components['schemas']['ConductiveRegion'];
+
+// Exact board/circuit object shapes for request bodies.
+export type BoardOutlineObject = components['schemas']['BoardOutline'];
+export type StackupObject = components['schemas']['Stackup'];
+export type RuleSetObject = components['schemas']['RuleSet'];
+export type FabPartObject = components['schemas']['FabPart'];
