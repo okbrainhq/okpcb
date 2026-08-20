@@ -572,6 +572,15 @@ button:disabled {
   stroke-dasharray: 6 4;
 }
 
+/* Per-layer draft colors so alternating F.Cu/B.Cu segments are distinguishable. */
+.route-draft__line--f {
+  stroke: #0b66c3;
+}
+
+.route-draft__line--b {
+  stroke: #c3410b;
+}
+
 .route-draft circle {
   fill: #0b66c3;
   opacity: 0.8;

@@ -10,15 +10,15 @@ import { sessionAuthor } from '../../operations/lease-session';
 import type { RevisionBundle } from '../../api/revision-bundle';
 import type { CandidateCheckRequest, Operation } from '../../api/wire';
 import { commitCopperPlan, checkCopperPlan, prepareCopperCommit } from './route-commit';
-import type { CopperCommitPlan } from './route-draft';
+import type { CopperCommitPlan, CopperLayer, RouteDraftItem } from './route-draft';
 import {
-  planTraceCommit,
+  planRouteDraftCommit,
   planViaCommit,
-  traceFromDraft,
   traceStartAndVertices,
   viaFromDraft,
 } from './route-draft';
 import { useRouteStore } from './route-store';
+import type { RouteState } from './route-store';
 import { useRouteLease } from './use-route-lease';
 
 interface RouteToolProps {
@@ -31,6 +31,35 @@ interface Pending {
   readonly plan: CopperCommitPlan;
   readonly envelope: ReturnType<typeof freezeEnvelope>;
   readonly checkRequest: CandidateCheckRequest;
+  /** Draft signature captured at check time, used to detect a stale plan. */
+  readonly signature: string;
+}
+
+/**
+ * A stable signature of everything that shapes the committed plan, deliberately
+ * excluding the generated object ids (which are assigned once per check). Two
+ * drafts with the same geometry/net/layer/width share a signature; any edit
+ * changes it, so a stale checked plan can be detected without an effect.
+ */
+function draftSignature(state: RouteState): string {
+  return JSON.stringify([
+    state.tool,
+    state.routeNetId,
+    state.routeLayer,
+    state.routeWidthUm,
+    state.routeStart,
+    state.routeVertices,
+    state.routeItems.map((item) =>
+      item.kind === 'trace'
+        ? ['trace', item.layer, item.widthUm, item.start, item.vertices]
+        : ['via', item.position, item.diameterUm, item.drillUm],
+    ),
+    state.editingTraceId,
+    state.viaPosition,
+    state.viaDiameterUm,
+    state.viaDrillUm,
+    state.editingViaId,
+  ]);
 }
 
 /**
@@ -73,18 +102,40 @@ export function RouteTool({ projectId, revision, bundle }: RouteToolProps) {
     [store, nets, netClasses],
   );
 
+  const selectLayer = useCallback(
+    (layer: CopperLayer) => {
+      if (layer === store.routeLayer) return;
+      // KiCad-style: switching layer while a trace is in progress inserts a via
+      // at the endpoint and continues on the other layer.
+      if (store.routeStart && store.routeVertices.length >= 1) store.placeVia();
+      store.setRouteLayer(layer);
+    },
+    [store],
+  );
+
   const buildPlan = useCallback((): CopperCommitPlan | null => {
     if (store.tool === 'route') {
-      if (!store.routeNetId || !store.routeStart || store.routeVertices.length === 0) return null;
-      const trace = traceFromDraft({
-        id: store.editingTraceId ?? `trace_${newUuid()}`,
+      if (!store.routeNetId) return null;
+      const items: RouteDraftItem[] = [...store.routeItems];
+      const currentStart = store.routeStart;
+      if (currentStart && store.routeVertices.length >= 1) {
+        items.push({
+          kind: 'trace',
+          id: store.editingTraceId ?? `trace_${newUuid()}`,
+          layer: store.routeLayer,
+          widthUm: store.routeWidthUm,
+          start: currentStart,
+          vertices: store.routeVertices,
+        });
+      }
+      // A valid plan requires at least one trace segment with >=1 vertex.
+      const hasTrace = items.some((item) => item.kind === 'trace' && item.vertices.length >= 1);
+      if (!hasTrace) return null;
+      return planRouteDraftCommit({
+        items,
         netId: store.routeNetId,
-        layer: store.routeLayer,
-        widthUm: store.routeWidthUm,
-        start: store.routeStart,
-        vertices: store.routeVertices,
+        editingTraceId: store.editingTraceId,
       });
-      return planTraceCommit({ trace, editingTraceId: store.editingTraceId });
     }
     if (store.tool === 'via') {
       if (!store.routeNetId || !store.viaPosition) return null;
@@ -110,7 +161,7 @@ export function RouteTool({ projectId, revision, bundle }: RouteToolProps) {
       strictDrc,
       plan,
     });
-    setPending(prepared);
+    setPending({ ...prepared, signature: draftSignature(store) });
     setConflictRevision(null);
     store.setStatus('checking');
     store.setError(null);
@@ -169,14 +220,20 @@ export function RouteTool({ projectId, revision, bundle }: RouteToolProps) {
 
   const reapply = useCallback(async () => {
     if (!pending || conflictRevision === null) return;
+    if (pending.signature !== draftSignature(store)) return;
     const envelope = freezeEnvelope({
       opId: newOpId(),
       author,
       expectedRevision: conflictRevision,
       strictDrc,
-      operations: [pending.plan.operation],
+      operations: [...pending.plan.operations],
     });
-    setPending({ plan: pending.plan, envelope, checkRequest: pending.checkRequest });
+    setPending({
+      plan: pending.plan,
+      envelope,
+      checkRequest: pending.checkRequest,
+      signature: pending.signature,
+    });
     setConflictRevision(null);
     store.setStatus('committing');
     const outcome = await commitCopperPlan({ projectId, transport: apiOpsTransport }, envelope);
@@ -274,9 +331,12 @@ export function RouteTool({ projectId, revision, bundle }: RouteToolProps) {
   }, [store, bundle.copper?.copper]);
 
   const draftReady = buildPlan() !== null;
+  const draftEmpty = store.routeItems.length === 0 && store.routeStart === null;
   const checking = store.status === 'checking';
   const committing = store.status === 'committing';
   const selected = store.selectedCopper;
+  // A checked plan is stale when the draft has changed since the last Check.
+  const stale = pending !== null && pending.signature !== draftSignature(store);
 
   return (
     <section className="route-tool" aria-label="Route tool">
@@ -329,7 +389,7 @@ export function RouteTool({ projectId, revision, bundle }: RouteToolProps) {
                     key={layer}
                     type="button"
                     aria-pressed={store.routeLayer === layer}
-                    onClick={() => store.setRouteLayer(layer)}
+                    onClick={() => selectLayer(layer)}
                   >
                     {layer}
                   </button>
@@ -345,6 +405,19 @@ export function RouteTool({ projectId, revision, bundle }: RouteToolProps) {
                   onChange={(event) => store.setRouteWidth(Number(event.target.value))}
                 />
               </label>
+              <button
+                type="button"
+                disabled={store.routeStart === null}
+                onClick={() => store.placeVia()}
+              >
+                Via
+              </button>
+              <button type="button" onClick={() => store.finishRoute()}>
+                Finish
+              </button>
+              <button type="button" disabled={draftEmpty} onClick={() => store.undo()}>
+                Undo
+              </button>
             </>
           ) : (
             <>
@@ -391,7 +464,11 @@ export function RouteTool({ projectId, revision, bundle }: RouteToolProps) {
           >
             Check
           </button>
-          <button type="button" disabled={!pending || committing} onClick={() => void commit()}>
+          <button
+            type="button"
+            disabled={!pending || committing || stale}
+            onClick={() => void commit()}
+          >
             Commit
           </button>
           <button type="button" onClick={discardDraft}>
@@ -432,7 +509,7 @@ export function RouteTool({ projectId, revision, bundle }: RouteToolProps) {
             The project moved to revision {conflictRevision}. Reapply to that revision (new op id)
             or discard the draft.
           </div>
-          <button type="button" onClick={() => void reapply()}>
+          <button type="button" disabled={stale || committing} onClick={() => void reapply()}>
             Reapply
           </button>
           <button type="button" onClick={discardDraft}>

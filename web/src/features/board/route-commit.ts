@@ -30,10 +30,10 @@ export function prepareCopperCommit(input: CopperCommitInput): {
     author: input.author,
     expectedRevision: input.expectedRevision,
     strictDrc: input.strictDrc,
-    operations: [input.plan.operation],
+    operations: [...input.plan.operations],
   });
   const checkRequest = candidateCheckRequest(
-    [input.plan.candidate],
+    input.plan.candidates,
     input.plan.ignoreObjects,
     input.strictDrc,
   );
