@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   candidateCheckRequest,
+  planRouteDraftCommit,
   planTraceCommit,
   planViaCommit,
   ROUTE_GRID_UM,
@@ -10,6 +11,7 @@ import {
   traceStartAndVertices,
   viaFromDraft,
 } from './route-draft';
+import type { RouteDraftItem } from './route-draft';
 import { prepareCopperCommit } from './route-commit';
 import type { TraceObject, ViaObject } from '../../api/wire';
 
@@ -93,21 +95,23 @@ describe('commit plans reuse the candidate object unchanged', () => {
 
   it('add_trace uses the exact trace object', () => {
     const plan = planTraceCommit({ trace, editingTraceId: null });
-    expect(plan.operation).toEqual({ type: 'add_trace', trace });
-    expect(plan.candidate).toBe(trace);
+    expect(plan.operations).toEqual([{ type: 'add_trace', trace }]);
+    expect(plan.candidates).toEqual([trace]);
+    expect(plan.candidates[0]).toBe(trace);
     expect(plan.ignoreObjects).toEqual([]);
   });
 
   it('update_trace ignores the edited object id', () => {
     const plan = planTraceCommit({ trace, editingTraceId: 't1' });
-    expect(plan.operation).toEqual({ type: 'update_trace', trace });
+    expect(plan.operations).toEqual([{ type: 'update_trace', trace }]);
     expect(plan.ignoreObjects).toEqual(['t1']);
   });
 
   it('add_via uses the exact via object', () => {
     const plan = planViaCommit({ via, editingViaId: null });
-    expect(plan.operation).toEqual({ type: 'add_via', via });
-    expect(plan.candidate).toBe(via);
+    expect(plan.operations).toEqual([{ type: 'add_via', via }]);
+    expect(plan.candidates).toEqual([via]);
+    expect(plan.candidates[0]).toBe(via);
   });
 
   it('candidateCheckRequest carries exact candidates', () => {
@@ -151,6 +155,96 @@ describe('prepareCopperCommit (check == commit, byte-level)', () => {
     expect(prepared.envelope.envelope.strict_drc).toBe(false);
     expect(prepared.envelope.envelope.expected_revision).toBe(3);
     expect(prepared.envelope.envelope.op_id).toMatch(/^op_/);
+  });
+});
+
+describe('planRouteDraftCommit (multi-via route)', () => {
+  const items: RouteDraftItem[] = [
+    {
+      kind: 'trace',
+      id: 't1',
+      layer: 'F.Cu',
+      widthUm: 200,
+      start: { x_um: 0, y_um: 0 },
+      vertices: [{ x_um: 1000, y_um: 0 }],
+    },
+    {
+      kind: 'via',
+      id: 'v1',
+      position: { x_um: 1000, y_um: 0 },
+      diameterUm: 600,
+      drillUm: 300,
+    },
+    {
+      kind: 'trace',
+      id: 't2',
+      layer: 'B.Cu',
+      widthUm: 200,
+      start: { x_um: 1000, y_um: 0 },
+      vertices: [{ x_um: 1000, y_um: 2000 }],
+    },
+  ];
+
+  it('maps trace+via+trace to 3 candidates and 3 ops in order, reusing instances', () => {
+    const plan = planRouteDraftCommit({ items, netId: 'n1', editingTraceId: null });
+    expect(plan.candidates).toHaveLength(3);
+    expect(plan.operations).toHaveLength(3);
+    expect(plan.ignoreObjects).toEqual([]);
+
+    const [c0, c1, c2] = plan.candidates;
+    const [o0, o1, o2] = plan.operations;
+
+    expect(o0).toEqual({ type: 'add_trace', trace: c0 });
+    expect(o1).toEqual({ type: 'add_via', via: c1 });
+    expect(o2).toEqual({ type: 'add_trace', trace: c2 });
+
+    // Same-instance reuse invariant between candidates and operations.
+    if (o0?.type !== 'add_trace') throw new Error('expected add_trace');
+    expect(o0.trace).toBe(c0);
+    if (o1?.type !== 'add_via') throw new Error('expected add_via');
+    expect(o1.via).toBe(c1);
+    if (o2?.type !== 'add_trace') throw new Error('expected add_trace');
+    expect(o2.trace).toBe(c2);
+
+    // The via sits at the shared endpoint so the two segments connect.
+    expect(c1).toMatchObject({
+      position: { x_um: 1000, y_um: 0 },
+      span: ['F.Cu', 'B.Cu'],
+    });
+  });
+
+  it('editing the first trace uses update_trace and ignoreObjects=[editingTraceId]', () => {
+    const plan = planRouteDraftCommit({ items, netId: 'n1', editingTraceId: 't1' });
+    expect(plan.operations[0]).toMatchObject({ type: 'update_trace' });
+    expect(plan.operations[1]).toMatchObject({ type: 'add_via' });
+    expect(plan.operations[2]).toMatchObject({ type: 'add_trace' });
+    expect(plan.ignoreObjects).toEqual(['t1']);
+  });
+
+  it('produces byte-identical candidates and committed operations', () => {
+    const plan = planRouteDraftCommit({ items, netId: 'n1', editingTraceId: null });
+    const prepared = prepareCopperCommit({
+      projectId: 'proj_1',
+      author: 'human:web:s',
+      expectedRevision: 3,
+      strictDrc: false,
+      plan,
+    });
+
+    expect(prepared.checkRequest.candidates).toHaveLength(3);
+    expect(prepared.envelope.envelope.operations).toHaveLength(3);
+
+    prepared.envelope.envelope.operations.forEach((op, i) => {
+      const candidate = prepared.checkRequest.candidates[i];
+      if (!candidate) throw new Error('expected candidate');
+      if (op.type === 'add_trace') {
+        expect(JSON.stringify(candidate)).toBe(JSON.stringify(op.trace));
+      } else if (op.type === 'add_via') {
+        expect(JSON.stringify(candidate)).toBe(JSON.stringify(op.via));
+      } else {
+        throw new Error(`unexpected op type ${op.type}`);
+      }
+    });
   });
 });
 

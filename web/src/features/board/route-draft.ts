@@ -24,6 +24,35 @@ export const DEFAULT_VIA_DIAMETER_UM = 600;
 export const DEFAULT_VIA_DRILL_UM = 300;
 export type CopperLayer = 'F.Cu' | 'B.Cu';
 
+/**
+ * A completed copper trace segment inside a multi-via route draft. It carries
+ * its own id, layer, width, start and ordered vertices so the draft can be
+ * decomposed into per-layer polylines and replayed into exact `Trace` objects.
+ */
+export interface RouteTraceSegment {
+  readonly kind: 'trace';
+  readonly id: string;
+  readonly layer: CopperLayer;
+  readonly widthUm: number;
+  readonly start: PointUm;
+  readonly vertices: readonly PointUm[];
+}
+
+/**
+ * A through-via placed between two trace segments (spanning F.Cu..B.Cu). The
+ * via sits at the shared endpoint so the segments on either layer connect.
+ */
+export interface RouteViaSegment {
+  readonly kind: 'via';
+  readonly id: string;
+  readonly position: PointUm;
+  readonly diameterUm: number;
+  readonly drillUm: number;
+}
+
+/** One element of a multi-via route draft: a trace segment or a via. */
+export type RouteDraftItem = RouteTraceSegment | RouteViaSegment;
+
 /** Snap a world coordinate (µm) to the routing grid. */
 export function snapToGrid(value: number, grid = ROUTE_GRID_UM): number {
   return Math.round(value / grid) * grid;
@@ -101,10 +130,16 @@ export function candidateCheckRequest(
   };
 }
 
-/** A plan coupling the candidate-check object to its commit operation (same reference). */
+/**
+ * A plan coupling a *batch* of candidate-check objects to their commit
+ * operations. Every `candidates[i]` is the *same* object instance as the copper
+ * object embedded in `operations[i]`, so the check and the commit can never
+ * diverge. A multi-via route commits as a single envelope with several
+ * operations, all validated together by one candidate-check call.
+ */
 export interface CopperCommitPlan {
-  readonly candidate: CandidateCopper;
-  readonly operation: Operation;
+  readonly candidates: readonly CandidateCopper[];
+  readonly operations: readonly Operation[];
   readonly ignoreObjects: readonly ObjectRef[];
 }
 
@@ -119,7 +154,7 @@ export function planTraceCommit(input: {
 }): CopperCommitPlan {
   const operation = input.editingTraceId ? updateTrace(input.trace) : addTrace(input.trace);
   const ignoreObjects = input.editingTraceId ? [input.editingTraceId] : [];
-  return { candidate: input.trace, operation, ignoreObjects };
+  return { candidates: [input.trace], operations: [operation], ignoreObjects };
 }
 
 /** Plan an `add_via`/`update_via` commit (same-instance coupling). */
@@ -129,7 +164,57 @@ export function planViaCommit(input: {
 }): CopperCommitPlan {
   const operation = input.editingViaId ? updateVia(input.via) : addVia(input.via);
   const ignoreObjects = input.editingViaId ? [input.editingViaId] : [];
-  return { candidate: input.via, operation, ignoreObjects };
+  return { candidates: [input.via], operations: [operation], ignoreObjects };
+}
+
+/**
+ * Plan a multi-via route commit from an ordered list of draft items. Trace
+ * items become `Trace` objects + `add_trace` ops; via items become `Via` objects
+ * + `add_via` ops, preserving the draft order so the envelope is one continuous
+ * trace → via → trace → … route.
+ *
+ * When `editingTraceId` is set and the first item is a trace, that trace is
+ * planned as an `update_trace` (reusing the edited id) and `ignoreObjects`
+ * carries the edited id so the candidate check excludes the object being
+ * replaced.
+ */
+export function planRouteDraftCommit(input: {
+  items: readonly RouteDraftItem[];
+  netId: string;
+  editingTraceId: string | null;
+}): CopperCommitPlan {
+  const candidates: CandidateCopper[] = [];
+  const operations: Operation[] = [];
+  const ignoreObjects: ObjectRef[] = [];
+
+  input.items.forEach((item, index) => {
+    if (item.kind === 'trace') {
+      const trace = traceFromDraft({
+        id: item.id,
+        netId: input.netId,
+        layer: item.layer,
+        widthUm: item.widthUm,
+        start: item.start,
+        vertices: item.vertices,
+      });
+      const isEdit = index === 0 && input.editingTraceId !== null;
+      candidates.push(trace);
+      operations.push(isEdit ? updateTrace(trace) : addTrace(trace));
+      if (isEdit) ignoreObjects.push(input.editingTraceId as string);
+    } else {
+      const via = viaFromDraft({
+        id: item.id,
+        netId: input.netId,
+        position: item.position,
+        diameterUm: item.diameterUm,
+        drillUm: item.drillUm,
+      });
+      candidates.push(via);
+      operations.push(addVia(via));
+    }
+  });
+
+  return { candidates, operations, ignoreObjects };
 }
 
 /**

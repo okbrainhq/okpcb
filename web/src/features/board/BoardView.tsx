@@ -119,8 +119,7 @@ export function BoardView() {
       const point = worldPointFromEvent(event);
       if (!point) return;
       if (route.tool === 'route') {
-        if (!route.routeStart) route.beginRoute(point);
-        else route.addVertex(point);
+        route.addVertex(point);
       } else if (route.tool === 'via') {
         route.setViaPosition(point);
       }
