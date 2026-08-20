@@ -1,0 +1,23 @@
+# Build output.
+dist/
+
+# Node dependencies.
+node_modules/
+
+# Test/coverage artifacts.
+coverage/
+playwright-report/
+test-results/
+
+# Vite local env overrides (keep the documented example).
+*.local
+
+# Editor/OS.
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+
+# Temporary codegen bundles.
+.tmp-codegen/
