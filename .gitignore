@@ -4,6 +4,9 @@ dist
 # Rust build artifacts.
 /target
 
+# Node dependencies (the codegen probe pins exact versions in scripts/package.json).
+node_modules/
+
 # Local conformance reports (never golden inputs).
 conformance-report*.json
 *.report.json

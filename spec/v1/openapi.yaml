@@ -9,6 +9,7 @@ servers:
 paths:
   /projects:
     post:
+      operationId: createProject
       summary: Create an empty project
       requestBody:
         required: true
@@ -23,24 +24,61 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/project-snapshot.schema.json#/$defs/ProjectSnapshot'
+        '422':
+          description: Schema or semantic validation failure.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}:
     get:
+      operationId: getProject
       summary: Read materialized project snapshot
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
           headers:
             ETag:
-              schema: { type: string }
+              required: true
+              description: 'Quoted revision tag, e.g. "rev-3".'
+              schema:
+                type: string
           content:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/project-snapshot.schema.json#/$defs/ProjectSnapshot'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/ops:
     post:
+      operationId: commitOperations
       summary: Apply one atomic operation batch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       requestBody:
         required: true
         content:
@@ -54,10 +92,39 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/operation-result.schema.json#/$defs/OperationResult'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '409':
+          description: Revision or operation-id conflict.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Schema or semantic validation failure (including strict DRC rejection).
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/ops/validate:
     post:
+      operationId: validateOperations
       summary: Dry-run an operation batch
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       requestBody:
         required: true
         content:
@@ -71,10 +138,39 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/operation-result.schema.json#/$defs/OperationResult'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '409':
+          description: Revision or operation-id conflict.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Schema or semantic validation failure (including strict DRC rejection).
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/history:
     get:
+      operationId: getProjectHistory
       summary: Read operation envelopes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
@@ -82,9 +178,16 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/HistoryResponse'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /part-types:
     post:
+      operationId: createPartType
       summary: Create immutable part-type version
       requestBody:
         required: true
@@ -99,10 +202,42 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/part-type.schema.json#/$defs/PartType'
+        '409':
+          description: Asset-version conflict.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Schema or semantic validation failure.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /part-types/{id}/versions/{version}:
     get:
+      operationId: getPartTypeVersion
       summary: Read exact part-type version
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Part-type stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+        - name: version
+          in: path
+          required: true
+          description: Immutable asset version (positive integer).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 2147483647
       responses:
         '200':
           description: OK
@@ -110,9 +245,16 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/part-type.schema.json#/$defs/PartType'
+        '404':
+          description: Asset not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /footprints:
     post:
+      operationId: createFootprint
       summary: Create immutable footprint version
       requestBody:
         required: true
@@ -127,10 +269,42 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/footprint.schema.json#/$defs/Footprint'
+        '409':
+          description: Asset-version conflict.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Schema or semantic validation failure.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /footprints/{id}/versions/{version}:
     get:
+      operationId: getFootprintVersion
       summary: Read exact footprint version
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Footprint stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+        - name: version
+          in: path
+          required: true
+          description: Immutable asset version (positive integer).
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+            maximum: 2147483647
       responses:
         '200':
           description: OK
@@ -138,10 +312,27 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/footprint.schema.json#/$defs/Footprint'
+        '404':
+          description: Asset not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/parts:
     get:
+      operationId: getProjectParts
       summary: Parts, resolved assets, placements, and fab state
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
@@ -149,10 +340,27 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/read-models.schema.json#/$defs/PartsResponse'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/nets:
     get:
+      operationId: getProjectNets
       summary: Nets, classes, endpoints, and summary connectivity
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
@@ -160,10 +368,35 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/read-models.schema.json#/$defs/NetsResponse'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/nets/{netId}/connectivity:
     get:
+      operationId: getNetConnectivity
       summary: Connected components and remaining endpoints
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+        - name: netId
+          in: path
+          required: true
+          description: Net stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
       responses:
         '200':
           description: OK
@@ -171,10 +404,27 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/connectivity.schema.json#/$defs/ConnectivityResponse'
+        '404':
+          description: Project or net not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/board:
     get:
+      operationId: getProjectBoard
       summary: Outline, stackup, placements, and rules
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
@@ -182,10 +432,27 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/read-models.schema.json#/$defs/BoardResponse'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/copper:
     get:
+      operationId: getProjectCopper
       summary: Traces, vias, zone intents, and regions
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
@@ -193,10 +460,27 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/read-models.schema.json#/$defs/CopperResponse'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/ratsnest:
     get:
+      operationId: getProjectRatsnest
       summary: Airwires derived from disconnected components
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
@@ -204,10 +488,27 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/ratsnest.schema.json#/$defs/RatsnestResponse'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/checks:
     get:
+      operationId: getProjectChecks
       summary: ERC/DRC/route/fab envelopes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
@@ -215,10 +516,54 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/checks-envelope.schema.json#/$defs/ChecksEnvelope'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/spatial:
     get:
+      operationId: getSpatial
       summary: Exact objects and bounds in a region
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+        - name: bbox
+          in: query
+          required: true
+          description: 'Comma-separated bounding box "min_x_um,min_y_um,max_x_um,max_y_um" (integer micrometres).'
+          schema:
+            type: string
+          example: '0,0,20000,12000'
+        - name: layers
+          in: query
+          required: true
+          description: 'Comma-separated physical layer names (e.g. "F.Cu,B.Cu").'
+          schema:
+            type: string
+          example: 'F.Cu,B.Cu'
+        - name: kinds
+          in: query
+          required: false
+          description: 'Optional comma-separated spatial kinds; empty means all kinds. Allowed: pad, drill, trace, via, region, zone_intent, outline, placement, courtyard, graphic.'
+          schema:
+            type: string
+          example: 'pad,trace,via'
+        - name: include_geometry
+          in: query
+          required: false
+          description: 'When true, include per-object geometry; otherwise geometry is null. Defaults to false.'
+          schema:
+            type: boolean
       responses:
         '200':
           description: OK
@@ -226,10 +571,85 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/spatial.schema.json#/$defs/SpatialResponse'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Malformed or missing query parameters.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/clearance:
     get:
+      operationId: getClearance
       summary: Nearest obstacle and legal clearance
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+        - name: point
+          in: query
+          required: false
+          description: 'Comma-separated probe point "x_um,y_um". Exactly one of `point` or `path` is required.'
+          schema:
+            type: string
+          example: '10000,5000'
+        - name: path
+          in: query
+          required: false
+          description: 'Comma-separated polyline "x1,y1,x2,y2,..." (at least two points). Requires `width_um`. Exactly one of `point` or `path` is required.'
+          schema:
+            type: string
+          example: '5000,7000,15000,7000'
+        - name: width_um
+          in: query
+          required: false
+          description: 'Probe path width in micrometres; required when `path` is used.'
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+          example: 200
+        - name: layers
+          in: query
+          required: false
+          description: 'Optional comma-separated physical layer names.'
+          schema:
+            type: string
+          example: 'F.Cu'
+        - name: required_clearance_um
+          in: query
+          required: true
+          description: Required clearance in micrometres (non-negative).
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+          example: 200
+        - name: net_id
+          in: query
+          required: false
+          description: 'Optional net whose own copper is excluded from obstacles.'
+          schema:
+            type: string
+          example: 'net_signal'
+        - name: ignore_objects
+          in: query
+          required: false
+          description: 'Optional comma-separated object references to ignore.'
+          schema:
+            type: string
       responses:
         '200':
           description: OK
@@ -237,10 +657,33 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/clearance.schema.json#/$defs/ClearanceResponse'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Malformed or missing query parameters.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/copper/candidates/check:
     post:
+      operationId: checkCandidates
       summary: Dry-run proposed copper geometry
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       requestBody:
         required: true
         content:
@@ -254,80 +697,210 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/candidate-check.schema.json#/$defs/CandidateCheckResponse'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Schema or semantic validation failure.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/render/wiring.svg:
     get:
+      operationId: getWiringSvg
       summary: Wiring projection
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
           content:
             image/svg+xml:
-              schema: { type: string }
+              schema:
+                type: string
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/render/board.svg:
     get:
+      operationId: getBoardSvg
       summary: Board projection
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
           content:
             image/svg+xml:
-              schema: { type: string }
-
-  /projects/{id}/render/board.png:
-    get:
-      summary: Board raster
-      responses:
-        '200':
-          description: OK
+              schema:
+                type: string
+        '404':
+          description: Project not found.
           content:
-            image/png:
-              schema: { type: string, format: binary }
-
-  /projects/{id}/render/occupancy.txt:
-    get:
-      summary: Occupancy debugging aid
-      responses:
-        '200':
-          description: OK
-          content:
-            text/plain:
-              schema: { type: string }
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/export/gerber.zip:
     get:
+      operationId: getGerberZip
       summary: Gerber + Excellon archive
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
+          headers:
+            Content-Disposition:
+              required: true
+              description: 'Attachment filename, e.g. attachment; filename="<project>-r<rev>-gerber.zip".'
+              schema:
+                type: string
           content:
             application/zip:
-              schema: { type: string, format: binary }
+              schema:
+                type: string
+                format: binary
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Project is not manufacturable.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/export/bom.csv:
     get:
+      operationId: getBomCsv
       summary: BOM export
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
+          headers:
+            Content-Disposition:
+              required: true
+              description: 'Attachment filename, e.g. attachment; filename="<project>-r<rev>-bom.csv".'
+              schema:
+                type: string
           content:
             text/csv:
-              schema: { type: string }
+              schema:
+                type: string
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Project is not manufacturable.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/export/cpl.csv:
     get:
+      operationId: getCplCsv
       summary: CPL export
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
           description: OK
+          headers:
+            Content-Disposition:
+              required: true
+              description: 'Attachment filename, e.g. attachment; filename="<project>-r<rev>-cpl.csv".'
+              schema:
+                type: string
           content:
             text/csv:
-              schema: { type: string }
+              schema:
+                type: string
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Project is not manufacturable.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
   /projects/{id}/lease:
     post:
+      operationId: acquireLease
       summary: Acquire or renew project lease
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       requestBody:
         required: true
         content:
@@ -341,20 +914,74 @@ paths:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/LeaseState'
+        '404':
+          description: Project not found.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '409':
+          description: Active lease is held by a different author.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
+        '422':
+          description: Schema validation failure.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
     get:
+      operationId: getLease
       summary: Read active lease state
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
       responses:
         '200':
-          description: OK
+          description: Active lease.
           content:
             application/json:
               schema:
                 $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/LeaseState'
+        '204':
+          description: No active lease.
     delete:
+      operationId: releaseLease
       summary: Release the caller-labelled lease
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: Project stable identifier.
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+            pattern: '^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$'
+        - name: author
+          in: query
+          required: false
+          description: 'The lease author label to release. An empty or omitted value releases an unlabelled lease.'
+          schema:
+            type: string
       responses:
         '204':
           description: No content
+        '409':
+          description: Active lease is held by a different author.
+          content:
+            application/json:
+              schema:
+                $ref: 'https://okpcb.dev/spec/v1/schemas/api-lifecycle.schema.json#/$defs/ErrorEnvelope'
 
 components:
   schemas:

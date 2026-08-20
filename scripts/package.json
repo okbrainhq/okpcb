@@ -1,0 +1,14 @@
+{
+  "name": "okpcb-codegen-probe",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Offline OpenAPI -> TypeScript generation probe for the OKPCB v1 API (Phase 8 codegen gate).",
+  "scripts": {
+    "probe": "node codegen-probe.mjs"
+  },
+  "dependencies": {
+    "openapi-typescript": "7.13.0",
+    "yaml": "2.9.0"
+  }
+}
