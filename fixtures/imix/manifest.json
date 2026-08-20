@@ -1,0 +1,28 @@
+{
+  "files": {
+    "README.md": "1dbab92815766a8d5ff639fcc350990083ab258ed220d6b4bf9da8a8cfcbecf9",
+    "assets/fp-c-0402-1005.v1.json": "74c996c60ab29dec499c80382868c9bd5f94afe27d8c579f37735cac67ed8394",
+    "assets/fp-c-1206-3216.v1.json": "b6627ac8b3314b6c0b22323b12a4f3ad54b06ecd7bfec00edf13b3ab1823809b",
+    "assets/fp-conn-socket-1x05-p254.v1.json": "b2df1c385877f922d887917b3e8491aeb413421a20b2fbd01723dfbece1f8849",
+    "assets/fp-pot-rv09.v1.json": "5ba19e39b189ccfb67ec3e8e679cef8a17e390bb85164a50e6405c4e8843ffb3",
+    "assets/fp-power-conn-1x05-p254.v1.json": "18d4722a13123a223bb02ddd70dd4cedf76b2fa5719d508a339c140953c72d61",
+    "assets/fp-r-0402-1005.v1.json": "e5bc0266f2ac595222c2236bf26a28c5b0d3b4917352006580e291967e71e78c",
+    "assets/fp-soic8-ep-3p9x4p9-p127.v1.json": "2692b6cabe445bd0c3a0f33736b8276ea901c6ba6f0bfa791f7364f251faefa0",
+    "assets/pt-connector-1x05.v1.json": "598716311f9a4ed2880045614d7e431e625ca54bed18b965f5f290d7a91c7055",
+    "assets/pt-mcp6002.v1.json": "bc0f3c3f8de1a95c144be5b16c6cd93c303407b2bb40a1b714e7ef6b3354672c",
+    "assets/pt-passive-capacitor.v1.json": "9366ade927b7ce9bb9fff877d51318e02750c411fb25dc3157da50f25a4bd501",
+    "assets/pt-passive-resistor.v1.json": "a3dd4abe4ce33249c00b5550fca99d37a3728ec687da94cee43fecce5eac67ad",
+    "assets/pt-potentiometer.v1.json": "8d61c9247f27163e11bb4c80552bc32cfd9a3b912c5b104f9ea83e25f98fe706",
+    "assets/pt-power-connector-1x05.v1.json": "6379e7fe7082d8bd0392a7ff4e39456d87149414c3a5077c6b1d73665858ec77",
+    "expected-semantics.json": "36e3bc8223654af4fd3f28538541e3fb441d935bcb794874bd9be6c36ce71a27",
+    "intent.json": "860bd71894cb0925c30c736e0cf1ebfa89e93e512e69d7455a785ae9e2be141b",
+    "requests/imix_board_policy_001.json": "ce58cba9220bb4aca207a1f8202f126319fdd3f9a0e2f430e49ca3b8218fe25b",
+    "requests/imix_circuit_nets_001.json": "5b61206bef01ed18f8c92dfcdd1560223dff44d2f9aee9c77e382c9a89ebcb4d",
+    "requests/imix_circuit_parts_001.json": "6b11565d35ce98952d2ae30bb9da8c4ad16425299de872558adff756dc94ab19",
+    "requests/imix_fab_parts_001.json": "ce5b8e27397ea3840f0c0f7cc008c638f6ad15b277e7a14aea54b059ce2bec09",
+    "requests/imix_placement_001.json": "e8f735dda7ae1c0616106f13483820713c4452ba2a5d796d42a0f575de0f3e4b"
+  },
+  "name": "IMIX independent rebuild",
+  "note": "SHA-256 of every fixture member except this file and api-script.jsonl, which reference each other (api-script.jsonl's meta carries this file's hash).",
+  "schema_version": 1
+}

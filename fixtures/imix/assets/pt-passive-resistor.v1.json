@@ -1,0 +1,54 @@
+{
+  "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+  "id": "pt-passive-resistor",
+  "manufacturer": null,
+  "name": "Passive resistor",
+  "package_variants": [
+    {
+      "footprint": {
+        "digest": "sha256:65069952477f9c96c9fbbfbdab3769c1800a703aafb18c456faf45530d420b25",
+        "id": "fp-r-0402-1005",
+        "version": 1
+      },
+      "id": "r0402",
+      "name": "0402",
+      "pin_pad_map": [
+        {
+          "pad_numbers": [
+            "1"
+          ],
+          "pin_number": "1"
+        },
+        {
+          "pad_numbers": [
+            "2"
+          ],
+          "pin_number": "2"
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "number": "1",
+      "type": "passive"
+    },
+    {
+      "name": "2",
+      "number": "2",
+      "type": "passive"
+    }
+  ],
+  "symbol_units": [
+    {
+      "id": "R",
+      "name": null,
+      "pin_numbers": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "version": 1
+}

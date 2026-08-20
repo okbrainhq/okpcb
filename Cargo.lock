@@ -1090,6 +1090,7 @@ dependencies = [
  "okpcb-projections",
  "serde",
  "serde_json",
+ "sha2",
  "tempfile",
  "thiserror",
  "tokio",
@@ -1172,6 +1173,7 @@ dependencies = [
  "okpcb-fab-check",
  "serde",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]

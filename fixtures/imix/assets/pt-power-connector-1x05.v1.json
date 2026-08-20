@@ -1,0 +1,90 @@
+{
+  "digest": "sha256:a0851c3e5109a7f4acb8525aff3fce3ab1529521043d2fa680c3ed6fb590f7f5",
+  "id": "pt-power-connector-1x05",
+  "manufacturer": null,
+  "name": "Power header 1x05",
+  "package_variants": [
+    {
+      "footprint": {
+        "digest": "sha256:87ab9892598229eb3b543369be58561b59d7a6755d54b77c1edf1762c7b5a3fd",
+        "id": "fp-power-conn-1x05-p254",
+        "version": 1
+      },
+      "id": "header",
+      "name": "Header",
+      "pin_pad_map": [
+        {
+          "pad_numbers": [
+            "1"
+          ],
+          "pin_number": "1"
+        },
+        {
+          "pad_numbers": [
+            "2"
+          ],
+          "pin_number": "2"
+        },
+        {
+          "pad_numbers": [
+            "3"
+          ],
+          "pin_number": "3"
+        },
+        {
+          "pad_numbers": [
+            "4"
+          ],
+          "pin_number": "4"
+        },
+        {
+          "pad_numbers": [
+            "5"
+          ],
+          "pin_number": "5"
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "number": "1",
+      "type": "power_out"
+    },
+    {
+      "name": "2",
+      "number": "2",
+      "type": "passive"
+    },
+    {
+      "name": "3",
+      "number": "3",
+      "type": "passive"
+    },
+    {
+      "name": "4",
+      "number": "4",
+      "type": "passive"
+    },
+    {
+      "name": "5",
+      "number": "5",
+      "type": "passive"
+    }
+  ],
+  "symbol_units": [
+    {
+      "id": "P",
+      "name": null,
+      "pin_numbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    }
+  ],
+  "version": 1
+}

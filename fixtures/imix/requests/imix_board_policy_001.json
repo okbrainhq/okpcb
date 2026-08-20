@@ -1,0 +1,151 @@
+{
+  "author": "gen",
+  "expected_revision": 0,
+  "op_id": "imix_board_policy_001",
+  "operations": [
+    {
+      "outline": {
+        "contours": [
+          {
+            "id": "outline",
+            "kind": "outer",
+            "segments": [
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 30480,
+                  "y_um": 0
+                }
+              },
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 30480,
+                  "y_um": 68580
+                }
+              },
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 0,
+                  "y_um": 68580
+                }
+              },
+              {
+                "kind": "line",
+                "to": {
+                  "x_um": 0,
+                  "y_um": 0
+                }
+              }
+            ],
+            "start": {
+              "x_um": 0,
+              "y_um": 0
+            }
+          }
+        ]
+      },
+      "type": "set_outline"
+    },
+    {
+      "stackup": {
+        "board_thickness_um": 1600,
+        "layers": [
+          {
+            "kind": "copper",
+            "name": "F.Cu",
+            "thickness_um": 35
+          },
+          {
+            "kind": "copper",
+            "name": "In1.Cu",
+            "thickness_um": 35
+          },
+          {
+            "kind": "copper",
+            "name": "In2.Cu",
+            "thickness_um": 35
+          },
+          {
+            "kind": "copper",
+            "name": "B.Cu",
+            "thickness_um": 35
+          }
+        ]
+      },
+      "type": "set_stackup"
+    },
+    {
+      "rules": {
+        "copper": {
+          "min_clearance_um": 200,
+          "min_edge_clearance_um": 200,
+          "min_region_width_um": 200,
+          "min_track_width_um": 200
+        },
+        "drills": {
+          "min_copper_to_hole_um": 200,
+          "min_hole_to_edge_um": 300,
+          "min_hole_to_hole_um": 500,
+          "min_npth_drill_um": 300,
+          "min_pth_drill_um": 300,
+          "min_slot_width_um": 500
+        },
+        "mask": {
+          "min_expansion_um": 0,
+          "min_sliver_um": 100
+        },
+        "placement": {
+          "component_to_edge_um": 200,
+          "courtyard_clearance_um": 200
+        },
+        "silk": {
+          "min_clearance_to_mask_um": 100,
+          "min_width_um": 100
+        },
+        "vias": {
+          "min_annular_ring_um": 150,
+          "min_diameter_um": 600,
+          "min_drill_um": 300
+        }
+      },
+      "type": "set_rules"
+    },
+    {
+      "profile": "jlcpcb",
+      "type": "set_fab_profile"
+    },
+    {
+      "net_class": {
+        "clearance_um": 200,
+        "id": "audio",
+        "layer_preference": [
+          "F.Cu",
+          "B.Cu"
+        ],
+        "track_width_um": 200,
+        "via_diameter_um": 600,
+        "via_drill_um": 300
+      },
+      "type": "add_net_class"
+    },
+    {
+      "net_class": {
+        "clearance_um": 200,
+        "id": "power",
+        "layer_preference": [
+          "F.Cu",
+          "In1.Cu",
+          "In2.Cu",
+          "B.Cu"
+        ],
+        "track_width_um": 400,
+        "via_diameter_um": 600,
+        "via_drill_um": 300
+      },
+      "type": "add_net_class"
+    }
+  ],
+  "strict_drc": false
+}

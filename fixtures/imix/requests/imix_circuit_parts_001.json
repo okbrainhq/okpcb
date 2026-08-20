@@ -1,0 +1,820 @@
+{
+  "author": "gen",
+  "expected_revision": 1,
+  "op_id": "imix_circuit_parts_001",
+  "operations": [
+    {
+      "part": {
+        "id": "part_c1",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C1",
+        "value": "100pf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c2",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C2",
+        "value": "100pf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c3",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C3",
+        "value": "100pf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c4",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C4",
+        "value": "100pf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c5",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C5",
+        "value": "10uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c6",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C6",
+        "value": "10uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c7",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C7",
+        "value": "0.1uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c8",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C8",
+        "value": "10uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c9",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C9",
+        "value": "10uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c10",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C10",
+        "value": "0.1uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c11",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C11",
+        "value": "0.1uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c12",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C12",
+        "value": "0.1uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c13",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C13",
+        "value": "100pf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c14",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C14",
+        "value": "0.1uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c15",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C15",
+        "value": "0.1uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c16",
+        "package_variant_id": "c1206",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C16",
+        "value": "100uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c17",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C17",
+        "value": "0.1uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_c18",
+        "package_variant_id": "c0402",
+        "part_type": {
+          "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+          "id": "pt-passive-capacitor",
+          "version": 1
+        },
+        "reference": "C18",
+        "value": "0.1uf"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r1",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R1",
+        "value": "1M"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r2",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R2",
+        "value": "1M"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r3",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R3",
+        "value": "1M"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r4",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R4",
+        "value": "1M"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r5",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R5",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r6",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R6",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r7",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R7",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r8",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R8",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r9",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R9",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r10",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R10",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r11",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R11",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r12",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R12",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r13",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R13",
+        "value": "100"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r14",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R14",
+        "value": "100"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r15",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R15",
+        "value": "100"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r16",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R16",
+        "value": "100"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r17",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R17",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r18",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R18",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r19",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R19",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r20",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R20",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r21",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R21",
+        "value": "100"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r22",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R22",
+        "value": "100"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r23",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R23",
+        "value": "100"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r24",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R24",
+        "value": "100"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r25",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R25",
+        "value": "22k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r26",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R26",
+        "value": "1k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r27",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R27",
+        "value": "10k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r28",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R28",
+        "value": "10k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_r29",
+        "package_variant_id": "r0402",
+        "part_type": {
+          "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+          "id": "pt-passive-resistor",
+          "version": 1
+        },
+        "reference": "R29",
+        "value": "10"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_input1",
+        "package_variant_id": "socket",
+        "part_type": {
+          "digest": "sha256:06eef338ff4777c76c83b7aef79bcb772dd2e0607f22b1b82710891fd58b6f98",
+          "id": "pt-connector-1x05",
+          "version": 1
+        },
+        "reference": "INPUT1",
+        "value": "Conn_01x05_Socket"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_output1",
+        "package_variant_id": "socket",
+        "part_type": {
+          "digest": "sha256:06eef338ff4777c76c83b7aef79bcb772dd2e0607f22b1b82710891fd58b6f98",
+          "id": "pt-connector-1x05",
+          "version": 1
+        },
+        "reference": "OUTPUT1",
+        "value": "Conn_01x05_Socket"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_gnd1",
+        "package_variant_id": "header",
+        "part_type": {
+          "digest": "sha256:a0851c3e5109a7f4acb8525aff3fce3ab1529521043d2fa680c3ed6fb590f7f5",
+          "id": "pt-power-connector-1x05",
+          "version": 1
+        },
+        "reference": "GND1",
+        "value": "Conn_01x05_Pin"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_v_supply1",
+        "package_variant_id": "header",
+        "part_type": {
+          "digest": "sha256:a0851c3e5109a7f4acb8525aff3fce3ab1529521043d2fa680c3ed6fb590f7f5",
+          "id": "pt-power-connector-1x05",
+          "version": 1
+        },
+        "reference": "V_SUPPLY1",
+        "value": "Conn_01x05_Pin"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_rv1",
+        "package_variant_id": "rv09",
+        "part_type": {
+          "digest": "sha256:702517cc9221d59261f74e67d9499a1f1308aa2fad9ae6c26f1a68ecd02567e7",
+          "id": "pt-potentiometer",
+          "version": 1
+        },
+        "reference": "RV1",
+        "value": "50k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_rv2",
+        "package_variant_id": "rv09",
+        "part_type": {
+          "digest": "sha256:702517cc9221d59261f74e67d9499a1f1308aa2fad9ae6c26f1a68ecd02567e7",
+          "id": "pt-potentiometer",
+          "version": 1
+        },
+        "reference": "RV2",
+        "value": "50k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_rv3",
+        "package_variant_id": "rv09",
+        "part_type": {
+          "digest": "sha256:702517cc9221d59261f74e67d9499a1f1308aa2fad9ae6c26f1a68ecd02567e7",
+          "id": "pt-potentiometer",
+          "version": 1
+        },
+        "reference": "RV3",
+        "value": "50k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_rv4",
+        "package_variant_id": "rv09",
+        "part_type": {
+          "digest": "sha256:702517cc9221d59261f74e67d9499a1f1308aa2fad9ae6c26f1a68ecd02567e7",
+          "id": "pt-potentiometer",
+          "version": 1
+        },
+        "reference": "RV4",
+        "value": "50k"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_u1",
+        "package_variant_id": "soic8_ep",
+        "part_type": {
+          "digest": "sha256:e0efcaf0b584cd506203c7bf6203847cf2af792932ff79851c71283d020dcdf9",
+          "id": "pt-mcp6002",
+          "version": 1
+        },
+        "reference": "U1",
+        "value": "MCP6002-xSN"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_u2",
+        "package_variant_id": "soic8_ep",
+        "part_type": {
+          "digest": "sha256:e0efcaf0b584cd506203c7bf6203847cf2af792932ff79851c71283d020dcdf9",
+          "id": "pt-mcp6002",
+          "version": 1
+        },
+        "reference": "U2",
+        "value": "MCP6002-xSN"
+      },
+      "type": "add_part"
+    },
+    {
+      "part": {
+        "id": "part_u3",
+        "package_variant_id": "soic8_ep",
+        "part_type": {
+          "digest": "sha256:e0efcaf0b584cd506203c7bf6203847cf2af792932ff79851c71283d020dcdf9",
+          "id": "pt-mcp6002",
+          "version": 1
+        },
+        "reference": "U3",
+        "value": "MCP6002-xSN"
+      },
+      "type": "add_part"
+    }
+  ],
+  "strict_drc": false
+}

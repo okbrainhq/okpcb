@@ -1,0 +1,66 @@
+{
+  "digest": "sha256:702517cc9221d59261f74e67d9499a1f1308aa2fad9ae6c26f1a68ecd02567e7",
+  "id": "pt-potentiometer",
+  "manufacturer": null,
+  "name": "RV09 potentiometer",
+  "package_variants": [
+    {
+      "footprint": {
+        "digest": "sha256:b6eda88179dec72c6692040452f7536093e3a0258c61b849c9d74299e531e6ff",
+        "id": "fp-pot-rv09",
+        "version": 1
+      },
+      "id": "rv09",
+      "name": "RV09",
+      "pin_pad_map": [
+        {
+          "pad_numbers": [
+            "1"
+          ],
+          "pin_number": "1"
+        },
+        {
+          "pad_numbers": [
+            "2"
+          ],
+          "pin_number": "2"
+        },
+        {
+          "pad_numbers": [
+            "3"
+          ],
+          "pin_number": "3"
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "number": "1",
+      "type": "passive"
+    },
+    {
+      "name": "2",
+      "number": "2",
+      "type": "passive"
+    },
+    {
+      "name": "3",
+      "number": "3",
+      "type": "passive"
+    }
+  ],
+  "symbol_units": [
+    {
+      "id": "RV",
+      "name": null,
+      "pin_numbers": [
+        "1",
+        "2",
+        "3"
+      ]
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,77 @@
+{
+  "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+  "id": "pt-passive-capacitor",
+  "manufacturer": null,
+  "name": "Passive capacitor",
+  "package_variants": [
+    {
+      "footprint": {
+        "digest": "sha256:bcf294865e5740af330abc826c9dcd512c807149c43f5e3c777e5bc5ecec3d48",
+        "id": "fp-c-0402-1005",
+        "version": 1
+      },
+      "id": "c0402",
+      "name": "0402",
+      "pin_pad_map": [
+        {
+          "pad_numbers": [
+            "1"
+          ],
+          "pin_number": "1"
+        },
+        {
+          "pad_numbers": [
+            "2"
+          ],
+          "pin_number": "2"
+        }
+      ]
+    },
+    {
+      "footprint": {
+        "digest": "sha256:39fbe68fdb84ce72c06731dfb8fb9468f4fa5d0572a7b54680fe037640e3a906",
+        "id": "fp-c-1206-3216",
+        "version": 1
+      },
+      "id": "c1206",
+      "name": "1206",
+      "pin_pad_map": [
+        {
+          "pad_numbers": [
+            "1"
+          ],
+          "pin_number": "1"
+        },
+        {
+          "pad_numbers": [
+            "2"
+          ],
+          "pin_number": "2"
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "number": "1",
+      "type": "passive"
+    },
+    {
+      "name": "2",
+      "number": "2",
+      "type": "passive"
+    }
+  ],
+  "symbol_units": [
+    {
+      "id": "C",
+      "name": null,
+      "pin_numbers": [
+        "1",
+        "2"
+      ]
+    }
+  ],
+  "version": 1
+}

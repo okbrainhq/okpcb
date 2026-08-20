@@ -6,13 +6,22 @@ rust-version.workspace = true
 license.workspace = true
 description = "OKPCB Phase 7 dev-time generator: deterministically authors the IMIX de novo design and emits frozen fixtures. Not part of the product kernel."
 
+[lib]
+name = "okpcb_imix_gen"
+path = "src/lib.rs"
+
 [[bin]]
 name = "okpcb-imix-gen"
-path = "src/main.rs"
+path = "src/bin/okpcb-imix-gen.rs"
+
+[[bin]]
+name = "okpcb-imix-finalize"
+path = "src/bin/okpcb-imix-finalize.rs"
 
 [dependencies]
 serde = { workspace = true }
 serde_json = { workspace = true }
+sha2 = { workspace = true }
 okpcb-contracts = { path = "../contracts" }
 okpcb-core = { path = "../core" }
 okpcb-fab = { path = "../fab" }

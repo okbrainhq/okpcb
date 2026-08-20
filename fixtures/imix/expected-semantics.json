@@ -1,0 +1,48 @@
+{
+  "board": {
+    "board_thickness_um": 1600,
+    "height_um": 68580,
+    "layers": [
+      "F.Cu",
+      "In1.Cu",
+      "In2.Cu",
+      "B.Cu"
+    ],
+    "width_um": 30480
+  },
+  "checks": {
+    "erc_errors": 0,
+    "erc_status": "pass",
+    "placement_errors": 0,
+    "placement_status": "pass",
+    "route_airwires": 117,
+    "route_status": "incomplete",
+    "route_total_trace_um": 0,
+    "route_unrouted_nets": 32,
+    "route_via_count": 0
+  },
+  "net_classes": [
+    "audio",
+    "power"
+  ],
+  "nets": {
+    "count": 32
+  },
+  "no_connects": [
+    {
+      "part_id": "part_input1",
+      "pin_number": "5"
+    }
+  ],
+  "parts": {
+    "back": 4,
+    "count": 58,
+    "front": 54
+  },
+  "project": {
+    "fab_profile": "jlcpcb",
+    "name": "IMIX independent rebuild",
+    "schema_version": 2
+  },
+  "schema_version": 1
+}

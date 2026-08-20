@@ -1,0 +1,138 @@
+{
+  "digest": "sha256:e0efcaf0b584cd506203c7bf6203847cf2af792932ff79851c71283d020dcdf9",
+  "id": "pt-mcp6002",
+  "manufacturer": null,
+  "name": "MCP6002 dual op-amp",
+  "package_variants": [
+    {
+      "footprint": {
+        "digest": "sha256:ef53a89fe8ec2ba390603084a5ae3eadb49b492f1c3ee6dae7fa27d2ed163e97",
+        "id": "fp-soic8-ep-3p9x4p9-p127",
+        "version": 1
+      },
+      "id": "soic8_ep",
+      "name": "SOIC-8 EP",
+      "pin_pad_map": [
+        {
+          "pad_numbers": [
+            "1"
+          ],
+          "pin_number": "1"
+        },
+        {
+          "pad_numbers": [
+            "2"
+          ],
+          "pin_number": "2"
+        },
+        {
+          "pad_numbers": [
+            "3"
+          ],
+          "pin_number": "3"
+        },
+        {
+          "pad_numbers": [
+            "4"
+          ],
+          "pin_number": "4"
+        },
+        {
+          "pad_numbers": [
+            "5"
+          ],
+          "pin_number": "5"
+        },
+        {
+          "pad_numbers": [
+            "6"
+          ],
+          "pin_number": "6"
+        },
+        {
+          "pad_numbers": [
+            "7"
+          ],
+          "pin_number": "7"
+        },
+        {
+          "pad_numbers": [
+            "8"
+          ],
+          "pin_number": "8"
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "name": "OUTA",
+      "number": "1",
+      "type": "output"
+    },
+    {
+      "name": "INA-",
+      "number": "2",
+      "type": "input"
+    },
+    {
+      "name": "INA+",
+      "number": "3",
+      "type": "input"
+    },
+    {
+      "name": "V-",
+      "number": "4",
+      "type": "power_in"
+    },
+    {
+      "name": "INB+",
+      "number": "5",
+      "type": "input"
+    },
+    {
+      "name": "INB-",
+      "number": "6",
+      "type": "input"
+    },
+    {
+      "name": "OUTB",
+      "number": "7",
+      "type": "output"
+    },
+    {
+      "name": "V+",
+      "number": "8",
+      "type": "power_in"
+    }
+  ],
+  "symbol_units": [
+    {
+      "id": "A",
+      "name": null,
+      "pin_numbers": [
+        "1",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "id": "B",
+      "name": null,
+      "pin_numbers": [
+        "5",
+        "6",
+        "7"
+      ]
+    },
+    {
+      "id": "POWER",
+      "name": null,
+      "pin_numbers": [
+        "4",
+        "8"
+      ]
+    }
+  ],
+  "version": 1
+}

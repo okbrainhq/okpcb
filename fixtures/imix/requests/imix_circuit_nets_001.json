@@ -1,0 +1,932 @@
+{
+  "author": "gen",
+  "expected_revision": 2,
+  "op_id": "imix_circuit_nets_001",
+  "operations": [
+    {
+      "net": {
+        "id": "net_gnd",
+        "name": "GND",
+        "net_class_id": "power",
+        "pins": [
+          {
+            "part_id": "part_c5",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c6",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c7",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c8",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c9",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c10",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c11",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c12",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c14",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c15",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c16",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c17",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_c18",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_gnd1",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_gnd1",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_gnd1",
+            "pin_number": "3"
+          },
+          {
+            "part_id": "part_gnd1",
+            "pin_number": "4"
+          },
+          {
+            "part_id": "part_gnd1",
+            "pin_number": "5"
+          },
+          {
+            "part_id": "part_r28",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_u1",
+            "pin_number": "4"
+          },
+          {
+            "part_id": "part_u2",
+            "pin_number": "4"
+          },
+          {
+            "part_id": "part_u3",
+            "pin_number": "4"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_v_supply",
+        "name": "V_SUPPLY",
+        "net_class_id": "power",
+        "pins": [
+          {
+            "part_id": "part_c14",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_c17",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_c18",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r27",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u1",
+            "pin_number": "8"
+          },
+          {
+            "part_id": "part_u2",
+            "pin_number": "8"
+          },
+          {
+            "part_id": "part_u3",
+            "pin_number": "8"
+          },
+          {
+            "part_id": "part_v_supply1",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_v_supply1",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_v_supply1",
+            "pin_number": "3"
+          },
+          {
+            "part_id": "part_v_supply1",
+            "pin_number": "4"
+          },
+          {
+            "part_id": "part_v_supply1",
+            "pin_number": "5"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_v_mid",
+        "name": "V_MID",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_r21",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r22",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r23",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r24",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r29",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_u3",
+            "pin_number": "3"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_v_mid_1",
+        "name": "V_MID_1",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c5",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_c7",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r4",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r21",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_rv1",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u2",
+            "pin_number": "3"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_v_mid_2",
+        "name": "V_MID_2",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c6",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_c10",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r3",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r22",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_rv2",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u2",
+            "pin_number": "5"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_v_mid_3",
+        "name": "V_MID_3",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c9",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_c12",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r1",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r24",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_rv3",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u1",
+            "pin_number": "3"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_v_mid_4",
+        "name": "V_MID_4",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c8",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_c11",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r2",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r23",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_rv4",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u1",
+            "pin_number": "5"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_in_1",
+        "name": "IN_1",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_input1",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r4",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r8",
+            "pin_number": "1"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_in_2",
+        "name": "IN_2",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_input1",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r3",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r7",
+            "pin_number": "1"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_in_3",
+        "name": "IN_3",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_input1",
+            "pin_number": "3"
+          },
+          {
+            "part_id": "part_r1",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r6",
+            "pin_number": "1"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_in_4",
+        "name": "IN_4",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_input1",
+            "pin_number": "4"
+          },
+          {
+            "part_id": "part_r2",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r5",
+            "pin_number": "1"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_mixout",
+        "name": "MIXOUT",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_output1",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_output1",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_output1",
+            "pin_number": "3"
+          },
+          {
+            "part_id": "part_output1",
+            "pin_number": "4"
+          },
+          {
+            "part_id": "part_output1",
+            "pin_number": "5"
+          },
+          {
+            "part_id": "part_r26",
+            "pin_number": "2"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch1_preamp_inv",
+        "name": "CH1_PREAMP_INV",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c3",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r8",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r11",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u2",
+            "pin_number": "2"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch1_preamp_out",
+        "name": "CH1_PREAMP_OUT",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c3",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r11",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r15",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u2",
+            "pin_number": "1"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch1_gain_top",
+        "name": "CH1_GAIN_TOP",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_r15",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_rv1",
+            "pin_number": "3"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch1_gain_wiper",
+        "name": "CH1_GAIN_WIPER",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_r19",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_rv1",
+            "pin_number": "2"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch2_preamp_inv",
+        "name": "CH2_PREAMP_INV",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c4",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r7",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r12",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u2",
+            "pin_number": "6"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch2_preamp_out",
+        "name": "CH2_PREAMP_OUT",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c4",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r12",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r16",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u2",
+            "pin_number": "7"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch2_gain_top",
+        "name": "CH2_GAIN_TOP",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_r16",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_rv2",
+            "pin_number": "3"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch2_gain_wiper",
+        "name": "CH2_GAIN_WIPER",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_r20",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_rv2",
+            "pin_number": "2"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch3_preamp_inv",
+        "name": "CH3_PREAMP_INV",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c1",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r6",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r9",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u1",
+            "pin_number": "2"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch3_preamp_out",
+        "name": "CH3_PREAMP_OUT",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c1",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r9",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r13",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u1",
+            "pin_number": "1"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch3_gain_top",
+        "name": "CH3_GAIN_TOP",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_r13",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_rv3",
+            "pin_number": "3"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch3_gain_wiper",
+        "name": "CH3_GAIN_WIPER",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_r17",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_rv3",
+            "pin_number": "2"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch4_preamp_inv",
+        "name": "CH4_PREAMP_INV",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c2",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r5",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r10",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u1",
+            "pin_number": "6"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch4_preamp_out",
+        "name": "CH4_PREAMP_OUT",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c2",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r10",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r14",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u1",
+            "pin_number": "7"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch4_gain_top",
+        "name": "CH4_GAIN_TOP",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_r14",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_rv4",
+            "pin_number": "3"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_ch4_gain_wiper",
+        "name": "CH4_GAIN_WIPER",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_r18",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_rv4",
+            "pin_number": "2"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_mix_sum_inv",
+        "name": "MIX_SUM_INV",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c13",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r17",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r18",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r19",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r20",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r25",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u3",
+            "pin_number": "2"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_mix_sum_out",
+        "name": "MIX_SUM_OUT",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c13",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r25",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r26",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u3",
+            "pin_number": "1"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_vref_div",
+        "name": "VREF_DIV",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_c15",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_c16",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_r27",
+            "pin_number": "2"
+          },
+          {
+            "part_id": "part_r28",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u3",
+            "pin_number": "5"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "net": {
+        "id": "net_vref_follower",
+        "name": "VREF_FOLLOWER",
+        "net_class_id": "audio",
+        "pins": [
+          {
+            "part_id": "part_r29",
+            "pin_number": "1"
+          },
+          {
+            "part_id": "part_u3",
+            "pin_number": "6"
+          },
+          {
+            "part_id": "part_u3",
+            "pin_number": "7"
+          }
+        ]
+      },
+      "type": "add_net"
+    },
+    {
+      "pin": {
+        "part_id": "part_input1",
+        "pin_number": "5"
+      },
+      "present": true,
+      "type": "set_no_connect"
+    }
+  ],
+  "strict_drc": false
+}

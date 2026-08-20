@@ -1,0 +1,588 @@
+{
+  "author": "gen",
+  "expected_revision": 3,
+  "op_id": "imix_placement_001",
+  "operations": [
+    {
+      "part_id": "part_c1",
+      "position": {
+        "x_um": 25000,
+        "y_um": 26100
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c2",
+      "position": {
+        "x_um": 4600,
+        "y_um": 26100
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c3",
+      "position": {
+        "x_um": 25000,
+        "y_um": 40800
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c4",
+      "position": {
+        "x_um": 4600,
+        "y_um": 40800
+      },
+      "rotation_mdeg": 180000,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c5",
+      "position": {
+        "x_um": 23000,
+        "y_um": 42800
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c6",
+      "position": {
+        "x_um": 4600,
+        "y_um": 42800
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c7",
+      "position": {
+        "x_um": 25000,
+        "y_um": 42800
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c8",
+      "position": {
+        "x_um": 4600,
+        "y_um": 22500
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c9",
+      "position": {
+        "x_um": 25000,
+        "y_um": 27900
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c10",
+      "position": {
+        "x_um": 2000,
+        "y_um": 42800
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c11",
+      "position": {
+        "x_um": 2000,
+        "y_um": 27900
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c12",
+      "position": {
+        "x_um": 23000,
+        "y_um": 22500
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c13",
+      "position": {
+        "x_um": 9800,
+        "y_um": 33400
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c14",
+      "position": {
+        "x_um": 25000,
+        "y_um": 47000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c15",
+      "position": {
+        "x_um": 22000,
+        "y_um": 32000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c16",
+      "position": {
+        "x_um": 22000,
+        "y_um": 36200
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c17",
+      "position": {
+        "x_um": 4500,
+        "y_um": 13000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_c18",
+      "position": {
+        "x_um": 22000,
+        "y_um": 30000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r1",
+      "position": {
+        "x_um": 23000,
+        "y_um": 26100
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r2",
+      "position": {
+        "x_um": 2000,
+        "y_um": 26100
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r3",
+      "position": {
+        "x_um": 2000,
+        "y_um": 40800
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r4",
+      "position": {
+        "x_um": 23000,
+        "y_um": 40800
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r5",
+      "position": {
+        "x_um": 2000,
+        "y_um": 24300
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r6",
+      "position": {
+        "x_um": 23000,
+        "y_um": 24300
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r7",
+      "position": {
+        "x_um": 2000,
+        "y_um": 39000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r8",
+      "position": {
+        "x_um": 22000,
+        "y_um": 39000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r9",
+      "position": {
+        "x_um": 25000,
+        "y_um": 24300
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r10",
+      "position": {
+        "x_um": 4600,
+        "y_um": 24300
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r11",
+      "position": {
+        "x_um": 25000,
+        "y_um": 39000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r12",
+      "position": {
+        "x_um": 4600,
+        "y_um": 39000
+      },
+      "rotation_mdeg": 180000,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r13",
+      "position": {
+        "x_um": 20500,
+        "y_um": 22500
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r14",
+      "position": {
+        "x_um": 2000,
+        "y_um": 22500
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r15",
+      "position": {
+        "x_um": 20500,
+        "y_um": 47000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r16",
+      "position": {
+        "x_um": 2000,
+        "y_um": 47000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r17",
+      "position": {
+        "x_um": 7200,
+        "y_um": 28600
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r18",
+      "position": {
+        "x_um": 9800,
+        "y_um": 28600
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r19",
+      "position": {
+        "x_um": 7200,
+        "y_um": 35200
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r20",
+      "position": {
+        "x_um": 9800,
+        "y_um": 35200
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r21",
+      "position": {
+        "x_um": 25000,
+        "y_um": 38000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r22",
+      "position": {
+        "x_um": 4600,
+        "y_um": 37200
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r23",
+      "position": {
+        "x_um": 4600,
+        "y_um": 30000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r24",
+      "position": {
+        "x_um": 24000,
+        "y_um": 28800
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r25",
+      "position": {
+        "x_um": 9800,
+        "y_um": 31600
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r26",
+      "position": {
+        "x_um": 7200,
+        "y_um": 31600
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r27",
+      "position": {
+        "x_um": 20000,
+        "y_um": 32000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r28",
+      "position": {
+        "x_um": 20000,
+        "y_um": 34000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_r29",
+      "position": {
+        "x_um": 20000,
+        "y_um": 30000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_input1",
+      "position": {
+        "x_um": 26670,
+        "y_um": 58420
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_output1",
+      "position": {
+        "x_um": 3810,
+        "y_um": 58420
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_gnd1",
+      "position": {
+        "x_um": 16510,
+        "y_um": 12700
+      },
+      "rotation_mdeg": 90000,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_v_supply1",
+      "position": {
+        "x_um": 16510,
+        "y_um": 58420
+      },
+      "rotation_mdeg": 90000,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_rv1",
+      "position": {
+        "x_um": 22987,
+        "y_um": 45720
+      },
+      "rotation_mdeg": 0,
+      "side": "B",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_rv2",
+      "position": {
+        "x_um": 7747,
+        "y_um": 45720
+      },
+      "rotation_mdeg": 0,
+      "side": "B",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_rv3",
+      "position": {
+        "x_um": 22987,
+        "y_um": 17018
+      },
+      "rotation_mdeg": 0,
+      "side": "B",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_rv4",
+      "position": {
+        "x_um": 7747,
+        "y_um": 17018
+      },
+      "rotation_mdeg": 0,
+      "side": "B",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_u1",
+      "position": {
+        "x_um": 15240,
+        "y_um": 25500
+      },
+      "rotation_mdeg": 180000,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_u2",
+      "position": {
+        "x_um": 15240,
+        "y_um": 39000
+      },
+      "rotation_mdeg": 180000,
+      "side": "F",
+      "type": "place_part"
+    },
+    {
+      "part_id": "part_u3",
+      "position": {
+        "x_um": 15240,
+        "y_um": 31000
+      },
+      "rotation_mdeg": 0,
+      "side": "F",
+      "type": "place_part"
+    }
+  ],
+  "strict_drc": false
+}

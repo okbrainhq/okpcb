@@ -1,0 +1,1222 @@
+{
+  "board": {
+    "board_thickness_um": 1600,
+    "height_um": 68580,
+    "layers": [
+      "F.Cu",
+      "In1.Cu",
+      "In2.Cu",
+      "B.Cu"
+    ],
+    "width_um": 30480
+  },
+  "footprints": [
+    {
+      "digest": "sha256:65069952477f9c96c9fbbfbdab3769c1800a703aafb18c456faf45530d420b25",
+      "id": "fp-r-0402-1005",
+      "name": "Resistor 0402 (1005 metric)",
+      "version": 1
+    },
+    {
+      "digest": "sha256:bcf294865e5740af330abc826c9dcd512c807149c43f5e3c777e5bc5ecec3d48",
+      "id": "fp-c-0402-1005",
+      "name": "Capacitor 0402 (1005 metric)",
+      "version": 1
+    },
+    {
+      "digest": "sha256:39fbe68fdb84ce72c06731dfb8fb9468f4fa5d0572a7b54680fe037640e3a906",
+      "id": "fp-c-1206-3216",
+      "name": "Capacitor 1206 (3216 metric)",
+      "version": 1
+    },
+    {
+      "digest": "sha256:210ae0098fde2293c6f3e61182fa62886337ed1413dc2bc6856dd6abe01e935e",
+      "id": "fp-conn-socket-1x05-p254",
+      "name": "1x05 socket header 2.54mm",
+      "version": 1
+    },
+    {
+      "digest": "sha256:87ab9892598229eb3b543369be58561b59d7a6755d54b77c1edf1762c7b5a3fd",
+      "id": "fp-power-conn-1x05-p254",
+      "name": "1x05 power header 2.54mm",
+      "version": 1
+    },
+    {
+      "digest": "sha256:b6eda88179dec72c6692040452f7536093e3a0258c61b849c9d74299e531e6ff",
+      "id": "fp-pot-rv09",
+      "name": "RV09 potentiometer (back mount)",
+      "version": 1
+    },
+    {
+      "digest": "sha256:ef53a89fe8ec2ba390603084a5ae3eadb49b492f1c3ee6dae7fa27d2ed163e97",
+      "id": "fp-soic8-ep-3p9x4p9-p127",
+      "name": "SOIC-8 3.9x4.9mm 1.27mm pitch",
+      "version": 1
+    }
+  ],
+  "interface_anchors": [
+    {
+      "orientation_tolerance_mdeg": 1000,
+      "part_id": "part_output1",
+      "position_tolerance_um": 100,
+      "rotation_mdeg": 0,
+      "side": "F",
+      "x_um": 3810,
+      "y_um": 58420
+    },
+    {
+      "orientation_tolerance_mdeg": 1000,
+      "part_id": "part_v_supply1",
+      "position_tolerance_um": 100,
+      "rotation_mdeg": 90000,
+      "side": "F",
+      "x_um": 16510,
+      "y_um": 58420
+    },
+    {
+      "orientation_tolerance_mdeg": 1000,
+      "part_id": "part_input1",
+      "position_tolerance_um": 100,
+      "rotation_mdeg": 0,
+      "side": "F",
+      "x_um": 26670,
+      "y_um": 58420
+    },
+    {
+      "orientation_tolerance_mdeg": 1000,
+      "part_id": "part_gnd1",
+      "position_tolerance_um": 100,
+      "rotation_mdeg": 90000,
+      "side": "F",
+      "x_um": 16510,
+      "y_um": 12700
+    },
+    {
+      "orientation_tolerance_mdeg": 1000,
+      "part_id": "part_rv1",
+      "position_tolerance_um": 100,
+      "rotation_mdeg": 0,
+      "side": "B",
+      "x_um": 22987,
+      "y_um": 45720
+    },
+    {
+      "orientation_tolerance_mdeg": 1000,
+      "part_id": "part_rv2",
+      "position_tolerance_um": 100,
+      "rotation_mdeg": 0,
+      "side": "B",
+      "x_um": 7747,
+      "y_um": 45720
+    },
+    {
+      "orientation_tolerance_mdeg": 1000,
+      "part_id": "part_rv3",
+      "position_tolerance_um": 100,
+      "rotation_mdeg": 0,
+      "side": "B",
+      "x_um": 22987,
+      "y_um": 17018
+    },
+    {
+      "orientation_tolerance_mdeg": 1000,
+      "part_id": "part_rv4",
+      "position_tolerance_um": 100,
+      "rotation_mdeg": 0,
+      "side": "B",
+      "x_um": 7747,
+      "y_um": 17018
+    }
+  ],
+  "inventory": {
+    "back": 4,
+    "by_family": {
+      "capacitor": 18,
+      "connector": 4,
+      "opamp": 3,
+      "potentiometer": 4,
+      "resistor": 29
+    },
+    "front": 54,
+    "total": 58
+  },
+  "name": "IMIX independent rebuild",
+  "net_classes": [
+    {
+      "clearance_um": 200,
+      "id": "audio",
+      "track_width_um": 200,
+      "via_diameter_um": 600,
+      "via_drill_um": 300
+    },
+    {
+      "clearance_um": 200,
+      "id": "power",
+      "track_width_um": 400,
+      "via_diameter_um": 600,
+      "via_drill_um": 300
+    }
+  ],
+  "net_graph": [
+    {
+      "class": "power",
+      "endpoints": [
+        "part_c5.2",
+        "part_c6.2",
+        "part_c7.2",
+        "part_c8.2",
+        "part_c9.2",
+        "part_c10.2",
+        "part_c11.2",
+        "part_c12.2",
+        "part_c14.2",
+        "part_c15.2",
+        "part_c16.2",
+        "part_c17.2",
+        "part_c18.2",
+        "part_gnd1.1",
+        "part_gnd1.2",
+        "part_gnd1.3",
+        "part_gnd1.4",
+        "part_gnd1.5",
+        "part_r28.2",
+        "part_u1.4",
+        "part_u2.4",
+        "part_u3.4"
+      ],
+      "id": "net_gnd",
+      "name": "GND"
+    },
+    {
+      "class": "power",
+      "endpoints": [
+        "part_c14.1",
+        "part_c17.1",
+        "part_c18.1",
+        "part_r27.1",
+        "part_u1.8",
+        "part_u2.8",
+        "part_u3.8",
+        "part_v_supply1.1",
+        "part_v_supply1.2",
+        "part_v_supply1.3",
+        "part_v_supply1.4",
+        "part_v_supply1.5"
+      ],
+      "id": "net_v_supply",
+      "name": "V_SUPPLY"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_r21.2",
+        "part_r22.2",
+        "part_r23.2",
+        "part_r24.2",
+        "part_r29.2",
+        "part_u3.3"
+      ],
+      "id": "net_v_mid",
+      "name": "V_MID"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c5.1",
+        "part_c7.1",
+        "part_r4.1",
+        "part_r21.1",
+        "part_rv1.1",
+        "part_u2.3"
+      ],
+      "id": "net_v_mid_1",
+      "name": "V_MID_1"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c6.1",
+        "part_c10.1",
+        "part_r3.1",
+        "part_r22.1",
+        "part_rv2.1",
+        "part_u2.5"
+      ],
+      "id": "net_v_mid_2",
+      "name": "V_MID_2"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c9.1",
+        "part_c12.1",
+        "part_r1.1",
+        "part_r24.1",
+        "part_rv3.1",
+        "part_u1.3"
+      ],
+      "id": "net_v_mid_3",
+      "name": "V_MID_3"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c8.1",
+        "part_c11.1",
+        "part_r2.1",
+        "part_r23.1",
+        "part_rv4.1",
+        "part_u1.5"
+      ],
+      "id": "net_v_mid_4",
+      "name": "V_MID_4"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_input1.1",
+        "part_r4.2",
+        "part_r8.1"
+      ],
+      "id": "net_in_1",
+      "name": "IN_1"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_input1.2",
+        "part_r3.2",
+        "part_r7.1"
+      ],
+      "id": "net_in_2",
+      "name": "IN_2"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_input1.3",
+        "part_r1.2",
+        "part_r6.1"
+      ],
+      "id": "net_in_3",
+      "name": "IN_3"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_input1.4",
+        "part_r2.2",
+        "part_r5.1"
+      ],
+      "id": "net_in_4",
+      "name": "IN_4"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_output1.1",
+        "part_output1.2",
+        "part_output1.3",
+        "part_output1.4",
+        "part_output1.5",
+        "part_r26.2"
+      ],
+      "id": "net_mixout",
+      "name": "MIXOUT"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c3.1",
+        "part_r8.2",
+        "part_r11.1",
+        "part_u2.2"
+      ],
+      "id": "net_ch1_preamp_inv",
+      "name": "CH1_PREAMP_INV"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c3.2",
+        "part_r11.2",
+        "part_r15.1",
+        "part_u2.1"
+      ],
+      "id": "net_ch1_preamp_out",
+      "name": "CH1_PREAMP_OUT"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_r15.2",
+        "part_rv1.3"
+      ],
+      "id": "net_ch1_gain_top",
+      "name": "CH1_GAIN_TOP"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_r19.1",
+        "part_rv1.2"
+      ],
+      "id": "net_ch1_gain_wiper",
+      "name": "CH1_GAIN_WIPER"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c4.1",
+        "part_r7.2",
+        "part_r12.1",
+        "part_u2.6"
+      ],
+      "id": "net_ch2_preamp_inv",
+      "name": "CH2_PREAMP_INV"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c4.2",
+        "part_r12.2",
+        "part_r16.1",
+        "part_u2.7"
+      ],
+      "id": "net_ch2_preamp_out",
+      "name": "CH2_PREAMP_OUT"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_r16.2",
+        "part_rv2.3"
+      ],
+      "id": "net_ch2_gain_top",
+      "name": "CH2_GAIN_TOP"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_r20.1",
+        "part_rv2.2"
+      ],
+      "id": "net_ch2_gain_wiper",
+      "name": "CH2_GAIN_WIPER"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c1.1",
+        "part_r6.2",
+        "part_r9.1",
+        "part_u1.2"
+      ],
+      "id": "net_ch3_preamp_inv",
+      "name": "CH3_PREAMP_INV"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c1.2",
+        "part_r9.2",
+        "part_r13.1",
+        "part_u1.1"
+      ],
+      "id": "net_ch3_preamp_out",
+      "name": "CH3_PREAMP_OUT"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_r13.2",
+        "part_rv3.3"
+      ],
+      "id": "net_ch3_gain_top",
+      "name": "CH3_GAIN_TOP"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_r17.1",
+        "part_rv3.2"
+      ],
+      "id": "net_ch3_gain_wiper",
+      "name": "CH3_GAIN_WIPER"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c2.1",
+        "part_r5.2",
+        "part_r10.1",
+        "part_u1.6"
+      ],
+      "id": "net_ch4_preamp_inv",
+      "name": "CH4_PREAMP_INV"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c2.2",
+        "part_r10.2",
+        "part_r14.1",
+        "part_u1.7"
+      ],
+      "id": "net_ch4_preamp_out",
+      "name": "CH4_PREAMP_OUT"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_r14.2",
+        "part_rv4.3"
+      ],
+      "id": "net_ch4_gain_top",
+      "name": "CH4_GAIN_TOP"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_r18.1",
+        "part_rv4.2"
+      ],
+      "id": "net_ch4_gain_wiper",
+      "name": "CH4_GAIN_WIPER"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c13.1",
+        "part_r17.2",
+        "part_r18.2",
+        "part_r19.2",
+        "part_r20.2",
+        "part_r25.1",
+        "part_u3.2"
+      ],
+      "id": "net_mix_sum_inv",
+      "name": "MIX_SUM_INV"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c13.2",
+        "part_r25.2",
+        "part_r26.1",
+        "part_u3.1"
+      ],
+      "id": "net_mix_sum_out",
+      "name": "MIX_SUM_OUT"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_c15.1",
+        "part_c16.1",
+        "part_r27.2",
+        "part_r28.1",
+        "part_u3.5"
+      ],
+      "id": "net_vref_div",
+      "name": "VREF_DIV"
+    },
+    {
+      "class": "audio",
+      "endpoints": [
+        "part_r29.1",
+        "part_u3.6",
+        "part_u3.7"
+      ],
+      "id": "net_vref_follower",
+      "name": "VREF_FOLLOWER"
+    }
+  ],
+  "no_connect": {
+    "part_id": "part_input1",
+    "pin_number": "5"
+  },
+  "part_types": [
+    {
+      "digest": "sha256:0058379a5cb755eee19094316b0812af552a630177ed86b3d9b4226d99cb80c8",
+      "id": "pt-passive-resistor",
+      "name": "Passive resistor",
+      "version": 1
+    },
+    {
+      "digest": "sha256:83769046b1c766df24d9d78db440f1b9d5ae671bd961e95a7a2d4174b051bad1",
+      "id": "pt-passive-capacitor",
+      "name": "Passive capacitor",
+      "version": 1
+    },
+    {
+      "digest": "sha256:06eef338ff4777c76c83b7aef79bcb772dd2e0607f22b1b82710891fd58b6f98",
+      "id": "pt-connector-1x05",
+      "name": "Signal connector 1x05",
+      "version": 1
+    },
+    {
+      "digest": "sha256:a0851c3e5109a7f4acb8525aff3fce3ab1529521043d2fa680c3ed6fb590f7f5",
+      "id": "pt-power-connector-1x05",
+      "name": "Power header 1x05",
+      "version": 1
+    },
+    {
+      "digest": "sha256:702517cc9221d59261f74e67d9499a1f1308aa2fad9ae6c26f1a68ecd02567e7",
+      "id": "pt-potentiometer",
+      "name": "RV09 potentiometer",
+      "version": 1
+    },
+    {
+      "digest": "sha256:e0efcaf0b584cd506203c7bf6203847cf2af792932ff79851c71283d020dcdf9",
+      "id": "pt-mcp6002",
+      "name": "MCP6002 dual op-amp",
+      "version": 1
+    }
+  ],
+  "parts": [
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 25000,
+        "y_um": 26100
+      },
+      "reference": "C1",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100pf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 4600,
+        "y_um": 26100
+      },
+      "reference": "C2",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100pf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 25000,
+        "y_um": 40800
+      },
+      "reference": "C3",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100pf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 4600,
+        "y_um": 40800
+      },
+      "reference": "C4",
+      "rotation_mdeg": 180000,
+      "side": "F",
+      "value": "100pf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 23000,
+        "y_um": 42800
+      },
+      "reference": "C5",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "10uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 4600,
+        "y_um": 42800
+      },
+      "reference": "C6",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "10uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 25000,
+        "y_um": 42800
+      },
+      "reference": "C7",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "0.1uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 4600,
+        "y_um": 22500
+      },
+      "reference": "C8",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "10uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 25000,
+        "y_um": 27900
+      },
+      "reference": "C9",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "10uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 2000,
+        "y_um": 42800
+      },
+      "reference": "C10",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "0.1uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 2000,
+        "y_um": 27900
+      },
+      "reference": "C11",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "0.1uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 23000,
+        "y_um": 22500
+      },
+      "reference": "C12",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "0.1uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 9800,
+        "y_um": 33400
+      },
+      "reference": "C13",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100pf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 25000,
+        "y_um": 47000
+      },
+      "reference": "C14",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "0.1uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 22000,
+        "y_um": 32000
+      },
+      "reference": "C15",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "0.1uf"
+    },
+    {
+      "family": "fp-c-1206-3216",
+      "position_um": {
+        "x_um": 22000,
+        "y_um": 36200
+      },
+      "reference": "C16",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 4500,
+        "y_um": 13000
+      },
+      "reference": "C17",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "0.1uf"
+    },
+    {
+      "family": "fp-c-0402-1005",
+      "position_um": {
+        "x_um": 22000,
+        "y_um": 30000
+      },
+      "reference": "C18",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "0.1uf"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 23000,
+        "y_um": 26100
+      },
+      "reference": "R1",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "1M"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 2000,
+        "y_um": 26100
+      },
+      "reference": "R2",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "1M"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 2000,
+        "y_um": 40800
+      },
+      "reference": "R3",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "1M"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 23000,
+        "y_um": 40800
+      },
+      "reference": "R4",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "1M"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 2000,
+        "y_um": 24300
+      },
+      "reference": "R5",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 23000,
+        "y_um": 24300
+      },
+      "reference": "R6",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 2000,
+        "y_um": 39000
+      },
+      "reference": "R7",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 22000,
+        "y_um": 39000
+      },
+      "reference": "R8",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 25000,
+        "y_um": 24300
+      },
+      "reference": "R9",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 4600,
+        "y_um": 24300
+      },
+      "reference": "R10",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 25000,
+        "y_um": 39000
+      },
+      "reference": "R11",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 4600,
+        "y_um": 39000
+      },
+      "reference": "R12",
+      "rotation_mdeg": 180000,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 20500,
+        "y_um": 22500
+      },
+      "reference": "R13",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 2000,
+        "y_um": 22500
+      },
+      "reference": "R14",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 20500,
+        "y_um": 47000
+      },
+      "reference": "R15",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 2000,
+        "y_um": 47000
+      },
+      "reference": "R16",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 7200,
+        "y_um": 28600
+      },
+      "reference": "R17",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 9800,
+        "y_um": 28600
+      },
+      "reference": "R18",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 7200,
+        "y_um": 35200
+      },
+      "reference": "R19",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 9800,
+        "y_um": 35200
+      },
+      "reference": "R20",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 25000,
+        "y_um": 38000
+      },
+      "reference": "R21",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 4600,
+        "y_um": 37200
+      },
+      "reference": "R22",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 4600,
+        "y_um": 30000
+      },
+      "reference": "R23",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 24000,
+        "y_um": 28800
+      },
+      "reference": "R24",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "100"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 9800,
+        "y_um": 31600
+      },
+      "reference": "R25",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "22k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 7200,
+        "y_um": 31600
+      },
+      "reference": "R26",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "1k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 20000,
+        "y_um": 32000
+      },
+      "reference": "R27",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "10k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 20000,
+        "y_um": 34000
+      },
+      "reference": "R28",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "10k"
+    },
+    {
+      "family": "fp-r-0402-1005",
+      "position_um": {
+        "x_um": 20000,
+        "y_um": 30000
+      },
+      "reference": "R29",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "10"
+    },
+    {
+      "family": "fp-conn-socket-1x05-p254",
+      "position_um": {
+        "x_um": 26670,
+        "y_um": 58420
+      },
+      "reference": "INPUT1",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "Conn_01x05_Socket"
+    },
+    {
+      "family": "fp-conn-socket-1x05-p254",
+      "position_um": {
+        "x_um": 3810,
+        "y_um": 58420
+      },
+      "reference": "OUTPUT1",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "Conn_01x05_Socket"
+    },
+    {
+      "family": "fp-power-conn-1x05-p254",
+      "position_um": {
+        "x_um": 16510,
+        "y_um": 12700
+      },
+      "reference": "GND1",
+      "rotation_mdeg": 90000,
+      "side": "F",
+      "value": "Conn_01x05_Pin"
+    },
+    {
+      "family": "fp-power-conn-1x05-p254",
+      "position_um": {
+        "x_um": 16510,
+        "y_um": 58420
+      },
+      "reference": "V_SUPPLY1",
+      "rotation_mdeg": 90000,
+      "side": "F",
+      "value": "Conn_01x05_Pin"
+    },
+    {
+      "family": "fp-pot-rv09",
+      "position_um": {
+        "x_um": 22987,
+        "y_um": 45720
+      },
+      "reference": "RV1",
+      "rotation_mdeg": 0,
+      "side": "B",
+      "value": "50k"
+    },
+    {
+      "family": "fp-pot-rv09",
+      "position_um": {
+        "x_um": 7747,
+        "y_um": 45720
+      },
+      "reference": "RV2",
+      "rotation_mdeg": 0,
+      "side": "B",
+      "value": "50k"
+    },
+    {
+      "family": "fp-pot-rv09",
+      "position_um": {
+        "x_um": 22987,
+        "y_um": 17018
+      },
+      "reference": "RV3",
+      "rotation_mdeg": 0,
+      "side": "B",
+      "value": "50k"
+    },
+    {
+      "family": "fp-pot-rv09",
+      "position_um": {
+        "x_um": 7747,
+        "y_um": 17018
+      },
+      "reference": "RV4",
+      "rotation_mdeg": 0,
+      "side": "B",
+      "value": "50k"
+    },
+    {
+      "family": "fp-soic8-ep-3p9x4p9-p127",
+      "position_um": {
+        "x_um": 15240,
+        "y_um": 25500
+      },
+      "reference": "U1",
+      "rotation_mdeg": 180000,
+      "side": "F",
+      "value": "MCP6002-xSN"
+    },
+    {
+      "family": "fp-soic8-ep-3p9x4p9-p127",
+      "position_um": {
+        "x_um": 15240,
+        "y_um": 39000
+      },
+      "reference": "U2",
+      "rotation_mdeg": 180000,
+      "side": "F",
+      "value": "MCP6002-xSN"
+    },
+    {
+      "family": "fp-soic8-ep-3p9x4p9-p127",
+      "position_um": {
+        "x_um": 15240,
+        "y_um": 31000
+      },
+      "reference": "U3",
+      "rotation_mdeg": 0,
+      "side": "F",
+      "value": "MCP6002-xSN"
+    }
+  ],
+  "schema_version": 1,
+  "tolerances": {
+    "orientation_mdeg": 1000,
+    "position_um": 100
+  }
+}
