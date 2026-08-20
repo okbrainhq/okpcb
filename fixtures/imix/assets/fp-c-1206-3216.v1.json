@@ -1,0 +1,99 @@
+{
+  "courtyard": {
+    "rings": [
+      [
+        {
+          "x_um": -1750,
+          "y_um": -1200
+        },
+        {
+          "x_um": 1750,
+          "y_um": -1200
+        },
+        {
+          "x_um": 1750,
+          "y_um": 1200
+        },
+        {
+          "x_um": -1750,
+          "y_um": 1200
+        }
+      ]
+    ]
+  },
+  "digest": "sha256:39fbe68fdb84ce72c06731dfb8fb9468f4fa5d0572a7b54680fe037640e3a906",
+  "graphics": [],
+  "id": "fp-c-1206-3216",
+  "name": "Capacitor 1206 (3216 metric)",
+  "origin": {
+    "x_um": 0,
+    "y_um": 0
+  },
+  "pads": [
+    {
+      "at": {
+        "x_um": -1550,
+        "y_um": 0
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "1",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "rect",
+        "size": {
+          "h_um": 1800,
+          "w_um": 1500
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    },
+    {
+      "at": {
+        "x_um": 1550,
+        "y_um": 0
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "2",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "rect",
+        "size": {
+          "h_um": 1800,
+          "w_um": 1500
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    }
+  ],
+  "version": 1
+}

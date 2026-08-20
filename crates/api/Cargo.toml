@@ -29,6 +29,7 @@ okpcb-fab-check = { path = "../fab-check" }
 tower = { workspace = true }
 http-body-util = { workspace = true }
 tempfile = { workspace = true }
+sha2 = { workspace = true }
 
 [lints]
 workspace = true

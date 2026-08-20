@@ -1,0 +1,299 @@
+{
+  "courtyard": {
+    "rings": [
+      [
+        {
+          "x_um": -4500,
+          "y_um": -3300
+        },
+        {
+          "x_um": 4500,
+          "y_um": -3300
+        },
+        {
+          "x_um": 4500,
+          "y_um": 3300
+        },
+        {
+          "x_um": -4500,
+          "y_um": 3300
+        }
+      ]
+    ]
+  },
+  "digest": "sha256:ef53a89fe8ec2ba390603084a5ae3eadb49b492f1c3ee6dae7fa27d2ed163e97",
+  "graphics": [],
+  "id": "fp-soic8-ep-3p9x4p9-p127",
+  "name": "SOIC-8 3.9x4.9mm 1.27mm pitch",
+  "origin": {
+    "x_um": 0,
+    "y_um": 0
+  },
+  "pads": [
+    {
+      "at": {
+        "x_um": -2475,
+        "y_um": 1905
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "1",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "roundrect",
+        "radius_um": 150,
+        "size": {
+          "h_um": 600,
+          "w_um": 1950
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    },
+    {
+      "at": {
+        "x_um": 2475,
+        "y_um": -1905
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "5",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "roundrect",
+        "radius_um": 150,
+        "size": {
+          "h_um": 600,
+          "w_um": 1950
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    },
+    {
+      "at": {
+        "x_um": -2475,
+        "y_um": 635
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "2",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "roundrect",
+        "radius_um": 150,
+        "size": {
+          "h_um": 600,
+          "w_um": 1950
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    },
+    {
+      "at": {
+        "x_um": 2475,
+        "y_um": -635
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "6",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "roundrect",
+        "radius_um": 150,
+        "size": {
+          "h_um": 600,
+          "w_um": 1950
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    },
+    {
+      "at": {
+        "x_um": -2475,
+        "y_um": -635
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "3",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "roundrect",
+        "radius_um": 150,
+        "size": {
+          "h_um": 600,
+          "w_um": 1950
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    },
+    {
+      "at": {
+        "x_um": 2475,
+        "y_um": 635
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "7",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "roundrect",
+        "radius_um": 150,
+        "size": {
+          "h_um": 600,
+          "w_um": 1950
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    },
+    {
+      "at": {
+        "x_um": -2475,
+        "y_um": -1905
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "4",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "roundrect",
+        "radius_um": 150,
+        "size": {
+          "h_um": 600,
+          "w_um": 1950
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    },
+    {
+      "at": {
+        "x_um": 2475,
+        "y_um": 1905
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "8",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "roundrect",
+        "radius_um": 150,
+        "size": {
+          "h_um": 600,
+          "w_um": 1950
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,90 @@
+{
+  "digest": "sha256:06eef338ff4777c76c83b7aef79bcb772dd2e0607f22b1b82710891fd58b6f98",
+  "id": "pt-connector-1x05",
+  "manufacturer": null,
+  "name": "Signal connector 1x05",
+  "package_variants": [
+    {
+      "footprint": {
+        "digest": "sha256:210ae0098fde2293c6f3e61182fa62886337ed1413dc2bc6856dd6abe01e935e",
+        "id": "fp-conn-socket-1x05-p254",
+        "version": 1
+      },
+      "id": "socket",
+      "name": "Socket",
+      "pin_pad_map": [
+        {
+          "pad_numbers": [
+            "1"
+          ],
+          "pin_number": "1"
+        },
+        {
+          "pad_numbers": [
+            "2"
+          ],
+          "pin_number": "2"
+        },
+        {
+          "pad_numbers": [
+            "3"
+          ],
+          "pin_number": "3"
+        },
+        {
+          "pad_numbers": [
+            "4"
+          ],
+          "pin_number": "4"
+        },
+        {
+          "pad_numbers": [
+            "5"
+          ],
+          "pin_number": "5"
+        }
+      ]
+    }
+  ],
+  "pins": [
+    {
+      "name": "1",
+      "number": "1",
+      "type": "passive"
+    },
+    {
+      "name": "2",
+      "number": "2",
+      "type": "passive"
+    },
+    {
+      "name": "3",
+      "number": "3",
+      "type": "passive"
+    },
+    {
+      "name": "4",
+      "number": "4",
+      "type": "passive"
+    },
+    {
+      "name": "5",
+      "number": "5",
+      "type": "passive"
+    }
+  ],
+  "symbol_units": [
+    {
+      "id": "J",
+      "name": null,
+      "pin_numbers": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ]
+    }
+  ],
+  "version": 1
+}

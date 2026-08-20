@@ -1,0 +1,215 @@
+{
+  "courtyard": {
+    "rings": [
+      [
+        {
+          "x_um": -1800,
+          "y_um": -6800
+        },
+        {
+          "x_um": 1800,
+          "y_um": -6800
+        },
+        {
+          "x_um": 1800,
+          "y_um": 6800
+        },
+        {
+          "x_um": -1800,
+          "y_um": 6800
+        }
+      ]
+    ]
+  },
+  "digest": "sha256:87ab9892598229eb3b543369be58561b59d7a6755d54b77c1edf1762c7b5a3fd",
+  "graphics": [],
+  "id": "fp-power-conn-1x05-p254",
+  "name": "1x05 power header 2.54mm",
+  "origin": {
+    "x_um": 0,
+    "y_um": 0
+  },
+  "pads": [
+    {
+      "at": {
+        "x_um": 0,
+        "y_um": 5080
+      },
+      "copper": {
+        "from_layer": "F.Cu",
+        "mode": "span",
+        "to_layer": "B.Cu"
+      },
+      "drill": {
+        "diameter_um": 1000,
+        "kind": "round",
+        "offset": {
+          "x_um": 0,
+          "y_um": 0
+        }
+      },
+      "kind": "pth",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "F.Mask",
+        "B.Mask"
+      ],
+      "number": "1",
+      "paste_expansion_um": 0,
+      "paste_layers": [],
+      "rotation_mdeg": 0,
+      "shape": {
+        "diameter_um": 1800,
+        "kind": "circle"
+      },
+      "thermal": null,
+      "zone_connect": "solid"
+    },
+    {
+      "at": {
+        "x_um": 0,
+        "y_um": 2540
+      },
+      "copper": {
+        "from_layer": "F.Cu",
+        "mode": "span",
+        "to_layer": "B.Cu"
+      },
+      "drill": {
+        "diameter_um": 1000,
+        "kind": "round",
+        "offset": {
+          "x_um": 0,
+          "y_um": 0
+        }
+      },
+      "kind": "pth",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "F.Mask",
+        "B.Mask"
+      ],
+      "number": "2",
+      "paste_expansion_um": 0,
+      "paste_layers": [],
+      "rotation_mdeg": 0,
+      "shape": {
+        "diameter_um": 1800,
+        "kind": "circle"
+      },
+      "thermal": null,
+      "zone_connect": "solid"
+    },
+    {
+      "at": {
+        "x_um": 0,
+        "y_um": 0
+      },
+      "copper": {
+        "from_layer": "F.Cu",
+        "mode": "span",
+        "to_layer": "B.Cu"
+      },
+      "drill": {
+        "diameter_um": 1000,
+        "kind": "round",
+        "offset": {
+          "x_um": 0,
+          "y_um": 0
+        }
+      },
+      "kind": "pth",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "F.Mask",
+        "B.Mask"
+      ],
+      "number": "3",
+      "paste_expansion_um": 0,
+      "paste_layers": [],
+      "rotation_mdeg": 0,
+      "shape": {
+        "diameter_um": 1800,
+        "kind": "circle"
+      },
+      "thermal": null,
+      "zone_connect": "solid"
+    },
+    {
+      "at": {
+        "x_um": 0,
+        "y_um": -2540
+      },
+      "copper": {
+        "from_layer": "F.Cu",
+        "mode": "span",
+        "to_layer": "B.Cu"
+      },
+      "drill": {
+        "diameter_um": 1000,
+        "kind": "round",
+        "offset": {
+          "x_um": 0,
+          "y_um": 0
+        }
+      },
+      "kind": "pth",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "F.Mask",
+        "B.Mask"
+      ],
+      "number": "4",
+      "paste_expansion_um": 0,
+      "paste_layers": [],
+      "rotation_mdeg": 0,
+      "shape": {
+        "diameter_um": 1800,
+        "kind": "circle"
+      },
+      "thermal": null,
+      "zone_connect": "solid"
+    },
+    {
+      "at": {
+        "x_um": 0,
+        "y_um": -5080
+      },
+      "copper": {
+        "from_layer": "F.Cu",
+        "mode": "span",
+        "to_layer": "B.Cu"
+      },
+      "drill": {
+        "diameter_um": 1000,
+        "kind": "round",
+        "offset": {
+          "x_um": 0,
+          "y_um": 0
+        }
+      },
+      "kind": "pth",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "F.Mask",
+        "B.Mask"
+      ],
+      "number": "5",
+      "paste_expansion_um": 0,
+      "paste_layers": [],
+      "rotation_mdeg": 0,
+      "shape": {
+        "diameter_um": 1800,
+        "kind": "circle"
+      },
+      "thermal": null,
+      "zone_connect": "solid"
+    }
+  ],
+  "version": 1
+}

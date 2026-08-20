@@ -1,0 +1,99 @@
+{
+  "courtyard": {
+    "rings": [
+      [
+        {
+          "x_um": -1000,
+          "y_um": -600
+        },
+        {
+          "x_um": 1000,
+          "y_um": -600
+        },
+        {
+          "x_um": 1000,
+          "y_um": 600
+        },
+        {
+          "x_um": -1000,
+          "y_um": 600
+        }
+      ]
+    ]
+  },
+  "digest": "sha256:65069952477f9c96c9fbbfbdab3769c1800a703aafb18c456faf45530d420b25",
+  "graphics": [],
+  "id": "fp-r-0402-1005",
+  "name": "Resistor 0402 (1005 metric)",
+  "origin": {
+    "x_um": 0,
+    "y_um": 0
+  },
+  "pads": [
+    {
+      "at": {
+        "x_um": -500,
+        "y_um": 0
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "1",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "rect",
+        "size": {
+          "h_um": 600,
+          "w_um": 600
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    },
+    {
+      "at": {
+        "x_um": 500,
+        "y_um": 0
+      },
+      "copper": {
+        "layer": "*.Cu",
+        "mode": "surface"
+      },
+      "drill": null,
+      "kind": "smd",
+      "layer_shape_overrides": [],
+      "mask_expansion_um": 0,
+      "mask_layers": [
+        "*.Mask"
+      ],
+      "number": "2",
+      "paste_expansion_um": 0,
+      "paste_layers": [
+        "*.Paste"
+      ],
+      "rotation_mdeg": 0,
+      "shape": {
+        "kind": "rect",
+        "size": {
+          "h_um": 600,
+          "w_um": 600
+        }
+      },
+      "thermal": null,
+      "zone_connect": "inherit"
+    }
+  ],
+  "version": 1
+}
